@@ -295,7 +295,7 @@
     "guideTitle": "La suite",
     "continue": "Continuer",
     "stepDone": "(terminé)",
-    "nextStepSoon": "Votre espace est prêt. La connexion à Gmail vient ensuite, mais n’est pas encore disponible.",
+    "nextStepSoon": "Votre messagerie est enregistrée. L’accès à vos e-mails vient ensuite, mais n’est pas encore disponible.",
     "edit": "Modifier",
     "editStep": "Modifier : {step}",
     "progress": "Étape {current} sur {total}",
@@ -311,7 +311,7 @@
       },
       "provider": {
         "title": "Choisissez votre messagerie",
-        "description": "Gmail arrive en premier."
+        "description": "Écrivez votre adresse, nous trouvons qui la distribue."
       },
       "permission": {
         "title": "Donnez l’accès",
@@ -412,6 +412,41 @@
       },
       "platePlaceholder": "Votre équipe"
     },
+    "provider": {
+      "metaTitle": "Choisissez votre messagerie",
+      "title": "Qui vous apporte votre courrier ?",
+      "addressBefore": "Mon courrier arrive à",
+      "addressLabel": "Adresse e-mail à connecter",
+      "addressPlaceholder": "vous@exemple.com",
+      "available": "Prêt",
+      "soon": "Bientôt",
+      "status": {
+        "idle": "Écrivez l’adresse que vous voulez lire dans Relay.",
+        "checking": "Recherche du fournisseur",
+        "delivered": {
+          "gmail": "Google distribue le courrier de {domain}.",
+          "outlook": "Microsoft distribue le courrier de {domain}.",
+          "yahoo": "Yahoo distribue le courrier de {domain}.",
+          "imap": "{domain} utilise son propre serveur de messagerie."
+        },
+        "picked": "Vous avez choisi {provider}.",
+        "unavailable": "Relay ne peut pas encore l’ouvrir. Pour l’instant, utilisez une adresse Gmail ou Google Workspace.",
+        "noMail": "{domain} ne reçoit pas d’e-mails. Vérifiez l’orthographe.",
+        "unknown": "Fournisseur introuvable. Choisissez-le ci-dessous."
+      },
+      "submit": "Continuer",
+      "pending": "Enregistrement",
+      "back": "Retour",
+      "addressAfter": ".",
+      "choicesLabel": "Fournisseur de messagerie",
+      "choice": "{provider}, {availability}",
+      "planet": {
+        "idle": "Choisissez ci-dessus",
+        "searching": "Recherche en cours",
+        "ready": "Prêt à connecter",
+        "soon": "Bientôt disponible"
+      }
+    },
     "errors": {
       "invalidInput": "Vérifiez les champs signalés.",
       "generic": "Vos informations n’ont pas été enregistrées. Réessayez."
@@ -427,7 +462,10 @@
       "invitationCodeLocked": "Trop de codes incorrects. Demandez une nouvelle invitation à votre équipe.",
       "addressInvalid": "Utilisez au moins {addressMin} lettres ou chiffres. Les tirets sont permis entre eux.",
       "addressTaken": "Cette adresse est prise. Choisissez-en une autre.",
-      "logoInvalid": "Choisissez un avatar ou importez une autre image."
+      "logoInvalid": "Choisissez un avatar ou importez une autre image.",
+      "mailAddressInvalid": "Saisissez une adresse e-mail complète.",
+      "mailProviderRequired": "Choisissez l’entreprise qui distribue ce courrier.",
+      "mailProviderUnavailable": "Seuls Gmail et Google Workspace peuvent être connectés pour l’instant."
     },
     "showcase": {
       "title": "Votre casier dans la salle du courrier",

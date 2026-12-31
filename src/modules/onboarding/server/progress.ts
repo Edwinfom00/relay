@@ -4,6 +4,7 @@ import { db } from "@/db"
 import { onboardingProgress } from "@/db/onboarding-schema"
 import type { OnboardingStep } from "@/modules/onboarding/@types"
 import { ONBOARDING_STEPS } from "@/modules/onboarding/constants/steps"
+import type { ChooseProviderValues } from "@/modules/onboarding/validators/choose-provider"
 
 export async function getCurrentStep(userId: string): Promise<OnboardingStep> {
   const [progress] = await db
@@ -28,4 +29,25 @@ export async function completeStep(userId: string, step: OnboardingStep) {
         ONBOARDING_STEPS.slice(0, stepIndex + 1)
       ),
     })
+}
+
+export async function getMailChoice(userId: string) {
+  const [choice] = await db
+    .select({
+      mailAddress: onboardingProgress.mailAddress,
+      mailProvider: onboardingProgress.mailProvider,
+    })
+    .from(onboardingProgress)
+    .where(eq(onboardingProgress.userId, userId))
+  return choice
+}
+
+export async function saveMailChoice(
+  userId: string,
+  choice: ChooseProviderValues
+) {
+  await db
+    .update(onboardingProgress)
+    .set(choice)
+    .where(eq(onboardingProgress.userId, userId))
 }

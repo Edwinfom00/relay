@@ -295,7 +295,7 @@
     "guideTitle": "What happens next",
     "continue": "Continue",
     "stepDone": "(done)",
-    "nextStepSoon": "Your workspace is ready. Connecting Gmail comes next, and it is not available yet.",
+    "nextStepSoon": "Your mail provider is saved. Giving Relay access comes next, and it is not available yet.",
     "edit": "Edit",
     "editStep": "Edit: {step}",
     "progress": "Step {current} of {total}",
@@ -311,7 +311,7 @@
       },
       "provider": {
         "title": "Pick your mail provider",
-        "description": "Gmail comes first."
+        "description": "Write your address, we find who delivers it."
       },
       "permission": {
         "title": "Give access",
@@ -412,6 +412,41 @@
       },
       "platePlaceholder": "Your team"
     },
+    "provider": {
+      "metaTitle": "Pick your mail provider",
+      "title": "Who brings you your mail?",
+      "addressBefore": "My mail lives at",
+      "addressLabel": "Email address to connect",
+      "addressPlaceholder": "you@example.com",
+      "available": "Ready",
+      "soon": "Soon",
+      "status": {
+        "idle": "Write the address you want to read in Relay.",
+        "checking": "Finding out who delivers it",
+        "delivered": {
+          "gmail": "{domain} is delivered by Google.",
+          "outlook": "{domain} is delivered by Microsoft.",
+          "yahoo": "{domain} is delivered by Yahoo.",
+          "imap": "{domain} uses its own mail server."
+        },
+        "picked": "You picked {provider}.",
+        "unavailable": "Relay cannot open it yet. For now, use a Gmail or Google Workspace address.",
+        "noMail": "{domain} does not receive mail. Check the spelling.",
+        "unknown": "We could not find out who delivers it. Pick a provider below."
+      },
+      "submit": "Continue",
+      "pending": "Saving",
+      "back": "Back",
+      "addressAfter": ".",
+      "choicesLabel": "Mail provider",
+      "choice": "{provider}, {availability}",
+      "planet": {
+        "idle": "Pick one above",
+        "searching": "Looking it up",
+        "ready": "Ready to connect",
+        "soon": "Coming soon"
+      }
+    },
     "errors": {
       "invalidInput": "Check the highlighted fields.",
       "generic": "Your details were not saved. Try again."
@@ -427,7 +462,10 @@
       "invitationCodeLocked": "Too many wrong codes. Ask your team for a new invitation.",
       "addressInvalid": "Use at least {addressMin} letters or numbers. Hyphens are allowed between them.",
       "addressTaken": "This address is taken. Choose another one.",
-      "logoInvalid": "Choose an avatar or upload another image."
+      "logoInvalid": "Choose an avatar or upload another image.",
+      "mailAddressInvalid": "Enter a complete email address.",
+      "mailProviderRequired": "Pick the company that delivers this mail.",
+      "mailProviderUnavailable": "Only Gmail and Google Workspace can be connected for now."
     },
     "showcase": {
       "title": "Your own box in the mailroom",

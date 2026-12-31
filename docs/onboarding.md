@@ -1,6 +1,6 @@
 # Relay: onboarding
 
-Status: plan accepted, 2026-12-31. The welcome screen and steps 1 and 2 are built.
+Status: plan accepted, 2026-12-31. The welcome screen and steps 1 to 3 are built.
 
 Related: [product.md](product.md) for scope, [architecture.md](architecture.md) for synchronization rules, [decisions.md](decisions.md) for choices (referenced as D1, D2, and so on).
 
@@ -19,9 +19,10 @@ Each step must either collect something Relay needs or explain something the use
 | `/continue` | Built, but always sends the user to `/onboarding` |
 | `/onboarding` | Welcome screen with the six steps, their progress and a Continue button |
 | Step 1, `/onboarding/profile` | Built |
-| Step 2, `/onboarding/workspace` | Built. The welcome screen says the Gmail connection is not available yet afterwards |
+| Step 2, `/onboarding/workspace` | Built |
+| Step 3, `/onboarding/provider` | Built. The welcome screen says that giving access is not available yet afterwards |
 | Organization workspaces | Created or joined in step 2. Accepting an invitation works, but there is no screen for sending one yet |
-| Steps 3 to 6, mailbox tables, Gmail connection, Trigger.dev, inbox | Not started |
+| Steps 4 to 6, mailbox tables, Gmail connection, Trigger.dev, inbox | Not started |
 
 ## The steps
 
@@ -29,7 +30,7 @@ Each step must either collect something Relay needs or explain something the use
 | --- | --- | --- | --- |
 | 1 | Profile | Confirms name, language and timezone | Profile preferences |
 | 2 | Workspace | Works alone, creates an organization or joins one with a code | Active workspace |
-| 3 | Provider | Picks where their mail is | Nothing yet |
+| 3 | Provider | Writes the address to connect | Address and provider |
 | 4 | Permission | Reads what Relay will access, then approves at Google | Mailbox and encrypted credential |
 | 5 | Import | Names the mailbox and confirms what is copied | Import settings and a first sync request |
 | 6 | Synchronization | Watches progress, then opens the inbox | Sync progress and onboarding completion |
@@ -53,6 +54,9 @@ Each step must either collect something Relay needs or explain something the use
 ### 3. Provider
 
 - Gmail is available first. Outlook, Yahoo and other servers stay visible as "Coming soon" (D4).
+- The user writes an address and Relay recognizes the provider. Known domains such as `gmail.com` are matched directly, and other domains through their public mail (MX) records, so Google Workspace and Microsoft 365 addresses are recognized too.
+- The user can correct the result by picking a provider, because some companies route mail through a filtering service that hides it.
+- Only the domain is looked up, never the full address. Step 4 must still confirm the account that Google returns.
 - Signing in with Google does not connect Gmail. Users who signed in that way need one sentence explaining why they are asked again.
 
 ### 4. Permission
@@ -136,7 +140,7 @@ A conceptual outline, not a schema:
 
 | Entity | Holds |
 | --- | --- |
-| Onboarding progress | User, current step. The workspace choice is the last workspace in user preferences. Completion time is added with step 6 |
+| Onboarding progress | User, current step, address and provider to connect. The workspace choice is the last workspace in user preferences. Completion time is added with step 6 |
 | User preferences | Language, timezone, last workspace |
 | Mailbox | Workspace, who connected it, provider, address, name, status, import settings |
 | Mailbox permission | Mailbox, member, allowed actions. The person connecting receives all of them (D2, D17) |

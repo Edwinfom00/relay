@@ -5,14 +5,22 @@ import { redirect } from "next/navigation"
 import { getLocale } from "next-intl/server"
 import { z } from "zod"
 import { auth } from "@/lib/auth"
+import { mailDomain } from "@/lib/mail-domain"
 import { requireVerifiedSession } from "@/lib/session"
 import { isWorkspaceAddress } from "@/lib/workspace-address"
-import type { OnboardingActionResult } from "@/modules/onboarding/@types"
+import type {
+  OnboardingActionResult,
+  ProviderRecognition,
+} from "@/modules/onboarding/@types"
 import {
   ONBOARDING_ERROR_MESSAGES,
   ONBOARDING_ROUTES,
   ONBOARDING_VALIDATION_MESSAGES,
 } from "@/modules/onboarding/constants/steps"
+import {
+  chooseProviderSchema,
+  mailAddressField,
+} from "@/modules/onboarding/validators/choose-provider"
 import { chooseWorkspaceSchema } from "@/modules/onboarding/validators/choose-workspace"
 import { completeProfileSchema } from "@/modules/onboarding/validators/complete-profile"
 import { savePreferences } from "@/modules/preferences/server"
@@ -23,7 +31,8 @@ import {
   saveFirstOrganization,
 } from "@/modules/workspaces/server"
 import { joinWorkspace, type WorkspaceTarget } from "./join-workspace"
-import { completeStep } from "./progress"
+import { completeStep, saveMailChoice } from "./progress"
+import { recognizeProvider } from "./recognize-provider"
 import { requireStep } from "./require-step"
 
 function validationFailure(error: z.ZodError): OnboardingActionResult {
@@ -108,7 +117,7 @@ export async function chooseWorkspaceAction(
     return { ok: false, message: ONBOARDING_ERROR_MESSAGES.generic }
   }
 
-  redirect(ONBOARDING_ROUTES.index)
+  redirect(ONBOARDING_ROUTES.provider)
 }
 
 export async function checkWorkspaceAddressAction(input: unknown) {
@@ -117,4 +126,31 @@ export async function checkWorkspaceAddressAction(input: unknown) {
     return { isAvailable: false, suggestion: undefined }
   }
   return checkWorkspaceAddress(user.id, input)
+}
+
+export async function recognizeProviderAction(
+  input: unknown
+): Promise<ProviderRecognition> {
+  await requireStep("provider")
+  const parsed = mailAddressField.safeParse(input)
+  if (!parsed.success) return { status: "unknown" }
+  return recognizeProvider(mailDomain(parsed.data))
+}
+
+export async function chooseProviderAction(
+  input: unknown
+): Promise<OnboardingActionResult> {
+  const { user } = await requireStep("provider")
+  const parsed = chooseProviderSchema.safeParse(input)
+  if (!parsed.success) return validationFailure(parsed.error)
+
+  try {
+    await saveMailChoice(user.id, parsed.data)
+    await completeStep(user.id, "provider")
+  } catch (error) {
+    console.error("[onboarding] Mail provider could not be saved", error)
+    return { ok: false, message: ONBOARDING_ERROR_MESSAGES.generic }
+  }
+
+  redirect(ONBOARDING_ROUTES.index)
 }

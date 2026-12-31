@@ -13,11 +13,13 @@ export const ONBOARDING_ROUTES = {
   index: "/onboarding",
   profile: "/onboarding/profile",
   workspace: "/onboarding/workspace",
+  provider: "/onboarding/provider",
 } as const
 
 export const STEP_ROUTES: Partial<Record<OnboardingStep, string>> = {
   profile: ONBOARDING_ROUTES.profile,
   workspace: ONBOARDING_ROUTES.workspace,
+  provider: ONBOARDING_ROUTES.provider,
 }
 
 export const ONBOARDING_ERROR_MESSAGES = {
@@ -34,6 +36,9 @@ export const ONBOARDING_VALIDATION_MESSAGES = {
   addressInvalid: "validation.addressInvalid",
   addressTaken: "validation.addressTaken",
   logoInvalid: "validation.logoInvalid",
+  mailAddressInvalid: "validation.mailAddressInvalid",
+  mailProviderRequired: "validation.mailProviderRequired",
+  mailProviderUnavailable: "validation.mailProviderUnavailable",
   invitationCodeIncomplete: "validation.invitationCodeIncomplete",
   invitationCodeInvalid: "validation.invitationCodeInvalid",
   invitationCodeLocked: "validation.invitationCodeLocked",

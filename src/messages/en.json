@@ -34,6 +34,24 @@
     },
     "theme": {
       "toggle": "Switch between light and dark"
+    },
+    "sortingLine": {
+      "progressLabel": "Messages copied from the last 90 days",
+      "from": "From {provider}",
+      "into": "Into Relay",
+      "count": "{copied, number} of about {total, number} messages",
+      "uncounted": "No messages counted yet",
+      "machine": {
+        "waiting": "Waiting",
+        "starting": "Starting",
+        "copying": "Sorting",
+        "ready": "Sorting",
+        "finishing": "Finishing",
+        "completed": "Done",
+        "empty": "Done",
+        "failed": "Stopped",
+        "accessLost": "No access"
+      }
     }
   },
   "site": {
@@ -595,25 +613,7 @@
       "restart": "Start again",
       "restarting": "Starting",
       "reconnect": "Reconnect",
-      "changeMailbox": "Connect another mailbox",
-      "line": {
-        "progressLabel": "Messages copied from the last 90 days",
-        "from": "From {provider}",
-        "into": "Into Relay",
-        "count": "{copied, number} of about {total, number} messages",
-        "uncounted": "No messages counted yet",
-        "machine": {
-          "waiting": "Waiting",
-          "starting": "Starting",
-          "copying": "Sorting",
-          "ready": "Sorting",
-          "finishing": "Finishing",
-          "completed": "Done",
-          "empty": "Done",
-          "failed": "Stopped",
-          "accessLost": "No access"
-        }
-      }
+      "changeMailbox": "Connect another mailbox"
     },
     "errors": {
       "invalidInput": "Check the highlighted fields.",
@@ -655,12 +655,159 @@
       "ownBox": "Your workspace"
     }
   },
+  "shell": {
+    "label": "Mail navigation",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "count": "{count, plural, one {# conversation} other {# conversations}}",
+    "groups": {
+      "mail": "Mail",
+      "mailboxes": "Mailboxes",
+      "relay": "Relay",
+      "folders": "Folders",
+      "manage": "Manage"
+    },
+    "workspaces": {
+      "label": "Workspaces",
+      "open": "{name}, change workspace",
+      "personal": "Personal",
+      "members": "{count, plural, one {# member} other {# members}}",
+      "mailboxes": "{count, plural, =0 {No mailbox connected} one {# mailbox} other {# mailboxes}}",
+      "switching": "Switching…"
+    },
+    "user": {
+      "open": "{name}, account menu",
+      "darkTheme": "Dark theme",
+      "lightTheme": "Light theme",
+      "signOut": "Sign out"
+    },
+    "upcoming": {
+      "soon": "Soon",
+      "notReady": "{name}: not ready yet",
+      "features": {
+        "compose": {
+          "label": "New email",
+          "description": "For now, write from your mail provider."
+        },
+        "search": {
+          "label": "Search",
+          "description": "You will be able to search every mailbox at once."
+        },
+        "snoozed": {
+          "label": "Snoozed",
+          "description": "You will be able to hide mail until the time you choose."
+        },
+        "scheduled": {
+          "label": "Scheduled",
+          "description": "You will be able to write now and send later."
+        },
+        "needsReply": {
+          "label": "Needs reply",
+          "description": "Relay will point out the mail waiting for your answer."
+        },
+        "assistant": {
+          "label": "Assistant",
+          "description": "You will be able to ask questions about your mail and prepare drafts."
+        },
+        "approvals": {
+          "label": "Approvals",
+          "description": "You will review here what Relay wants to do before it happens."
+        },
+        "automations": {
+          "label": "Automations",
+          "description": "You will be able to describe a rule in your own words and test it first."
+        },
+        "agents": {
+          "label": "Agents",
+          "description": "You will choose which AI agents can use your mail, and see what they did."
+        },
+        "recruitment": {
+          "label": "Recruitment",
+          "description": "You will follow each candidate’s conversation from application to interview."
+        },
+        "settings": {
+          "label": "Settings",
+          "description": "Theme and language are in your account menu."
+        },
+        "support": {
+          "label": "Support",
+          "description": "You will be able to ask for help here."
+        }
+      }
+    },
+    "errors": {
+      "switchFailed": "The workspace could not be opened. Try again."
+    },
+    "allFolders": "Show all {count} folders",
+    "fewerFolders": "Show fewer folders",
+    "sync": {
+      "open": "Show synchronization",
+      "resume": "Start again",
+      "reconnect": "Reconnect",
+      "status": {
+        "waiting": "Waiting to start",
+        "starting": "Lining up your mail",
+        "copying": "Sorting your mail",
+        "ready": "Sorting your mail",
+        "finishing": "Adding older mail",
+        "completed": "Everything has arrived",
+        "empty": "Your inbox is ready",
+        "failed": "Sorting stopped",
+        "accessLost": "Mailbox access lost"
+      },
+      "hint": "Relay works in the background. You can keep reading your mail."
+    }
+  },
   "inbox": {
-    "title": "Inbox",
     "unread": "Unread",
     "noSubject": "(no subject)",
-    "emptyTitle": "Nothing in your inbox",
-    "emptyDescription": "New mail that Relay copies appears here."
+    "to": "To: {names}",
+    "noRecipient": "No recipient",
+    "noMailboxTitle": "No mailbox in this workspace",
+    "noMailboxDescription": "Choose another workspace to read its mail.",
+    "sections": {
+      "inbox": {
+        "title": "Inbox",
+        "emptyTitle": "Nothing in your inbox",
+        "emptyDescription": "New mail that Relay copies appears here."
+      },
+      "starred": {
+        "title": "Starred",
+        "emptyTitle": "No starred mail",
+        "emptyDescription": "Mail you star in your mailbox appears here."
+      },
+      "drafts": {
+        "title": "Drafts",
+        "emptyTitle": "No drafts",
+        "emptyDescription": "Drafts from your mailbox appear here."
+      },
+      "sent": {
+        "title": "Sent",
+        "emptyTitle": "No sent mail",
+        "emptyDescription": "Mail you send from your mailbox appears here."
+      },
+      "archive": {
+        "title": "Archive",
+        "emptyTitle": "Nothing archived",
+        "emptyDescription": "Mail you archive in your mailbox appears here."
+      },
+      "spam": {
+        "title": "Spam",
+        "emptyTitle": "Spam stays with your mail provider",
+        "emptyDescription": "Relay does not copy spam. Open your mailbox to check it."
+      },
+      "bin": {
+        "title": "Bin",
+        "emptyTitle": "Deleted mail stays with your mail provider",
+        "emptyDescription": "Relay does not copy deleted mail. Open your mailbox to restore it."
+      }
+    },
+    "folder": {
+      "title": "Folder",
+      "emptyTitle": "Nothing in this folder",
+      "emptyDescription": "Mail you put in this folder in your mailbox appears here."
+    },
+    "mailboxTitle": "Mailbox"
   },
   "emails": {
     "shared": {

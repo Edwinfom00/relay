@@ -9,6 +9,7 @@ export {
   getInvitingWorkspaceName,
   issueInvitationCode,
 } from "./invitation-code"
+export { listJoinedWorkspaces } from "./joined-workspaces"
 export {
   checkWorkspaceAddress,
   getFirstOrganization,

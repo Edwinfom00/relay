@@ -6,7 +6,7 @@ import { InboxSkeleton } from "@/modules/inbox/ui/components/inbox-skeleton"
 import { InboxView } from "@/modules/inbox/ui/views/inbox-view"
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("inbox")
+  const t = await getTranslations("inbox.sections.drafts")
   return { title: t("title") }
 }
 
@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <ErrorBoundary>
       <Suspense fallback={<InboxSkeleton />}>
-        <InboxView />
+        <InboxView section="drafts" />
       </Suspense>
     </ErrorBoundary>
   )

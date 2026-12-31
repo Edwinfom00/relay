@@ -4,8 +4,8 @@ type InboxFrameProps = {
 
 export function InboxFrame({ children }: InboxFrameProps) {
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-6xl flex-col">
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">
       {children}
-    </main>
+    </div>
   )
 }

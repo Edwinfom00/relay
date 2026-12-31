@@ -10,7 +10,7 @@ import type {
 import {
   IMPORT_POLL_MS,
   LIVE_STATUSES,
-} from "@/modules/onboarding/constants/sorting-line"
+} from "@/lib/sorting-line"
 import {
   openInboxAction,
   readImportStateAction,

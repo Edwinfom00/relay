@@ -1,4 +1,4 @@
-export type DrawerEnvelopeKind = "provider" | "relay" | "older"
+import type { DrawerEnvelopeKind } from "@/lib/sorting-line"
 
 type DrawerLetter = {
   key: number

@@ -1,15 +1,16 @@
 import { useTranslations } from "next-intl"
-import type { ImportState } from "@/modules/onboarding/@types"
-import { SORTING_LINES } from "@/modules/onboarding/constants/sorting-line"
-import { BeltLetters } from "@/modules/onboarding/ui/components/belt-letters"
-import { SortingMachine } from "@/modules/onboarding/ui/components/sorting-machine"
+import { SORTING_LINES, type ImportState } from "@/lib/sorting-line"
+import { cn } from "@/lib/utils"
+import { BeltLetters } from "@/components/shared/belt-letters"
+import { SortingMachine } from "@/components/shared/sorting-machine"
 
 type SortingLineProps = {
   state: ImportState
+  isCompact?: boolean
 }
 
-export function SortingLine({ state }: SortingLineProps) {
-  const t = useTranslations("onboarding.synchronization.line")
+export function SortingLine({ state, isCompact = false }: SortingLineProps) {
+  const t = useTranslations("common.sortingLine")
   const providerName = useTranslations("common.mailProviders")
   const { status, provider, address, name, copiedMessages, totalMessages } =
     state
@@ -19,7 +20,12 @@ export function SortingLine({ state }: SortingLineProps) {
   const percent = isCounted ? (copied / totalMessages) * 100 : 0
 
   return (
-    <div className="flex h-[clamp(18rem,42svh,30rem)] shrink-0 flex-col overflow-hidden [--letter:clamp(7rem,min(19vw,42svh-9rem),21rem)]">
+    <div className={cn(
+        "flex shrink-0 flex-col overflow-hidden",
+        isCompact
+          ? "h-72 [--letter:8.5rem]"
+          : "h-[clamp(18rem,42svh,30rem)] [--letter:clamp(7rem,min(19vw,42svh-9rem),21rem)]"
+      )}>
       <div className="relative flex min-h-0 flex-1 items-end">
         <BeltLetters
           side="incoming"
@@ -31,6 +37,7 @@ export function SortingLine({ state }: SortingLineProps) {
           status={status}
           copied={copied}
           total={totalMessages}
+          isCompact={isCompact}
         />
         <BeltLetters
           side="outgoing"
@@ -54,7 +61,7 @@ export function SortingLine({ state }: SortingLineProps) {
       </div>
       <div className="grid shrink-0 grid-cols-2 gap-6 bg-primary px-5 py-5 text-primary-foreground sm:px-8">
         <dl className="flex min-w-0 flex-col gap-0.5">
-          <dt className="site-body font-medium">
+          <dt className="text-base font-medium">
             {t("from", { provider: providerName(provider) })}
           </dt>
           <dd className="truncate text-sm text-primary-foreground/75">
@@ -62,7 +69,7 @@ export function SortingLine({ state }: SortingLineProps) {
           </dd>
         </dl>
         <dl className="flex min-w-0 flex-col gap-0.5 text-right">
-          <dt className="site-body font-medium">{t("into")}</dt>
+          <dt className="text-base font-medium">{t("into")}</dt>
           <dd className="truncate text-sm text-primary-foreground/75">
             {name}
           </dd>

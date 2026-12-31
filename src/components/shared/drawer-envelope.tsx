@@ -6,7 +6,7 @@ import {
   MailProviderIcon,
   type MailProvider,
 } from "@/components/shared/mail-provider-icon"
-import type { DrawerEnvelopeKind } from "@/modules/onboarding/constants/mail-drawer"
+import type { DrawerEnvelopeKind } from "@/lib/sorting-line"
 
 type DrawerEnvelopeProps = {
   kind: DrawerEnvelopeKind

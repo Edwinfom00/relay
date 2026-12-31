@@ -16,7 +16,7 @@ import type {
   OnboardingActionResult,
   ProviderRecognition,
 } from "@/modules/onboarding/@types"
-import { OPENABLE_STATUSES } from "@/modules/onboarding/constants/sorting-line"
+import { OPENABLE_STATUSES } from "@/lib/sorting-line"
 import {
   INBOX_ROUTE,
   ONBOARDING_ERROR_MESSAGES,

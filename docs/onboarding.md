@@ -24,7 +24,7 @@ Each step must either collect something Relay needs or explain something the use
 | Step 4, `/onboarding/permission` | Built. Asks again when the provider has withdrawn access |
 | Step 5, `/onboarding/import` | Built for every provider |
 | Step 6, `/onboarding/synchronization` | Built. Reads the progress every 4 seconds while mail is arriving |
-| Inbox, `/inbox` | Only the message list, read-only, with the 50 latest conversations. Navigation, reading and actions come later |
+| Inbox, `/inbox` | Only the message list, read-only, with the 50 latest conversations. The sidebar holds the navigation, the workspace switcher and a synchronization row that opens the sorting line. Reading and actions come later |
 | First synchronization | Built for Gmail. Requests from other providers stay pending until their adapter exists |
 | Recovery sweep | Built, every 5 minutes |
 | Mailboxes, permissions and encrypted credentials | Built in the `accounts` module |

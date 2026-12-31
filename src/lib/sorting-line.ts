@@ -1,5 +1,6 @@
-import type { ImportStatus } from "../@types"
-import type { DrawerEnvelopeKind } from "./mail-drawer"
+import type { MailProvider } from "../components/shared/mail-provider-icon"
+
+export type DrawerEnvelopeKind = "provider" | "relay" | "older"
 
 export const IMPORT_STATUSES = [
   "waiting",
@@ -12,6 +13,18 @@ export const IMPORT_STATUSES = [
   "failed",
   "accessLost",
 ] as const
+
+export type ImportStatus = (typeof IMPORT_STATUSES)[number]
+
+export type ImportState = {
+  status: ImportStatus
+  provider: MailProvider
+  address: string
+  name: string
+  copiedMessages: number
+  totalMessages: number
+  isLocked: boolean
+}
 
 export const UNLOCKED_STATUSES: readonly ImportStatus[] = [
   "waiting",
@@ -32,6 +45,8 @@ export const LIVE_STATUSES: readonly ImportStatus[] = [
   "ready",
   "finishing",
 ]
+
+export const FINISHED_STATUSES: readonly ImportStatus[] = ["completed", "empty"]
 
 export const STOPPED_STATUSES: readonly ImportStatus[] = [
   "failed",

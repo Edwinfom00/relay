@@ -1,20 +1,31 @@
-import { COUNTER_DIGITS_MIN } from "@/modules/onboarding/constants/sorting-line"
+import { COUNTER_DIGITS_MIN } from "@/lib/sorting-line"
+import { cn } from "@/lib/utils"
 
 type RollingCounterProps = {
   value: number
   highest: number
+  isCompact: boolean
 }
 
 const DIGITS = Array.from({ length: 10 }, (_, digit) => digit)
 
-export function RollingCounter({ value, highest }: RollingCounterProps) {
+export function RollingCounter({
+  value,
+  highest,
+  isCompact,
+}: RollingCounterProps) {
   const length = Math.max(COUNTER_DIGITS_MIN, String(highest).length)
   const digits = String(value).padStart(length, "0").split("").map(Number)
 
   return (
     <div
       aria-hidden="true"
-      className="flex gap-1 text-[clamp(2.25rem,min(5vw,9svh),4.75rem)] leading-none tabular-nums"
+      className={cn(
+        "flex gap-1 leading-none tabular-nums",
+        isCompact
+          ? "text-4xl"
+          : "text-[clamp(2.25rem,min(5vw,9svh),4.75rem)]"
+      )}
     >
       {digits.map((digit, index) => (
         <span

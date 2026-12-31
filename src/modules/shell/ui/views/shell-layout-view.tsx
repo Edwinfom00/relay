@@ -1,0 +1,42 @@
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { signOutAction } from "@/modules/auth/server"
+import {
+  SIDEBAR_WIDTH,
+  SIDEBAR_WIDTH_ICON,
+} from "@/modules/shell/constants"
+import {
+  getShell,
+  getSidebarDefaultOpen,
+} from "@/modules/shell/server/queries"
+import { AppSidebar } from "@/modules/shell/ui/components/app-sidebar"
+import { MobileBar } from "@/modules/shell/ui/components/mobile-bar"
+
+type ShellLayoutViewProps = {
+  children: React.ReactNode
+}
+
+const SIDEBAR_SIZES = {
+  "--sidebar-width": SIDEBAR_WIDTH,
+  "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+} as React.CSSProperties
+
+export async function ShellLayoutView({ children }: ShellLayoutViewProps) {
+  const [shell, defaultOpen] = await Promise.all([
+    getShell(),
+    getSidebarDefaultOpen(),
+  ])
+
+  return (
+    <SidebarProvider
+      defaultOpen={defaultOpen}
+      style={SIDEBAR_SIZES}
+      className="**:data-[slot=sidebar-container]:duration-300 **:data-[slot=sidebar-container]:ease-[cubic-bezier(0.22,1,0.36,1)] **:data-[slot=sidebar-gap]:duration-300 **:data-[slot=sidebar-gap]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:**:data-[slot=sidebar-container]:transition-none motion-reduce:**:data-[slot=sidebar-gap]:transition-none"
+    >
+      <AppSidebar shell={shell} signOutAction={signOutAction} />
+      <SidebarInset className="min-w-0">
+        <MobileBar />
+        {children}
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}

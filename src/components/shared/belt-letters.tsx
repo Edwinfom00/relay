@@ -1,8 +1,7 @@
 import type { MailProvider } from "@/components/shared/mail-provider-icon"
 import { cn } from "@/lib/utils"
-import type { DrawerEnvelopeKind } from "@/modules/onboarding/constants/mail-drawer"
-import { BELT_LETTERS } from "@/modules/onboarding/constants/sorting-line"
-import { DrawerEnvelope } from "@/modules/onboarding/ui/components/drawer-envelope"
+import { BELT_LETTERS, type DrawerEnvelopeKind } from "@/lib/sorting-line"
+import { DrawerEnvelope } from "@/components/shared/drawer-envelope"
 
 type BeltLettersProps = {
   side: "incoming" | "outgoing"

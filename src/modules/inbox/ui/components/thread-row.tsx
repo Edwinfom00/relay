@@ -4,15 +4,27 @@ import type { InboxThread } from "@/modules/inbox/server/queries"
 
 type ThreadRowProps = {
   thread: InboxThread
+  isOutgoing: boolean
   today: string
   timeZone?: string
 }
 
-export function ThreadRow({ thread, today, timeZone }: ThreadRowProps) {
+export function ThreadRow({
+  thread,
+  isOutgoing,
+  today,
+  timeZone,
+}: ThreadRowProps) {
   const t = useTranslations("inbox")
   const format = useFormatter()
-  const { isUnread, receivedAt, senderName, senderAddress, subject, snippet } =
-    thread
+  const { isUnread, receivedAt, subject, snippet } = thread
+  const recipients = thread.recipients.to.map(
+    ({ name, address }) => name || address
+  )
+  const outgoingLabel =
+    recipients.length > 0
+      ? t("to", { names: format.list(recipients) })
+      : t("noRecipient")
   const day = format.dateTime(receivedAt, { dateStyle: "short", timeZone })
 
   return (
@@ -31,7 +43,9 @@ export function ThreadRow({ thread, today, timeZone }: ThreadRowProps) {
           isUnread ? "font-semibold" : "text-muted-foreground"
         )}
       >
-        {senderName || senderAddress}
+        {isOutgoing
+          ? outgoingLabel
+          : thread.senderName || thread.senderAddress}
       </span>
       <p className="app-body truncate max-sm:order-last max-sm:col-start-2 max-sm:col-end-4">
         <span className={cn(isUnread && "font-semibold")}>

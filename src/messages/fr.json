@@ -34,6 +34,24 @@
     },
     "theme": {
       "toggle": "Basculer entre clair et sombre"
+    },
+    "sortingLine": {
+      "progressLabel": "Messages copiés des 90 derniers jours",
+      "from": "Depuis {provider}",
+      "into": "Vers Relay",
+      "count": "{copied, number} sur environ {total, number} messages",
+      "uncounted": "Aucun message compté pour l’instant",
+      "machine": {
+        "waiting": "En attente",
+        "starting": "Démarrage",
+        "copying": "Tri",
+        "ready": "Tri",
+        "finishing": "Fin du tri",
+        "completed": "Terminé",
+        "empty": "Terminé",
+        "failed": "Arrêté",
+        "accessLost": "Sans accès"
+      }
     }
   },
   "site": {
@@ -595,25 +613,7 @@
       "restart": "Relancer",
       "restarting": "Lancement",
       "reconnect": "Reconnecter",
-      "changeMailbox": "Connecter une autre boîte",
-      "line": {
-        "progressLabel": "Messages copiés des 90 derniers jours",
-        "from": "Depuis {provider}",
-        "into": "Vers Relay",
-        "count": "{copied, number} sur environ {total, number} messages",
-        "uncounted": "Aucun message compté pour l’instant",
-        "machine": {
-          "waiting": "En attente",
-          "starting": "Démarrage",
-          "copying": "Tri",
-          "ready": "Tri",
-          "finishing": "Fin du tri",
-          "completed": "Terminé",
-          "empty": "Terminé",
-          "failed": "Arrêté",
-          "accessLost": "Sans accès"
-        }
-      }
+      "changeMailbox": "Connecter une autre boîte"
     },
     "errors": {
       "invalidInput": "Vérifiez les champs signalés.",
@@ -655,12 +655,159 @@
       "ownBox": "Votre espace"
     }
   },
+  "shell": {
+    "label": "Navigation du courrier",
+    "collapse": "Réduire la barre latérale",
+    "expand": "Agrandir la barre latérale",
+    "count": "{count, plural, one {# conversation} other {# conversations}}",
+    "groups": {
+      "mail": "Courrier",
+      "mailboxes": "Boîtes",
+      "relay": "Relay",
+      "folders": "Dossiers",
+      "manage": "Gestion"
+    },
+    "workspaces": {
+      "label": "Espaces",
+      "open": "{name}, changer d’espace",
+      "personal": "Personnel",
+      "members": "{count, plural, one {# membre} other {# membres}}",
+      "mailboxes": "{count, plural, =0 {Aucune boîte connectée} one {# boîte} other {# boîtes}}",
+      "switching": "Changement…"
+    },
+    "user": {
+      "open": "{name}, menu du compte",
+      "darkTheme": "Thème sombre",
+      "lightTheme": "Thème clair",
+      "signOut": "Se déconnecter"
+    },
+    "upcoming": {
+      "soon": "Bientôt",
+      "notReady": "{name} : pas encore prêt",
+      "features": {
+        "compose": {
+          "label": "Nouvel e-mail",
+          "description": "Pour l’instant, écrivez depuis votre fournisseur de messagerie."
+        },
+        "search": {
+          "label": "Recherche",
+          "description": "Vous pourrez chercher dans toutes vos boîtes à la fois."
+        },
+        "snoozed": {
+          "label": "En pause",
+          "description": "Vous pourrez masquer un e-mail jusqu’au moment de votre choix."
+        },
+        "scheduled": {
+          "label": "Programmés",
+          "description": "Vous pourrez écrire maintenant et envoyer plus tard."
+        },
+        "needsReply": {
+          "label": "À répondre",
+          "description": "Relay vous montrera les e-mails qui attendent votre réponse."
+        },
+        "assistant": {
+          "label": "Assistant",
+          "description": "Vous pourrez poser des questions sur vos e-mails et préparer des brouillons."
+        },
+        "approvals": {
+          "label": "Validations",
+          "description": "Vous vérifierez ici ce que Relay veut faire avant que cela n’arrive."
+        },
+        "automations": {
+          "label": "Automatisations",
+          "description": "Vous pourrez décrire une règle avec vos mots et la tester d’abord."
+        },
+        "agents": {
+          "label": "Agents",
+          "description": "Vous choisirez quels agents IA utilisent vos e-mails et verrez ce qu’ils ont fait."
+        },
+        "recruitment": {
+          "label": "Recrutement",
+          "description": "Vous suivrez les échanges avec chaque candidat, de la candidature à l’entretien."
+        },
+        "settings": {
+          "label": "Paramètres",
+          "description": "Le thème et la langue se trouvent dans le menu de votre compte."
+        },
+        "support": {
+          "label": "Assistance",
+          "description": "Vous pourrez demander de l’aide ici."
+        }
+      }
+    },
+    "errors": {
+      "switchFailed": "L’espace n’a pas pu s’ouvrir. Réessayez."
+    },
+    "allFolders": "Afficher les {count} dossiers",
+    "fewerFolders": "Afficher moins de dossiers",
+    "sync": {
+      "open": "Afficher la synchronisation",
+      "resume": "Relancer",
+      "reconnect": "Reconnecter",
+      "status": {
+        "waiting": "En attente de démarrage",
+        "starting": "Mise en file du courrier",
+        "copying": "Tri de vos e-mails",
+        "ready": "Tri de vos e-mails",
+        "finishing": "Ajout des anciens e-mails",
+        "completed": "Tout est arrivé",
+        "empty": "Votre boîte est prête",
+        "failed": "Le tri s’est arrêté",
+        "accessLost": "Accès à la boîte perdu"
+      },
+      "hint": "Relay travaille en arrière-plan. Vous pouvez continuer à lire vos e-mails."
+    }
+  },
   "inbox": {
-    "title": "Boîte de réception",
     "unread": "Non lu",
     "noSubject": "(sans objet)",
-    "emptyTitle": "Rien dans votre boîte",
-    "emptyDescription": "Les e-mails copiés par Relay apparaissent ici."
+    "to": "À : {names}",
+    "noRecipient": "Aucun destinataire",
+    "noMailboxTitle": "Aucune boîte dans cet espace",
+    "noMailboxDescription": "Choisissez un autre espace pour lire son courrier.",
+    "sections": {
+      "inbox": {
+        "title": "Boîte de réception",
+        "emptyTitle": "Rien dans votre boîte",
+        "emptyDescription": "Les e-mails copiés par Relay apparaissent ici."
+      },
+      "starred": {
+        "title": "Favoris",
+        "emptyTitle": "Aucun favori",
+        "emptyDescription": "Les e-mails que vous marquez d’une étoile dans votre boîte apparaissent ici."
+      },
+      "drafts": {
+        "title": "Brouillons",
+        "emptyTitle": "Aucun brouillon",
+        "emptyDescription": "Les brouillons de votre boîte apparaissent ici."
+      },
+      "sent": {
+        "title": "Envoyés",
+        "emptyTitle": "Aucun e-mail envoyé",
+        "emptyDescription": "Les e-mails envoyés depuis votre boîte apparaissent ici."
+      },
+      "archive": {
+        "title": "Archives",
+        "emptyTitle": "Aucun e-mail archivé",
+        "emptyDescription": "Les e-mails que vous archivez dans votre boîte apparaissent ici."
+      },
+      "spam": {
+        "title": "Indésirables",
+        "emptyTitle": "Les indésirables restent chez votre fournisseur",
+        "emptyDescription": "Relay ne copie pas les indésirables. Ouvrez votre boîte pour les consulter."
+      },
+      "bin": {
+        "title": "Corbeille",
+        "emptyTitle": "Les e-mails supprimés restent chez votre fournisseur",
+        "emptyDescription": "Relay ne copie pas les e-mails supprimés. Ouvrez votre boîte pour les restaurer."
+      }
+    },
+    "folder": {
+      "title": "Dossier",
+      "emptyTitle": "Rien dans ce dossier",
+      "emptyDescription": "Les e-mails que vous classez dans ce dossier apparaissent ici."
+    },
+    "mailboxTitle": "Boîte"
   },
   "emails": {
     "shared": {

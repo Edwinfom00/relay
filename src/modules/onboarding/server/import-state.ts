@@ -3,7 +3,7 @@ import { cache } from "react"
 import { requireVerifiedSession } from "@/lib/session"
 import { getFirstSync } from "@/modules/accounts/server"
 import type { ImportState, ImportStatus } from "@/modules/onboarding/@types"
-import { UNLOCKED_STATUSES } from "@/modules/onboarding/constants/sorting-line"
+import { UNLOCKED_STATUSES } from "@/lib/sorting-line"
 import { getActiveWorkspace } from "@/modules/workspaces/server"
 import { getMailChoice } from "./progress"
 

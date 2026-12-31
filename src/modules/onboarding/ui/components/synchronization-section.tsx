@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl"
 import type { ImportState } from "@/modules/onboarding/@types"
 import { useImportProgress } from "@/modules/onboarding/hooks/use-import-progress"
-import { SortingLine } from "@/modules/onboarding/ui/components/sorting-line"
+import { SortingLine } from "@/components/shared/sorting-line"
 import { SynchronizationActions } from "@/modules/onboarding/ui/components/synchronization-actions"
 
 type SynchronizationSectionProps = {

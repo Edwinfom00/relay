@@ -11,6 +11,10 @@ export const SEARCH_DELAY_MS = 150
 
 export const THREADS_API_ROUTE = "/api/threads"
 
+export const SENDER_LOGO_API_ROUTE = "/api/sender-logos"
+
+export const SENDER_LOGO_FILES_ROUTE = "/sender-logos"
+
 export const ROW_ENTRANCE_STEP_MS = 25
 
 export const ROW_ENTRANCE_ROWS_MAX = 14

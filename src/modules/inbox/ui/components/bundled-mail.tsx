@@ -10,12 +10,12 @@ type BundledMailProps = {
 
 export function BundledMail({ thread }: BundledMailProps) {
   const t = useTranslations("inbox")
-  const { bundled, person, title, messageCount } = thread
+  const { bundled, person, logo, title, messageCount } = thread
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-6">
       <div className="flex items-center gap-3">
-        <SenderAvatar person={person} />
+        <SenderAvatar person={person} logo={logo} />
         <div className="min-w-0 flex-1">
           <h2 className="app-title truncate">{title}</h2>
           <p className="app-body text-muted-foreground">

@@ -12,6 +12,7 @@ import {
   isInboxView,
   isOutgoingView,
 } from "@/modules/inbox/validators/thread-view"
+import { logoOf } from "./sender-logos"
 
 export async function groupThreads({
   view,
@@ -60,6 +61,7 @@ export async function groupThreads({
     const item: ThreadItem = {
       id: thread.id,
       person: isOutgoing ? (names[0] ?? "") : sender,
+      logo: logoOf(isOutgoing ? recipients.to[0]?.address : senderAddress),
       title: isOutgoing ? outgoingTitle : sender,
       subject: thread.subject || t("noSubject"),
       snippet: thread.snippet,

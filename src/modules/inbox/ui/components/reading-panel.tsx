@@ -50,7 +50,7 @@ export function ReadingPanel({ reading }: ReadingPanelProps) {
         <BundledMail key={thread.id} thread={thread} />
       ) : (
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 overflow-y-auto p-6 text-center">
-          <LetterStack person={thread?.person} />
+          <LetterStack person={thread?.person} logo={thread?.logo} />
           <div
             aria-live="polite"
             className="flex w-full max-w-sm flex-col items-center gap-2"

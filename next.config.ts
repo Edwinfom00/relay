@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   output: "standalone",
+  async headers() {
+    return [
+      {
+        source: "/sender-logos/:file",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
+      },
+    ]
+  },
   serverExternalPackages: ["imapflow"],
   cacheComponents: true,
   partialPrefetching: true,

@@ -1,11 +1,20 @@
+"use client"
+
+import { useState } from "react"
 import { UserRoundIcon } from "lucide-react"
+import Image from "next/image"
+import { RelayMark } from "@/components/shared/relay-mark"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
+import type { SenderLogo } from "@/modules/inbox/@types"
 
 type SenderAvatarProps = {
   person: string
+  logo?: SenderLogo
   isUnread?: boolean
 }
+
+const LOGO_SIZE = 96
 
 const TONES = [
   "bg-muted text-foreground",
@@ -34,15 +43,48 @@ function toneOf(person: string) {
   return TONES[sum % TONES.length]
 }
 
-export function SenderAvatar({ person, isUnread = false }: SenderAvatarProps) {
-  const initials = initialsOf(person)
+function SenderFace({ person, logo }: Omit<SenderAvatarProps, "isUnread">) {
+  const [missingSrc, setMissingSrc] = useState<string>()
 
+  if (logo?.kind === "relay") {
+    return (
+      <AvatarFallback className="bg-primary text-primary-foreground [&>svg]:size-6">
+        <RelayMark />
+      </AvatarFallback>
+    )
+  }
+
+  return (
+    <>
+      <AvatarFallback className={cn("app-item", toneOf(person))}>
+        {initialsOf(person) || <UserRoundIcon className="size-4" />}
+      </AvatarFallback>
+      {logo && logo.src !== missingSrc && (
+        <Image
+          key={logo.src}
+          src={logo.src}
+          alt=""
+          width={LOGO_SIZE}
+          height={LOGO_SIZE}
+          unoptimized
+          draggable={false}
+          onError={() => setMissingSrc(logo.src)}
+          className="absolute inset-0 size-full rounded-full object-cover"
+        />
+      )}
+    </>
+  )
+}
+
+export function SenderAvatar({
+  person,
+  logo,
+  isUnread = false,
+}: SenderAvatarProps) {
   return (
     <span aria-hidden="true" className="relative flex shrink-0">
       <Avatar size="lg">
-        <AvatarFallback className={cn("app-item", toneOf(person))}>
-          {initials || <UserRoundIcon className="size-4" />}
-        </AvatarFallback>
+        <SenderFace person={person} logo={logo} />
       </Avatar>
       {isUnread && (
         <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-secondary ring-2 ring-background dark:md:ring-card" />

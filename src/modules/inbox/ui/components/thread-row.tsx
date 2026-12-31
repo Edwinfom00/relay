@@ -108,7 +108,11 @@ export function ThreadRow({
           className={cn(ROW_CLASS_NAME, isOpen && "bg-muted hover:bg-muted")}
           onClick={onOpen}
         >
-          <SenderAvatar person={thread.person} isUnread={isUnread} />
+          <SenderAvatar
+            person={thread.person}
+            logo={thread.logo}
+            isUnread={isUnread}
+          />
           {summary}
         </button>
       )}

@@ -50,9 +50,12 @@ export type BundledMail = {
   isUnread: boolean
 }
 
+export type SenderLogo = { kind: "relay" } | { kind: "image"; src: string }
+
 export type ThreadItem = {
   id: string
   person: string
+  logo?: SenderLogo
   title: string
   subject: string
   snippet: string

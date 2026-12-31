@@ -1,14 +1,16 @@
 import { RelayMark } from "@/components/shared/relay-mark"
+import type { SenderLogo } from "@/modules/inbox/@types"
 import { SenderAvatar } from "./sender-avatar"
 
 type LetterStackProps = {
   person?: string
+  logo?: SenderLogo
 }
 
 const SHEET_CLASS_NAME =
   "absolute inset-0 rounded-md border bg-background transition-transform dark:bg-popover"
 
-export function LetterStack({ person }: LetterStackProps) {
+export function LetterStack({ person, logo }: LetterStackProps) {
   return (
     <div aria-hidden="true" className="relative h-32 w-52">
       <span className={`${SHEET_CLASS_NAME} translate-y-1 rotate-6`} />
@@ -21,7 +23,7 @@ export function LetterStack({ person }: LetterStackProps) {
           {person === undefined ? (
             <span className="size-10 rounded-full bg-muted" />
           ) : (
-            <SenderAvatar person={person} />
+            <SenderAvatar person={person} logo={logo} />
           )}
           <span className="stamp-edge flex size-9 items-center justify-center bg-secondary text-secondary-foreground [&>svg]:size-4">
             <RelayMark />

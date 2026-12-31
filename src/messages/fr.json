@@ -66,13 +66,68 @@
   "auth": {
     "showcase": {
       "title": "Plusieurs boîtes mail, une seule ligne claire",
-      "description": "Relay réunit les comptes e-mail que vous avez déjà et trie ce qui arrive.",
-      "promise": "L’IA trie et rédige. Vous décidez de la suite.",
+      "description": "Les agents de Relay lisent chaque message, retrouvent le contexte et préparent la réponse. Vous validez.",
       "labels": {
-        "reply": "À répondre",
-        "invoice": "Facture",
-        "later": "À lire",
-        "followUp": "À relancer"
+        "gmail": "À répondre",
+        "yahoo": "Facture",
+        "outlook": "À lire",
+        "imap": "À relancer"
+      },
+      "pause": "Mettre la démo en pause",
+      "play": "Lancer la démo",
+      "agents": {
+        "read": {
+          "name": "Lecteur",
+          "working": "Lecture du message"
+        },
+        "find": {
+          "name": "Chercheur",
+          "working": "Recherche dans vos e-mails"
+        },
+        "write": {
+          "name": "Rédacteur",
+          "working": "Préparation de la réponse"
+        }
+      },
+      "status": {
+        "waiting": "Message suivant",
+        "working": "Agents au travail",
+        "ask": "En attente de votre accord",
+        "approved": "Validé par vous"
+      },
+      "runs": {
+        "gmail": {
+          "sender": "Claire Dubois",
+          "subject": "Pouvez-vous renvoyer le contrat ?",
+          "read": "Claire a besoin du contrat signé.",
+          "find": "Retrouvé dans vos e-mails du 12 mai.",
+          "write": "Bonjour Claire, voici à nouveau le contrat signé. Bonne journée !",
+          "action": "Envoyer"
+        },
+        "yahoo": {
+          "sender": "Atelier Nord",
+          "subject": "Facture 2048",
+          "read": "1 240 €, à régler vendredi.",
+          "find": "Correspond au devis accepté en mars.",
+          "write": "Merci, la facture est correcte. Vous serez réglé d’ici vendredi.",
+          "action": "Envoyer"
+        },
+        "outlook": {
+          "sender": "Marc Leroy",
+          "subject": "Notes de la revue de projet",
+          "read": "14 pages, aucune question pour vous.",
+          "find": "Suite de votre échange sur le nouveau site.",
+          "write": "En bref : la maquette est validée et le lancement passe en juin.",
+          "action": "Enregistrer"
+        },
+        "imap": {
+          "sender": "Nadia Benali",
+          "subject": "Re : Notre proposition",
+          "read": "Nadia a besoin de temps pour décider.",
+          "find": "Vous avez envoyé la proposition lundi dernier.",
+          "write": "Rien ne presse, Nadia. Je vous réécris mardi prochain.",
+          "action": "Programmer"
+        }
       }
     },
     "shared": {

@@ -3,6 +3,14 @@ import type {
   AUTH_VALIDATION_MESSAGES,
   SOCIAL_PROVIDERS,
 } from "@/modules/auth/constants"
+import type {
+  AGENT_PHASES,
+  AGENT_STEPS,
+} from "@/modules/auth/constants/agent-run"
+
+export type AgentStep = (typeof AGENT_STEPS)[number]
+
+export type AgentPhase = (typeof AGENT_PHASES)[number]["id"]
 
 export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number]
 

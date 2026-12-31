@@ -66,13 +66,68 @@
   "auth": {
     "showcase": {
       "title": "Many inboxes in, one clear line out",
-      "description": "Relay gathers the email accounts you already have and sorts what comes in.",
-      "promise": "AI sorts and drafts. You decide what happens next.",
+      "description": "Relay's agents read each message, find the context and prepare the answer. You approve it.",
       "labels": {
-        "reply": "Needs a reply",
-        "invoice": "Invoice",
-        "later": "Read later",
-        "followUp": "Follow up"
+        "gmail": "Needs a reply",
+        "yahoo": "Invoice",
+        "outlook": "Read later",
+        "imap": "Follow up"
+      },
+      "pause": "Pause the demo",
+      "play": "Play the demo",
+      "agents": {
+        "read": {
+          "name": "Reader",
+          "working": "Reading the message"
+        },
+        "find": {
+          "name": "Finder",
+          "working": "Searching your mail"
+        },
+        "write": {
+          "name": "Writer",
+          "working": "Preparing the answer"
+        }
+      },
+      "status": {
+        "waiting": "Next message",
+        "working": "Agents at work",
+        "ask": "Waiting for your approval",
+        "approved": "Approved by you"
+      },
+      "runs": {
+        "gmail": {
+          "sender": "Claire Dubois",
+          "subject": "Could you resend the contract?",
+          "read": "Claire needs the signed contract.",
+          "find": "Found it in your mail from 12 May.",
+          "write": "Hi Claire, here is the signed contract again. Have a good day!",
+          "action": "Send reply"
+        },
+        "yahoo": {
+          "sender": "Atelier Nord",
+          "subject": "Invoice 2048",
+          "read": "€1,240, due on Friday.",
+          "find": "Matches the quote you accepted in March.",
+          "write": "Thank you, the invoice is correct. You'll be paid by Friday.",
+          "action": "Send reply"
+        },
+        "outlook": {
+          "sender": "Marc Leroy",
+          "subject": "Notes from the project review",
+          "read": "14 pages, no question for you.",
+          "find": "Continues your thread about the new site.",
+          "write": "In short: the design is approved and the launch moves to June.",
+          "action": "Save summary"
+        },
+        "imap": {
+          "sender": "Nadia Benali",
+          "subject": "Re: Our proposal",
+          "read": "Nadia needs more time to decide.",
+          "find": "You sent the proposal last Monday.",
+          "write": "No rush, Nadia. I'll write to you again next Tuesday.",
+          "action": "Schedule reply"
+        }
       }
     },
     "shared": {

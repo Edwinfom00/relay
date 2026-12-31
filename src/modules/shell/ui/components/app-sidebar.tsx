@@ -20,33 +20,35 @@ type AppSidebarProps = {
 export function AppSidebar({ shell, signOutAction }: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon" className="border-r-0!">
-      <SidebarHeader className="gap-3 p-3">
-        <WorkspaceSwitcher
-          workspaces={shell.workspaces}
-          activeWorkspaceId={shell.activeWorkspaceId}
-          mailboxes={shell.mailboxes}
-        />
-        <NewEmailButton />
-      </SidebarHeader>
-      <SidebarContent className="group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto">
-        <ShellNav
-          key={shell.activeWorkspaceId}
-          mailboxes={shell.mailboxes}
-          folders={shell.folders}
-          counts={shell.counts}
-        />
-      </SidebarContent>
-      <SidebarFooter className="shrink-0 border-t p-3">
-        {shell.sync && (
-          <SyncStage
-            key={shell.activeWorkspaceId}
-            workspaceId={shell.activeWorkspaceId}
-            initialState={shell.sync}
+      <div className="sidebar-ink flex size-full min-h-0 flex-col bg-sidebar text-sidebar-foreground">
+        <SidebarHeader className="gap-3 p-3">
+          <WorkspaceSwitcher
+            workspaces={shell.workspaces}
+            activeWorkspaceId={shell.activeWorkspaceId}
+            mailboxes={shell.mailboxes}
           />
-        )}
-        <SupportNav />
-        <UserButton user={shell.user} signOutAction={signOutAction} />
-      </SidebarFooter>
+          <NewEmailButton />
+        </SidebarHeader>
+        <SidebarContent className="group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto">
+          <ShellNav
+            key={shell.activeWorkspaceId}
+            mailboxes={shell.mailboxes}
+            folders={shell.folders}
+            counts={shell.counts}
+          />
+        </SidebarContent>
+        <SidebarFooter className="shrink-0 border-t p-3">
+          {shell.sync && (
+            <SyncStage
+              key={shell.activeWorkspaceId}
+              workspaceId={shell.activeWorkspaceId}
+              initialState={shell.sync}
+            />
+          )}
+          <SupportNav />
+          <UserButton user={shell.user} signOutAction={signOutAction} />
+        </SidebarFooter>
+      </div>
     </Sidebar>
   )
 }

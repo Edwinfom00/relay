@@ -1,0 +1,182 @@
+# Relay: onboarding
+
+Status: plan accepted, 2026-12-31. Only the welcome screen exists. None of the steps below are built.
+
+Related: [product.md](product.md) for scope, [architecture.md](architecture.md) for synchronization rules, [decisions.md](decisions.md) for choices (referenced as D1, D2, and so on).
+
+## Goal
+
+Take a new user from a verified account to an inbox showing their own recent mail. Onboarding has six steps, and the last one starts the first synchronization through Trigger.dev.
+
+Each step must either collect something Relay needs or explain something the user is about to agree to.
+
+## What exists today
+
+| Part | State |
+| --- | --- |
+| Sign-up, sign-in, email verification | Built |
+| Personal workspace | Built, created automatically when a session starts |
+| `/continue` | Built, but always sends the user to `/onboarding` |
+| `/onboarding` | A welcome message and a list of providers marked "Coming soon" |
+| Organization workspaces | Supported by the auth plugin, with no screen |
+| Mailbox tables, Gmail connection, Trigger.dev, inbox | Not started |
+
+## The steps
+
+| # | Step | The user does | Relay saves |
+| --- | --- | --- | --- |
+| 1 | Profile | Confirms name, language and timezone | Profile preferences |
+| 2 | Workspace | Chooses personal or organization | Active workspace |
+| 3 | Provider | Picks where their mail is | Nothing yet |
+| 4 | Permission | Reads what Relay will access, then approves at Google | Mailbox and encrypted credential |
+| 5 | Import | Names the mailbox and confirms what is copied | Import settings and a first sync request |
+| 6 | Synchronization | Watches progress, then opens the inbox | Sync progress and onboarding completion |
+
+### 1. Profile
+
+- The name comes from sign-up. Language and timezone are detected, so most users only confirm.
+- Timezone is stored as an IANA name such as `Africa/Douala`. Dates, reminders and scheduled sending need it.
+- Language is saved to the account as well as the existing cookie, so that emails and other devices use it.
+
+### 2. Workspace
+
+- **Personal** is preselected and uses the workspace that already exists.
+- **Organization** asks for a name and creates a new workspace with the user as owner.
+- Inviting colleagues is not part of onboarding. It belongs in workspace settings, after the owner has seen Relay work.
+- The choice comes before the mailbox because every mailbox belongs to a workspace.
+
+### 3. Provider
+
+- Gmail is available first. Outlook, Yahoo and other servers stay visible as "Coming soon" (D4).
+- Signing in with Google does not connect Gmail. Users who signed in that way need one sentence explaining why they are asked again.
+
+### 4. Permission
+
+Before leaving for Google, the screen says in plain words:
+
+- what Relay reads and why
+- that mail stays with the provider
+- that disconnecting deletes Relay's copy (D9)
+
+The user then approves at Google and returns to Relay. Every possible return has its own state:
+
+| Return | What the user sees |
+| --- | --- |
+| Approved | The connected address, then step 5 |
+| Cancelled | Step 4 again, with a retry button |
+| Permission box left unticked | Which permission is missing and why it is needed |
+| Blocked by a company administrator | "Waiting for administrator approval", with what to ask for |
+| Mailbox already connected in this workspace | The existing mailbox, with no duplicate created |
+
+### 5. Import
+
+- The user can rename the mailbox, for example "Work".
+- The screen states that the last 90 days are copied in full (D6).
+- Copying older message details in the background is on by default and can be turned off.
+- Spam and trash are not copied during the first sync.
+- The button reads "Start synchronization".
+
+### 6. Synchronization
+
+- Work begins on the server, so the user can close the tab.
+- Progress uses real numbers, such as "320 of about 2,900 messages".
+- "Open inbox" becomes available once the newest messages are ready. The rest continues behind the inbox.
+- Failures say what happened and offer one action: retry, or reconnect if access was revoked.
+- An empty mailbox is a success, not an error.
+
+At 100 full messages per minute, which is Gmail's limit per user, 3,000 messages take at least 30 minutes. Nobody should wait on this screen for the full import.
+
+## How synchronization starts
+
+```
+"Start synchronization"
+        |
+One database transaction: import settings + sync run (pending)
+        |
+Trigger.dev task, given only the mailbox and sync run identifiers
+        |
+Save Gmail's current history position
+        |
+Newest messages in full  ->  "Open inbox" available, onboarding complete
+        |
+Rest of the last 90 days in full
+        |
+Catch up on changes since the saved position
+        |
+Older message details, at low priority, if enabled
+```
+
+Rules:
+
+1. **The request is saved before the task is triggered.** If triggering fails, a recurring sweep finds the pending run and starts it.
+2. **Double clicks are harmless.** The sync run identifier is the Trigger.dev [idempotency key](https://trigger.dev/docs/triggering#idempotencykey), and the database allows one active run per mailbox.
+3. **One sync at a time per mailbox.** The mailbox identifier is the [concurrency key](https://trigger.dev/docs/concurrency#per-tenant-concurrency-with-concurrency-keys), backed by the database lease described in the architecture.
+4. **Work resumes.** Position and counts are saved after each batch, and messages are upserted.
+5. **The history position is saved first**, so mail that arrives during the import is not missed.
+6. **Progress is read from PostgreSQL** with a short poll. Trigger.dev also offers live updates in React, but PostgreSQL is already the source of truth and polling is enough at first.
+7. **No mail content, address or token goes in a task payload, run metadata or log.**
+
+## Moving between steps
+
+- Each step has its own address, such as `/onboarding/workspace`, so the back button and the return from Google work normally.
+- Progress is saved on the server. Closing the browser or changing device resumes at the first unfinished step.
+- The server checks which steps are complete. Typing a later address does not skip one.
+- `/continue` sends unfinished users to their current step and everyone else to the inbox.
+- Going back is allowed until synchronization starts.
+- Adding a second mailbox later reuses steps 3 to 6 from inside the app.
+
+## Data needed
+
+A conceptual outline, not a schema:
+
+| Entity | Holds |
+| --- | --- |
+| Onboarding progress | User, current step, chosen workspace, completion time |
+| User preferences | Language, timezone |
+| Mailbox | Workspace, who connected it, provider, address, name, status, import settings |
+| Mailbox permission | Mailbox, member, allowed actions. The person connecting receives all of them (D2, D17) |
+| Mailbox credential | Encrypted tokens, granted scopes, key version |
+| Sync run | Mailbox, kind, status, phase, counts, position, error code, Trigger.dev run identifier |
+
+Only onboarding progress belongs to the `onboarding` module. Mailboxes, permissions, credentials and sync runs belong to `accounts`, because they outlive onboarding.
+
+## Points to handle first
+
+- **The chosen workspace is lost at the next sign-in.** `activatePersonalWorkspace` makes the personal workspace active for every new session. It must restore the last workspace used, or organization users will land in the wrong place.
+- **Google may not return a refresh token.** By default it is returned only on the first authorization, and a user who signed in with Google may already have passed that. The mailbox flow must request offline access and force the consent screen.
+- **Refresh tokens expire after 7 days while the Google app is in "Testing".** [Google applies this](https://developers.google.com/identity/protocols/oauth2#expiration) to external apps requesting mail access. The M1a goal of two accurate weeks cannot be met without reconnecting unless the publishing status changes.
+- **Gmail read access is a [restricted scope](https://developers.google.com/workspace/gmail/api/auth/scopes).** Public launch depends on Google's verification (risk R1).
+- **Trigger.dev tasks must import `server-only` files.** Its [build conditions](https://trigger.dev/docs/config/config-file#conditions) accept `react-server`, which should allow this. Test it before writing the sync task.
+
+## Left out of onboarding
+
+- AI preferences and automation rules. Those features arrive in M2 and M4, and asking now would promise something that does not work.
+- Inviting colleagues, connecting several mailboxes, signatures, notifications and payment.
+
+## Suggested build order
+
+1. Step structure, saved progress, and the `/continue` change
+2. Steps 1 and 2, including restoring the last workspace
+3. Mailbox tables, credential encryption, and steps 3 and 4 with Gmail
+4. Trigger.dev setup and the `server-only` test
+5. Step 5, the first sync task and the recovery sweep
+6. Step 6, connected to the first version of the inbox
+
+Stages 1 and 2 can start now. Step 6 needs a basic inbox to open.
+
+## Done when
+
+- A new user reaches their own recent mail without help.
+- Closing the browser at any step loses nothing.
+- Clicking "Start synchronization" twice creates one sync.
+- Stopping the task halfway and restarting it creates no missing or duplicate messages.
+- Every return from Google in step 4 leads to a clear next action.
+- All text exists in English and French, and every step works by keyboard and on mobile.
+
+## Decisions
+
+Accepted on 2026-12-31 and recorded in [decisions.md](decisions.md):
+
+- **D19:** Gmail starts with read-only access. Users approve the broader permission when M1b ships.
+- **D20:** Connecting a mailbox cannot be skipped. Progress is saved, so users can leave and return.
+- **D21:** Organization workspaces can be created from the first version. Invitations come later in settings.

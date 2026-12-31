@@ -9,6 +9,7 @@ Relay is in early development.
 - [Product specification](docs/product.md)
 - [Architecture](docs/architecture.md)
 - [Decisions](docs/decisions.md)
+- [Onboarding](docs/onboarding.md)
 - [Engineering rules](AGENTS.md)
 
 ## Development

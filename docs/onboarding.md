@@ -1,6 +1,6 @@
 # Relay: onboarding
 
-Status: plan accepted, 2026-12-31. The welcome screen and steps 1 to 4 are built.
+Status: plan accepted, 2026-12-31. The welcome screen and steps 1 to 5 are built.
 
 Related: [product.md](product.md) for scope, [architecture.md](architecture.md) for synchronization rules, [decisions.md](decisions.md) for choices (referenced as D1, D2, and so on).
 
@@ -21,11 +21,14 @@ Each step must either collect something Relay needs or explain something the use
 | Step 1, `/onboarding/profile` | Built |
 | Step 2, `/onboarding/workspace` | Built |
 | Step 3, `/onboarding/provider` | Built for Gmail, Outlook, Yahoo and other IMAP servers |
-| Step 4, `/onboarding/permission` | Built. The welcome screen says that importing is not available yet afterwards |
+| Step 4, `/onboarding/permission` | Built. Asks again when the provider has withdrawn access |
+| Step 5, `/onboarding/import` | Built for every provider. The welcome screen shows the state of the import afterwards |
+| First synchronization | Built for Gmail. Requests from other providers stay pending until their adapter exists |
+| Recovery sweep | Built, every 5 minutes |
 | Mailboxes, permissions and encrypted credentials | Built in the `accounts` module |
 | Organization workspaces | Created or joined in step 2. Accepting an invitation works, but there is no screen for sending one yet |
-| Trigger.dev | Set up, with a `system-check` task |
-| Steps 5 and 6, inbox | Not started |
+| Trigger.dev | Set up, with the `first-sync`, `recover-first-syncs` and `system-check` tasks |
+| Step 6, regular synchronization after the first one, inbox | Not started |
 
 ## The steps
 
@@ -142,7 +145,7 @@ Rules:
 - Progress is saved on the server. Closing the browser or changing device resumes at the first unfinished step.
 - The server checks which steps are complete. Typing a later address does not skip one.
 - `/continue` sends unfinished users to the welcome screen, where Continue opens their current step. Everyone else goes to the inbox.
-- Going back is allowed until synchronization starts.
+- Going back is allowed until synchronization starts, and again if it fails or access is lost.
 - Adding a second mailbox later reuses steps 3 to 6 from inside the app.
 
 ## Data needed

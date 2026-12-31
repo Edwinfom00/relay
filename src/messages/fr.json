@@ -295,7 +295,6 @@
     "guideTitle": "La suite",
     "continue": "Continuer",
     "stepDone": "(terminé)",
-    "nextStepSoon": "Votre boîte est connectée. Choisir quoi importer vient ensuite, mais n’est pas encore disponible.",
     "edit": "Modifier",
     "editStep": "Modifier : {step}",
     "progress": "Étape {current} sur {total}",
@@ -491,7 +490,8 @@
         "missingScope": "La case qui permet à Relay de lire vos e-mails n’a pas été cochée. Réessayez en la cochant, car Relay ne peut rien afficher sans elle.",
         "noMailbox": "Ce compte n’a pas de boîte chez {provider}. Réessayez avec un autre compte.",
         "alreadyConnected": "Quelqu’un a déjà connecté cette boîte dans cet espace. Utilisez une autre adresse.",
-        "failed": "La demande à {provider} n’a pas abouti. Rien n’a été enregistré. Réessayez."
+        "failed": "La demande à {provider} n’a pas abouti. Rien n’a été enregistré. Réessayez.",
+        "accessLost": "{provider} ne laisse plus Relay lire cette boîte. Approuvez-la à nouveau pour continuer."
       },
       "connected": {
         "title": "Elles s’emboîtent.",
@@ -526,6 +526,56 @@
         "joined": "Connecté"
       }
     },
+    "import": {
+      "metaTitle": "Choisissez quoi importer",
+      "title": "Un tiroir. Vous décidez de sa profondeur.",
+      "nameBefore": "L’étiquette dit",
+      "nameAfter": ".",
+      "nameLabel": "Nom de la boîte",
+      "namePlaceholder": "Travail",
+      "rangeBefore": "Importer les 90 derniers jours, plus",
+      "rangeLabel": "E-mails de plus de 90 jours",
+      "range": {
+        "older": "les anciens",
+        "nothing": "rien d’autre"
+      },
+      "afterRange": {
+        "older": " ou ",
+        "nothing": "."
+      },
+      "hint": "Les indésirables et la corbeille restent dehors.",
+      "waitingHint": "Relay ne peut pas encore copier les e-mails de {provider}. Vos choix sont enregistrés, et la copie démarrera d’elle-même dès que possible.",
+      "submit": "Lancer la synchronisation",
+      "pending": "Lancement",
+      "save": "Enregistrer mes choix",
+      "saving": "Enregistrement",
+      "back": "Retour",
+      "drawer": {
+        "unnamed": "Sans étiquette",
+        "today": "Aujourd’hui",
+        "older": "Anciens e-mails",
+        "olderIncluded": "Expéditeur, objet et date, en arrière-plan",
+        "olderStays": {
+          "gmail": "Restent chez Google",
+          "outlook": "Restent chez Microsoft",
+          "yahoo": "Restent chez Yahoo",
+          "imap": "Restent sur votre serveur"
+        },
+        "recent": "90 derniers jours",
+        "recentIncluded": "Messages complets, les plus récents d’abord"
+      }
+    },
+    "importStatus": {
+      "waiting": "Vos choix sont enregistrés. Relay ne peut pas encore copier les e-mails de {provider}, et démarrera de lui-même dès que possible.",
+      "starting": "Relay se prépare à copier vos e-mails. Vous pouvez fermer cette page.",
+      "copying": "{copied, number} messages copiés sur {total, number} pour les 90 derniers jours. Vous pouvez fermer cette page. La boîte de réception n’est pas encore disponible.",
+      "finishing": "Vos 90 derniers jours sont dans Relay, et le reste suit en arrière-plan. La boîte de réception n’est pas encore disponible.",
+      "completed": "Vos e-mails sont dans Relay. La boîte de réception n’est pas encore disponible.",
+      "failed": "La copie s’est arrêtée avant la fin. Ce qui a été copié est conservé. Relancez-la pour continuer.",
+      "accessLost": "{provider} ne laisse plus Relay lire cette boîte. Approuvez-la à nouveau pour continuer.",
+      "retry": "Relancer",
+      "reconnect": "Reconnecter"
+    },
     "errors": {
       "invalidInput": "Vérifiez les champs signalés.",
       "generic": "Vos informations n’ont pas été enregistrées. Réessayez.",
@@ -553,7 +603,9 @@
       "mailServerInsecure": "Ce serveur n’a pas pu prouver son identité, votre mot de passe n’a donc pas été envoyé. Vérifiez son nom.",
       "mailUsernameRequired": "Saisissez l’identifiant de cette boîte.",
       "mailPasswordRequired": "Saisissez le mot de passe de cette boîte.",
-      "mailLoginRejected": "Le serveur a refusé ce mot de passe. Beaucoup de fournisseurs exigent ici un mot de passe d’application."
+      "mailLoginRejected": "Le serveur a refusé ce mot de passe. Beaucoup de fournisseurs exigent ici un mot de passe d’application.",
+      "mailboxNameRequired": "Donnez un nom à cette boîte.",
+      "mailboxNameTooLong": "Utilisez {mailboxNameMax} caractères au maximum."
     },
     "showcase": {
       "title": "Votre casier dans la salle du courrier",

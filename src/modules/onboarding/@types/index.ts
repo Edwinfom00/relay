@@ -36,3 +36,20 @@ export type DialCity = {
   timeZone: string
   offsetHours: number
 }
+
+export type ImportStatus =
+  | "waiting"
+  | "starting"
+  | "copying"
+  | "finishing"
+  | "completed"
+  | "failed"
+  | "accessLost"
+
+export type ImportState = {
+  status: ImportStatus
+  provider: MailProvider
+  copiedMessages: number
+  totalMessages: number
+  isLocked: boolean
+}

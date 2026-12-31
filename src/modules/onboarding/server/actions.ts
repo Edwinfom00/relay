@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
+import { after } from "next/server"
 import { getLocale } from "next-intl/server"
 import { z } from "zod"
 import { auth } from "@/lib/auth"
@@ -9,6 +10,7 @@ import { errorCode } from "@/lib/error-code"
 import { mailDomain } from "@/lib/mail-domain"
 import { requireVerifiedSession } from "@/lib/session"
 import { isWorkspaceAddress } from "@/lib/workspace-address"
+import { dispatchFirstSync, requestFirstSync } from "@/modules/accounts/server"
 import type {
   OnboardingActionResult,
   ProviderRecognition,
@@ -25,6 +27,7 @@ import {
 import { chooseWorkspaceSchema } from "@/modules/onboarding/validators/choose-workspace"
 import { completeProfileSchema } from "@/modules/onboarding/validators/complete-profile"
 import { connectMailServerSchema } from "@/modules/onboarding/validators/connect-mail-server"
+import { startImportSchema } from "@/modules/onboarding/validators/start-import"
 import { savePreferences } from "@/modules/preferences/server"
 import {
   activateWorkspace,
@@ -39,6 +42,7 @@ import { releaseMailbox, releaseMailboxOutside } from "./mailbox-link"
 import { completeStep, getMailChoice, saveMailChoice } from "./progress"
 import { recognizeProvider } from "./recognize-provider"
 import { requireMailChoice } from "./require-mail-choice"
+import { requireConnectedMailbox } from "./require-connected-mailbox"
 import { requireStep } from "./require-step"
 
 function validationFailure(error: z.ZodError): OnboardingActionResult {
@@ -197,4 +201,26 @@ export async function connectMailServerAction(
   if (!result.ok) return result
 
   redirect(ONBOARDING_ROUTES.permission)
+}
+
+export async function startImportAction(
+  input: unknown
+): Promise<OnboardingActionResult> {
+  const { actor, mailboxId } = await requireConnectedMailbox()
+  const parsed = startImportSchema.safeParse(input)
+  if (!parsed.success) return validationFailure(parsed.error)
+
+  try {
+    const request = await requestFirstSync(actor, mailboxId, parsed.data)
+    if (!request) {
+      return { ok: false, message: ONBOARDING_ERROR_MESSAGES.generic }
+    }
+    await completeStep(actor.userId, "import")
+    after(() => dispatchFirstSync(request))
+  } catch (error) {
+    console.error("[onboarding] Import was not requested", errorCode(error))
+    return { ok: false, message: ONBOARDING_ERROR_MESSAGES.generic }
+  }
+
+  redirect(ONBOARDING_ROUTES.index)
 }

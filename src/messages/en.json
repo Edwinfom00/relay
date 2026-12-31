@@ -295,7 +295,6 @@
     "guideTitle": "What happens next",
     "continue": "Continue",
     "stepDone": "(done)",
-    "nextStepSoon": "Your mailbox is connected. Choosing what to bring in comes next, and it is not available yet.",
     "edit": "Edit",
     "editStep": "Edit: {step}",
     "progress": "Step {current} of {total}",
@@ -491,7 +490,8 @@
         "missingScope": "The box that lets Relay read your mail was not ticked. Try again and tick it, since Relay cannot show mail without it.",
         "noMailbox": "This account has no mailbox at {provider}. Try again with another account.",
         "alreadyConnected": "Someone in this workspace already connected this mailbox. Use another address.",
-        "failed": "The request to {provider} did not finish. Nothing was saved. Try again."
+        "failed": "The request to {provider} did not finish. Nothing was saved. Try again.",
+        "accessLost": "{provider} no longer lets Relay read this mailbox. Approve it again to continue."
       },
       "connected": {
         "title": "They fit.",
@@ -526,6 +526,56 @@
         "joined": "Connected"
       }
     },
+    "import": {
+      "metaTitle": "Choose what to bring in",
+      "title": "One drawer. You decide how deep it goes.",
+      "nameBefore": "Label it",
+      "nameAfter": ".",
+      "nameLabel": "Mailbox name",
+      "namePlaceholder": "Work",
+      "rangeBefore": "Bring the last 90 days, plus",
+      "rangeLabel": "Mail older than 90 days",
+      "range": {
+        "older": "older mail",
+        "nothing": "nothing else"
+      },
+      "afterRange": {
+        "older": " or ",
+        "nothing": "."
+      },
+      "hint": "Spam and trash stay out of it.",
+      "waitingHint": "Relay cannot copy mail from {provider} yet. Your choices are saved, and copying starts by itself once it can.",
+      "submit": "Start synchronization",
+      "pending": "Starting",
+      "save": "Save my choices",
+      "saving": "Saving",
+      "back": "Back",
+      "drawer": {
+        "unnamed": "No label yet",
+        "today": "Today",
+        "older": "Older mail",
+        "olderIncluded": "Sender, subject and date, in the background",
+        "olderStays": {
+          "gmail": "Stays at Google",
+          "outlook": "Stays at Microsoft",
+          "yahoo": "Stays at Yahoo",
+          "imap": "Stays on your server"
+        },
+        "recent": "Last 90 days",
+        "recentIncluded": "Complete messages, newest first"
+      }
+    },
+    "importStatus": {
+      "waiting": "Your choices are saved. Relay cannot copy mail from {provider} yet, and starts by itself once it can.",
+      "starting": "Relay is getting ready to copy your mail. You can close this page.",
+      "copying": "{copied, number} of {total, number} messages copied from the last 90 days. You can close this page. The inbox is not available yet.",
+      "finishing": "Your last 90 days are in Relay, and the rest follows in the background. The inbox is not available yet.",
+      "completed": "Your mail is in Relay. The inbox is not available yet.",
+      "failed": "Copying stopped before the end. What was copied is kept. Start it again to continue.",
+      "accessLost": "{provider} no longer lets Relay read this mailbox. Approve it again to continue.",
+      "retry": "Start again",
+      "reconnect": "Reconnect"
+    },
     "errors": {
       "invalidInput": "Check the highlighted fields.",
       "generic": "Your details were not saved. Try again.",
@@ -553,7 +603,9 @@
       "mailServerInsecure": "This server could not prove its identity, so your password was not sent. Check its name.",
       "mailUsernameRequired": "Enter the username for this mailbox.",
       "mailPasswordRequired": "Enter the password for this mailbox.",
-      "mailLoginRejected": "The server refused this password. Many providers need an app password here."
+      "mailLoginRejected": "The server refused this password. Many providers need an app password here.",
+      "mailboxNameRequired": "Give this mailbox a name.",
+      "mailboxNameTooLong": "Use {mailboxNameMax} characters or fewer."
     },
     "showcase": {
       "title": "Your own box in the mailroom",

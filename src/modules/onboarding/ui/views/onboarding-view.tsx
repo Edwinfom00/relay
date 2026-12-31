@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server"
 import { EnvelopeMascot } from "@/components/shared/envelope-mascot"
 import { requireVerifiedSession } from "@/lib/session"
 import { signOutAction } from "@/modules/auth/server"
+import { getImportState } from "@/modules/onboarding/server/import-state"
 import { getCurrentStep } from "@/modules/onboarding/server/progress"
 import { ContinueLink } from "@/modules/onboarding/ui/components/continue-link"
 import { SignOutButton } from "@/modules/onboarding/ui/components/sign-out-button"
@@ -13,6 +14,8 @@ export async function OnboardingView() {
     getTranslations("onboarding"),
   ])
   const currentStep = await getCurrentStep(user.id)
+  const importState =
+    currentStep === "synchronization" ? await getImportState() : undefined
 
   return (
     <div className="flex flex-col gap-8 motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in motion-safe:slide-in-from-bottom-3">
@@ -25,8 +28,11 @@ export async function OnboardingView() {
           <p className="site-body text-muted-foreground">{t("description")}</p>
         </div>
       </div>
-      <StepGuide currentStep={currentStep} />
-      <ContinueLink currentStep={currentStep} />
+      <StepGuide
+        currentStep={currentStep}
+        isLocked={!!importState?.isLocked}
+      />
+      <ContinueLink currentStep={currentStep} importState={importState} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-0 text-sm wrap-anywhere text-muted-foreground">
           {t("signedInAs", { email: user.email })}

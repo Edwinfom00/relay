@@ -6,6 +6,7 @@ export const ACCESS_ISSUES = [
   "missingScope",
   "noMailbox",
   "alreadyConnected",
+  "accessLost",
   "failed",
 ] as const
 

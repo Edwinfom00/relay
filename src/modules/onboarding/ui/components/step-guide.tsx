@@ -10,9 +10,10 @@ import {
 
 type StepGuideProps = {
   currentStep: OnboardingStep
+  isLocked: boolean
 }
 
-export function StepGuide({ currentStep }: StepGuideProps) {
+export function StepGuide({ currentStep, isLocked }: StepGuideProps) {
   const t = useTranslations("onboarding")
   const currentIndex = ONBOARDING_STEPS.indexOf(currentStep)
 
@@ -25,7 +26,8 @@ export function StepGuide({ currentStep }: StepGuideProps) {
         {ONBOARDING_STEPS.map((step, index) => {
           const isDone = index < currentIndex
           const isCurrent = index === currentIndex
-          const editRoute = isDone ? STEP_ROUTES[step] : undefined
+          const isEditable = isDone && (!isLocked || step === "profile")
+          const editRoute = isEditable ? STEP_ROUTES[step] : undefined
           return (
             <li
               key={step}

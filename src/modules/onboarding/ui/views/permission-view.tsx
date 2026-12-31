@@ -22,8 +22,15 @@ type PermissionViewProps = {
   searchParams: Promise<SearchParams>
 }
 
-async function renderAccess(choice: MailChoice, params: SearchParams) {
+async function renderAccess(
+  choice: MailChoice,
+  params: SearchParams,
+  isAccessLost: boolean
+) {
   const { address, provider } = choice
+  const returnedIssue = ACCESS_ISSUES.find(
+    (issue) => issue === params[ACCESS_ISSUE_PARAM]
+  )
   if (provider === "yahoo" || provider === "imap") {
     return (
       <MailServerSection
@@ -37,7 +44,7 @@ async function renderAccess(choice: MailChoice, params: SearchParams) {
     <RequestAccessSection
       address={address}
       provider={provider}
-      issue={ACCESS_ISSUES.find((issue) => issue === params[ACCESS_ISSUE_PARAM])}
+      issue={returnedIssue ?? (isAccessLost ? "accessLost" : undefined)}
       isGoogleSignIn={provider === "gmail" && (await hasGoogleSignIn())}
     />
   )
@@ -49,13 +56,18 @@ export async function PermissionView({ searchParams }: PermissionViewProps) {
     searchParams,
   ])
   const connected = mailboxId ? await getMailbox(actor, mailboxId) : undefined
+  const isAccessLost = connected?.status === "access-lost"
 
   return (
     <OnboardingStage step="permission">
-      {connected ? (
-        <ConnectedAccess {...connected} requestedAddress={choice.address} />
+      {connected && !isAccessLost ? (
+        <ConnectedAccess
+          address={connected.address}
+          provider={connected.provider}
+          requestedAddress={choice.address}
+        />
       ) : (
-        await renderAccess(choice, params)
+        await renderAccess(choice, params, isAccessLost)
       )}
     </OnboardingStage>
   )

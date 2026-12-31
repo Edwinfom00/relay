@@ -81,4 +81,4 @@ Dokploy application:
 - Environment: every variable in `.env.example`, with `BETTER_AUTH_URL` set to the public address.
 - Domain: container port `3000`.
 
-Trigger.dev project: set `TRIGGER_SECRET_KEY` to the Production key in Dokploy, and add `DATABASE_URL` and `MAILBOX_ENCRYPTION_KEYS` to the Production environment variables in Trigger.dev.
+Trigger.dev project: set `TRIGGER_SECRET_KEY` to the Production key in Dokploy, and add `DATABASE_URL`, `MAILBOX_ENCRYPTION_KEYS`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to the Production environment variables in Trigger.dev, with the same values as in Dokploy. The Google values renew access to Gmail during a synchronization.

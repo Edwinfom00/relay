@@ -31,6 +31,15 @@ type ExchangeResult =
   | { status: "missing-scope" }
   | { status: "no-mailbox" }
 
+type RenewalResult =
+  | {
+      status: "renewed"
+      accessToken: string
+      refreshToken: string
+      expiresAt: number
+    }
+  | { status: "revoked" }
+
 const ADAPTERS = {
   gmail: google,
   outlook: microsoft,
@@ -44,6 +53,12 @@ const tokenSchema = z.object({
   expires_in: z.number(),
   scope: z.string(),
 })
+
+const renewalSchema = tokenSchema
+  .omit({ scope: true })
+  .partial({ refresh_token: true })
+
+const REVOKED_GRANT = "invalid_grant"
 
 const refusalSchema = z.object({ error: z.string() })
 
@@ -85,6 +100,13 @@ function includesScope(scopes: string[], required: string) {
   })
 }
 
+async function readRefusal(response: Response) {
+  const refusal = refusalSchema.safeParse(
+    await response.json().catch(() => undefined)
+  )
+  return refusal.data?.error ?? String(response.status)
+}
+
 export async function exchangeCode(
   provider: OAuthMailProvider,
   { redirectUri, code, codeVerifier }: ExchangeRequest
@@ -102,12 +124,7 @@ export async function exchangeCode(
     code_verifier: codeVerifier,
   })
   if (!response.ok) {
-    const refusal = refusalSchema.safeParse(
-      await response.json().catch(() => undefined)
-    )
-    throw new CodedError(
-      `${provider}_token_${refusal.data?.error ?? response.status}`
-    )
+    throw new CodedError(`${provider}_token_${await readRefusal(response)}`)
   }
 
   const payload: unknown = await response.json()
@@ -128,6 +145,38 @@ export async function exchangeCode(
     refreshToken: token.refresh_token,
     expiresAt: Date.now() + token.expires_in * 1_000,
     scopes,
+  }
+}
+
+export async function renewAccess(
+  provider: MailProvider,
+  refreshToken: string
+): Promise<RenewalResult> {
+  if (!isOAuthMailProvider(provider)) {
+    throw new CodedError(`${provider}_renewal_unsupported`)
+  }
+  const adapter: OAuthAdapter = ADAPTERS[provider]
+  const client = adapter.readClient()
+  if (!client) throw new CodedError(`${provider}_client_missing`)
+
+  const response = await postForm(adapter.tokenUrl, {
+    grant_type: "refresh_token",
+    client_id: client.clientId,
+    client_secret: client.clientSecret,
+    refresh_token: refreshToken,
+  })
+  if (!response.ok) {
+    const reason = await readRefusal(response)
+    if (reason === REVOKED_GRANT) return { status: "revoked" }
+    throw new CodedError(`${provider}_renewal_${reason}`)
+  }
+
+  const token = renewalSchema.parse(await response.json())
+  return {
+    status: "renewed",
+    accessToken: token.access_token,
+    refreshToken: token.refresh_token ?? refreshToken,
+    expiresAt: Date.now() + token.expires_in * 1_000,
   }
 }
 

@@ -15,6 +15,7 @@ export const ONBOARDING_ROUTES = {
   workspace: "/onboarding/workspace",
   provider: "/onboarding/provider",
   permission: "/onboarding/permission",
+  import: "/onboarding/import",
 } as const
 
 export const STEP_ROUTES: Partial<Record<OnboardingStep, string>> = {
@@ -22,6 +23,7 @@ export const STEP_ROUTES: Partial<Record<OnboardingStep, string>> = {
   workspace: ONBOARDING_ROUTES.workspace,
   provider: ONBOARDING_ROUTES.provider,
   permission: ONBOARDING_ROUTES.permission,
+  import: ONBOARDING_ROUTES.import,
 }
 
 export const ONBOARDING_ERROR_MESSAGES = {
@@ -50,6 +52,8 @@ export const ONBOARDING_VALIDATION_MESSAGES = {
   mailUsernameRequired: "validation.mailUsernameRequired",
   mailPasswordRequired: "validation.mailPasswordRequired",
   mailLoginRejected: "validation.mailLoginRejected",
+  mailboxNameRequired: "validation.mailboxNameRequired",
+  mailboxNameTooLong: "validation.mailboxNameTooLong",
   invitationCodeIncomplete: "validation.invitationCodeIncomplete",
   invitationCodeInvalid: "validation.invitationCodeInvalid",
   invitationCodeLocked: "validation.invitationCodeLocked",

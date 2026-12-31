@@ -45,7 +45,7 @@ export async function connectMailbox(
       })
       .onConflictDoUpdate({
         target: [mailbox.workspaceId, mailbox.address],
-        set: { provider, updatedAt: new Date() },
+        set: { provider, status: "active", updatedAt: new Date() },
         setWhere: eq(mailbox.connectedBy, userId),
       })
       .returning({ id: mailbox.id })
@@ -83,7 +83,13 @@ export async function getMailbox(
   mailboxId: string
 ) {
   const [connected] = await db
-    .select({ address: mailbox.address, provider: mailbox.provider })
+    .select({
+      address: mailbox.address,
+      provider: mailbox.provider,
+      name: mailbox.name,
+      status: mailbox.status,
+      importsOlderMail: mailbox.importsOlderMail,
+    })
     .from(mailbox)
     .where(
       and(

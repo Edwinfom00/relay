@@ -44,7 +44,7 @@ export function ConnectedAccess({
           {t("change")}
         </Link>
         <Link
-          href={ONBOARDING_ROUTES.index}
+          href={ONBOARDING_ROUTES.import}
           className={cn(
             buttonVariants({ variant: "secondary" }),
             "h-10 flex-1 rounded-md"

@@ -50,7 +50,7 @@ Start with `accounts`, `email` and `inbox`. Add other modules when their milesto
 
 Two framework points to settle early:
 
-- `AGENTS.md` requires `import "server-only"` in server files. That package throws outside a React server environment, so Trigger.dev tasks need a build condition to import those services (**verify** in M0).
+- `AGENTS.md` requires `import "server-only"` in server files. That package throws outside a React server environment, so `trigger.config.ts` sets the `react-server` build condition, which lets Trigger.dev tasks import those services (verified with the `system-check` task).
 - `cacheComponents` is enabled. Mail data must never enter a cache shared between users.
 
 ## Tenancy and access

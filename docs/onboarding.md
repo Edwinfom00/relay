@@ -24,7 +24,8 @@ Each step must either collect something Relay needs or explain something the use
 | Step 4, `/onboarding/permission` | Built. The welcome screen says that importing is not available yet afterwards |
 | Mailboxes, permissions and encrypted credentials | Built in the `accounts` module |
 | Organization workspaces | Created or joined in step 2. Accepting an invitation works, but there is no screen for sending one yet |
-| Steps 5 and 6, Trigger.dev, inbox | Not started |
+| Trigger.dev | Set up, with a `system-check` task |
+| Steps 5 and 6, inbox | Not started |
 
 ## The steps
 
@@ -164,7 +165,7 @@ Only onboarding progress belongs to the `onboarding` module. Mailboxes, permissi
 - **Google may not return a refresh token.** By default it is returned only on the first authorization, and a user who signed in with Google may already have passed that. The mailbox flow must request offline access and force the consent screen.
 - **Refresh tokens expire after 7 days while the Google app is in "Testing".** [Google applies this](https://developers.google.com/identity/protocols/oauth2#expiration) to external apps requesting mail access. The M1a goal of two accurate weeks cannot be met without reconnecting unless the publishing status changes.
 - **Gmail read access is a [restricted scope](https://developers.google.com/workspace/gmail/api/auth/scopes).** Public launch depends on Google's verification (risk R1).
-- **Trigger.dev tasks must import `server-only` files.** Its [build conditions](https://trigger.dev/docs/config/config-file#conditions) accept `react-server`, which should allow this. Test it before writing the sync task.
+- **Trigger.dev tasks must import `server-only` files.** Its [build conditions](https://trigger.dev/docs/config/config-file#conditions) accept `react-server`, and the `system-check` task confirms that this works.
 
 ## Left out of onboarding
 

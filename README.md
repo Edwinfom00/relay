@@ -38,6 +38,16 @@ Emails are sent through Resend from `<sender>@EMAIL_DOMAIN`. The sender depends 
 
 The app runs at [http://localhost:3000](http://localhost:3000).
 
+### Background tasks
+
+Trigger.dev runs the background tasks in `src/server/jobs`, configured in `trigger.config.ts`. Set `TRIGGER_SECRET_KEY` to the Development key from the project's API Keys page, sign in once with `npx trigger login`, then keep the worker running next to the app:
+
+```bash
+npm run trigger:dev
+```
+
+The `system-check` task confirms that tasks can reach the database and the mailbox encryption key. Run it from the Test page of the dashboard.
+
 Before pushing:
 
 ```bash
@@ -47,12 +57,13 @@ npm run lint
 
 ## Deployment
 
-A push to `main` runs `.github/workflows/deploy.yml`, one job after the other. A failed job stops the ones after it.
+A push to `main` runs `.github/workflows/deploy.yml`, one job after the other, except the last two, which run together. A failed job stops the ones that depend on it.
 
 1. **Next.js build**: lint, build and type check. This job also runs on pull requests.
 2. **Docker image**: pushed to `ghcr.io/edwinfom00/relay` as `latest` and `sha-<commit>`.
 3. **Database migration**: `npm run db:migrate` against production.
 4. **Deploy to Dokploy**: calls the application's webhook, and Dokploy pulls `latest`.
+5. **Deploy to Trigger.dev**: releases the background tasks to Production, at the same time as Dokploy. If one of the two fails, the other still goes out.
 
 Migrations run while the previous version is still live, so they must stay compatible with it.
 
@@ -62,9 +73,12 @@ GitHub repository secrets (Settings, Secrets and variables, Actions):
 | --- | --- |
 | `DATABASE_URL` | Production database connection string |
 | `DOKPLOY_WEBHOOK_URL` | Copied from the application's Deployments tab in Dokploy |
+| `TRIGGER_ACCESS_TOKEN` | Trigger.dev API key for the Production environment with **Deploy only** access, created on the API Keys page |
 
 Dokploy application:
 
 - Source: Docker image `ghcr.io/edwinfom00/relay:latest`, with Autodeploy on. If the package is private, add a GitHub token with `read:packages` as the registry credentials.
 - Environment: every variable in `.env.example`, with `BETTER_AUTH_URL` set to the public address.
 - Domain: container port `3000`.
+
+Trigger.dev project: set `TRIGGER_SECRET_KEY` to the Production key in Dokploy, and add `DATABASE_URL` and `MAILBOX_ENCRYPTION_KEYS` to the Production environment variables in Trigger.dev.

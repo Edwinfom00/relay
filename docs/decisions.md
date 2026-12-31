@@ -55,7 +55,7 @@ For open items, the recommendation is a proposal. For accepted items, it is the 
 Short, throwaway tests, each answering one question:
 
 1. After an interrupted send, can Gmail and Graph both show whether a draft was sent?
-2. Can Trigger.dev tasks import services that use `server-only`?
+2. Can Trigger.dev tasks import services that use `server-only`? **Yes**, with the `react-server` build condition.
 3. Does row-level security work with the chosen Neon driver and connection pooling?
 4. How long does staged first sync take on a real large mailbox, and what does it cost in quota?
 5. What exactly does Google require for Relay's scopes, and how does it view transfers to AI providers and external agents?

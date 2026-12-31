@@ -4,6 +4,7 @@
 .claude
 .dist
 .next
+.trigger
 .vscode
 node_modules
 docs

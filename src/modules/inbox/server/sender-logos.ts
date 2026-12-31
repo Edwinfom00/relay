@@ -9,7 +9,12 @@ import {
 } from "@/modules/inbox/constants"
 import { PERSONAL_MAIL_DOMAINS } from "@/modules/inbox/constants/personal-domains"
 import { SENDER_BRANDS } from "@/modules/inbox/constants/sender-brands"
-import { isRelayAddress } from "@/server/providers/mail/senders"
+import {
+  GOOGLE_DOMAIN,
+  GOOGLE_PRODUCTS,
+  SIBLING_PRODUCTS,
+} from "@/modules/inbox/constants/sender-products"
+import { isRelayAddress, isSharedAddress } from "@/server/providers/mail/senders"
 import { findSenderLogo } from "@/server/providers/sender-logos"
 
 const BRAND_BY_DOMAIN = new Map<string, string>(
@@ -25,6 +30,23 @@ function brandOf(domain: string) {
     .find(Boolean)
 }
 
+function googleProductOf(address: string) {
+  if (mailDomain(address) !== GOOGLE_DOMAIN) return undefined
+  const sender = address.trim().toLowerCase()
+  return Object.entries(GOOGLE_PRODUCTS).find(([, prefixes]) =>
+    prefixes.some((prefix) => sender.startsWith(prefix))
+  )?.[0]
+}
+
+function siblingProductOf(name?: string | null) {
+  const [product] = (name ?? "").trim().toLowerCase().split(/\s+/)
+  return SIBLING_PRODUCTS.find((sibling) => sibling === product)
+}
+
+function logoFile(name: string): SenderLogo {
+  return { kind: "image", src: `${SENDER_LOGO_FILES_ROUTE}/${name}.webp` }
+}
+
 function companyDomain(domain: string) {
   const company = getDomain(domain, { allowPrivateDomains: true })
   return company && !PERSONAL_MAIL_DOMAINS.includes(company)
@@ -32,15 +54,21 @@ function companyDomain(domain: string) {
     : undefined
 }
 
-export function logoOf(address?: string | null): SenderLogo | undefined {
+export function logoOf(
+  address?: string | null,
+  name?: string | null
+): SenderLogo | undefined {
   if (!address) return undefined
   if (isRelayAddress(address)) return { kind: "relay" }
 
-  const domain = mailDomain(address)
-  const brand = brandOf(domain)
-  if (brand) {
-    return { kind: "image", src: `${SENDER_LOGO_FILES_ROUTE}/${brand}.webp` }
+  if (isSharedAddress(address)) {
+    const sibling = siblingProductOf(name)
+    return sibling ? logoFile(sibling) : undefined
   }
+
+  const domain = mailDomain(address)
+  const brand = googleProductOf(address) ?? brandOf(domain)
+  if (brand) return logoFile(brand)
   const company = companyDomain(domain)
   return company
     ? { kind: "image", src: `${SENDER_LOGO_API_ROUTE}/${company}` }

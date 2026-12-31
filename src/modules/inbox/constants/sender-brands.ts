@@ -64,6 +64,8 @@ export const SENDER_BRANDS = {
   glovo: ["glovoapp.com"],
   godaddy: ["godaddy.com"],
   google: ["google.com"],
+  "google-classroom": ["classroom.google.com"],
+  "google-docs": ["docs.google.com"],
   grammarly: ["grammarly.com"],
   heroku: ["heroku.com"],
   hostinger: ["hostinger.com"],

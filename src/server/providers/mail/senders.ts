@@ -1,4 +1,5 @@
 import "server-only"
+import { mailDomain } from "@/lib/mail-domain"
 
 export enum MailSender {
   Security = "securityRelay",
@@ -18,13 +19,14 @@ const RELAY_SENDERS = [...Object.values(MailSender), ...RETIRED_SENDERS].map(
   (sender) => sender.toLowerCase()
 )
 
+export function isSharedAddress(address: string) {
+  const domain = mailDomain(address)
+  return !!domain && domain === process.env.EMAIL_DOMAIN?.toLowerCase()
+}
+
 export function isRelayAddress(address: string) {
-  const [sender, domain] = address.trim().toLowerCase().split("@")
-  return (
-    !!domain &&
-    domain === process.env.EMAIL_DOMAIN?.toLowerCase() &&
-    RELAY_SENDERS.includes(sender)
-  )
+  const [sender] = address.trim().toLowerCase().split("@")
+  return isSharedAddress(address) && RELAY_SENDERS.includes(sender)
 }
 
 export function formatSender(sender: MailSender, domain: string) {

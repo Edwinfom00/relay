@@ -39,7 +39,7 @@ export function TimeZoneOption({
   return (
     <Combobox.Item
       value={timeZone}
-      className="group/zone flex cursor-default items-center gap-3 rounded-md px-3 py-2 outline-none select-none data-highlighted:bg-secondary data-highlighted:text-secondary-foreground"
+      className="group/zone flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 outline-none select-none data-highlighted:bg-secondary data-highlighted:text-secondary-foreground"
     >
       <DaylightIcon
         aria-hidden="true"

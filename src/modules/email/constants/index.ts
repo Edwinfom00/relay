@@ -13,3 +13,5 @@ export const CHANGES_PAUSE_MS = 30_000
 export const STALL_PAUSE_MS = 60_000
 
 export const STALLS_MAX = 10
+
+export const BUNDLED_THREADS_MAX = 20

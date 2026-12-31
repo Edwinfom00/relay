@@ -50,7 +50,8 @@
         "completed": "Done",
         "empty": "Done",
         "failed": "Stopped",
-        "accessLost": "No access"
+        "accessLost": "No access",
+        "checking": "Checking"
       }
     }
   },
@@ -763,6 +764,26 @@
     "noSubject": "(no subject)",
     "to": "To: {names}",
     "noRecipient": "No recipient",
+    "sync": {
+      "start": "Sync now",
+      "checking": "Checking for new mail",
+      "upToDate": "Your mail is up to date",
+      "incomplete": "Some mail was not checked",
+      "hint": "You can close this window. The check continues in the background.",
+      "progressLabel": "Mailboxes checked",
+      "newMessages": "{count, plural, =0 {No new messages} one {# new message} other {# new messages}}",
+      "status": {
+        "queued": "Waiting",
+        "checking": "Checking",
+        "upToDate": "Up to date",
+        "postponed": "Busy, Relay tries again within a few minutes",
+        "notReady": "Not ready to sync yet",
+        "failed": "Could not be synced, try again",
+        "accessLost": "Access lost, reconnect this mailbox"
+      },
+      "looking": "Looking for new messages",
+      "doneHint": "Relay also checks on its own about every 30 seconds."
+    },
     "noMailboxTitle": "No mailbox in this workspace",
     "noMailboxDescription": "Choose another workspace to read its mail.",
     "sections": {
@@ -888,11 +909,13 @@
       "soon": "Coming soon",
       "soonDescription": "You will be able to read this conversation here. For now, open it in your mail provider.",
       "emptyTitle": "No conversation open",
-      "emptyDescription": "Choose one from the list."
+      "emptyDescription": "Choose one from the list.",
+      "bundleDescription": "These emails have the same sender and a similar subject. {count, plural, other {The # most recent are listed.}} You will be able to read them here. For now, open them in your mail provider."
     },
     "errors": {
       "ruleTooLong": "Use 100 characters or fewer.",
-      "datesMissing": "Choose at least one day."
+      "datesMissing": "Choose at least one day.",
+      "syncFailed": "Your mail could not be synced. Try again."
     },
     "rules": {
       "title": "Custom filters",

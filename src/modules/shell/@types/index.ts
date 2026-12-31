@@ -43,6 +43,7 @@ export type Shell = {
   folders: ShellFolder[]
   counts: SectionCounts
   sync: ImportState | null
+  lastMailChange: number
 }
 
 export type NavFeature = (typeof NAV_FEATURES)[number]

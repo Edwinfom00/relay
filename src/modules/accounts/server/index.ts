@@ -17,10 +17,20 @@ export {
   requestFirstSync,
 } from "./first-sync-requests"
 export {
+  claimDueMailboxes,
+  getLastMailChange,
+  getMailCheckOutcome,
+  requestResync,
+  saveMailCheck,
+  type DueMailbox,
+} from "./mail-checks"
+export {
   claimSyncRun,
   completeSyncRun,
   failSyncRun,
   loseMailAccess,
+  markAccessLost,
   saveSyncProgress,
+  startMailChecks,
   type ClaimedSyncRun,
 } from "./sync-runs"

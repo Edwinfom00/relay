@@ -16,13 +16,19 @@ export const IMPORT_STATUSES = [
 
 export type ImportStatus = (typeof IMPORT_STATUSES)[number]
 
-export type ImportState = {
-  status: ImportStatus
+export type LineStatus = ImportStatus | "checking"
+
+export type LineState = {
+  status: LineStatus
   provider: MailProvider
   address: string
   name: string
   copiedMessages: number
   totalMessages: number
+}
+
+export type ImportState = LineState & {
+  status: ImportStatus
   isLocked: boolean
 }
 
@@ -48,7 +54,7 @@ export const LIVE_STATUSES: readonly ImportStatus[] = [
 
 export const FINISHED_STATUSES: readonly ImportStatus[] = ["completed", "empty"]
 
-export const STOPPED_STATUSES: readonly ImportStatus[] = [
+export const STOPPED_STATUSES: readonly LineStatus[] = [
   "failed",
   "accessLost",
 ]
@@ -71,7 +77,8 @@ const QUEUED_LINE: SortingLine = { isMoving: false, incoming: "provider" }
 
 const STOPPED_LINE: SortingLine = { ...RUNNING_LINE, isMoving: false }
 
-export const SORTING_LINES: Record<ImportStatus, SortingLine> = {
+export const SORTING_LINES: Record<LineStatus, SortingLine> = {
+  checking: RUNNING_LINE,
   waiting: QUEUED_LINE,
   starting: QUEUED_LINE,
   copying: RUNNING_LINE,

@@ -13,7 +13,7 @@ import type {
   SourceMessage,
 } from "@/server/providers/mailbox-source"
 
-type MailOwner = {
+export type MailOwner = {
   mailboxId: string
   workspaceId: string
 }

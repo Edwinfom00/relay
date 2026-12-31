@@ -2,7 +2,10 @@ import "server-only"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { requireVerifiedSession } from "@/lib/session"
-import { listReadableMailboxes } from "@/modules/accounts/server"
+import {
+  getLastMailChange,
+  listReadableMailboxes,
+} from "@/modules/accounts/server"
 import { countThreads, listCustomFolders } from "@/modules/email/server"
 import {
   getImportState,
@@ -24,10 +27,11 @@ export async function getShell(): Promise<Shell> {
   const active = joined.find(({ id }) => id === session.activeOrganizationId)
   if (!active) redirect(SETUP_ROUTE)
 
-  const mailboxes = await listReadableMailboxes({
-    userId: user.id,
-    workspaceId: active.id,
-  })
+  const actor = { userId: user.id, workspaceId: active.id }
+  const [lastMailChange, mailboxes] = await Promise.all([
+    getLastMailChange(actor),
+    listReadableMailboxes(actor),
+  ])
   if (mailboxes.length === 0 && !(await hasCompletedOnboarding(user.id))) {
     redirect(SETUP_ROUTE)
   }
@@ -55,5 +59,6 @@ export async function getShell(): Promise<Shell> {
     folders,
     counts,
     sync: sync ?? null,
+    lastMailChange,
   }
 }

@@ -23,7 +23,7 @@ import {
 import { getPreferences } from "@/modules/preferences/server"
 import { getActiveWorkspace } from "@/modules/workspaces/server"
 
-async function getReader() {
+export async function getReader() {
   const { user, session } = await requireVerifiedSession()
   const workspace = await getActiveWorkspace(
     user.id,

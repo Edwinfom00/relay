@@ -8,6 +8,8 @@ export const RECONNECT_ROUTE = "/onboarding/permission"
 
 export const SYNC_POLL_MS = 5_000
 
+export const MAIL_POLL_MS = 30_000
+
 export const SYNC_FAREWELL_MS = 6_000
 
 export const SIDEBAR_COOKIE = "sidebar_state"

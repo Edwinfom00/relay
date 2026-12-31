@@ -50,7 +50,8 @@
         "completed": "Terminé",
         "empty": "Terminé",
         "failed": "Arrêté",
-        "accessLost": "Sans accès"
+        "accessLost": "Sans accès",
+        "checking": "Vérification"
       }
     }
   },
@@ -763,6 +764,26 @@
     "noSubject": "(sans objet)",
     "to": "À : {names}",
     "noRecipient": "Aucun destinataire",
+    "sync": {
+      "start": "Synchroniser",
+      "checking": "Recherche de nouveaux e-mails",
+      "upToDate": "Vos e-mails sont à jour",
+      "incomplete": "Certains e-mails n’ont pas été vérifiés",
+      "hint": "Vous pouvez fermer cette fenêtre. La vérification continue en arrière-plan.",
+      "progressLabel": "Boîtes vérifiées",
+      "newMessages": "{count, plural, =0 {Aucun nouveau message} one {# nouveau message} other {# nouveaux messages}}",
+      "status": {
+        "queued": "En attente",
+        "checking": "Vérification",
+        "upToDate": "À jour",
+        "postponed": "Occupée, Relay réessaie dans quelques minutes",
+        "notReady": "Pas encore prête",
+        "failed": "Échec, réessayez",
+        "accessLost": "Accès perdu, reconnectez cette boîte"
+      },
+      "looking": "Recherche en cours",
+      "doneHint": "Relay vérifie aussi tout seul toutes les 30 secondes environ."
+    },
     "noMailboxTitle": "Aucune boîte dans cet espace",
     "noMailboxDescription": "Choisissez un autre espace pour lire son courrier.",
     "sections": {
@@ -888,11 +909,13 @@
       "soon": "Bientôt disponible",
       "soonDescription": "Vous pourrez lire cette conversation ici. Pour l’instant, ouvrez-la dans votre messagerie.",
       "emptyTitle": "Aucune conversation ouverte",
-      "emptyDescription": "Choisissez-en une dans la liste."
+      "emptyDescription": "Choisissez-en une dans la liste.",
+      "bundleDescription": "Ces e-mails ont le même expéditeur et un objet similaire. {count, plural, one {Le plus récent est affiché.} other {Les # plus récents sont affichés.}} Vous pourrez les lire ici. Pour l’instant, ouvrez-les dans votre messagerie."
     },
     "errors": {
       "ruleTooLong": "Utilisez 100 caractères maximum.",
-      "datesMissing": "Choisissez au moins un jour."
+      "datesMissing": "Choisissez au moins un jour.",
+      "syncFailed": "Vos e-mails n’ont pas pu être synchronisés. Réessayez."
     },
     "rules": {
       "title": "Filtres personnalisés",

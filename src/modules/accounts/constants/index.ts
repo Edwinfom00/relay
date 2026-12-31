@@ -34,3 +34,20 @@ export const FIRST_SYNC_DAYS = 90
 export const SYNC_LEASE_MS = 10 * 60_000
 
 export const SYNC_START_GRACE_MS = 2 * 60_000
+
+export const MAIL_CHECK_OUTCOMES = [
+  "upToDate",
+  "postponed",
+  "accessLost",
+  "notReady",
+] as const
+
+export type MailCheckOutcome = (typeof MAIL_CHECK_OUTCOMES)[number]
+
+export const MAIL_CHECK_INTERVAL_MS = 30_000
+
+export const MANUAL_CHECK_GAP_MS = 5_000
+
+export const MAIL_CHECK_LEASE_MS = 5 * 60_000
+
+export const MAIL_CHECK_BATCH_SIZE = 5

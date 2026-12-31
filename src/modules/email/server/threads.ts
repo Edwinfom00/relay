@@ -16,10 +16,12 @@ import { mailFolder, mailMessage, mailMessageFolder } from "@/db/mail-schema"
 import type { MailCategory } from "@/lib/mail-categories"
 import type { MailSection } from "@/lib/mail-sections"
 import type { MailFolderKind } from "@/modules/email/@types"
+import { BUNDLED_THREADS_MAX } from "@/modules/email/constants"
 import {
   CATEGORY_FOLDERS,
   SORTED_CATEGORIES,
 } from "@/modules/email/constants/categories"
+import { bundleKey } from "./thread-bundles"
 import {
   hasListedAttachment,
   hasThreadIn,
@@ -102,6 +104,30 @@ async function summarizeThreads(
   )
 }
 
+async function readMessages(ids: string[]) {
+  const messages = await db
+    .select({
+      id: mailMessage.id,
+      senderName: mailMessage.senderName,
+      senderAddress: mailMessage.senderAddress,
+      recipients: mailMessage.recipients,
+      subject: mailMessage.subject,
+      snippet: mailMessage.snippet,
+      isUnread: mailMessage.isUnread,
+      receivedAt: mailMessage.receivedAt,
+    })
+    .from(mailMessage)
+    .where(inArray(mailMessage.id, ids))
+  return new Map(messages.map((message) => [message.id, message]))
+}
+
+function isJoined(scope: ThreadScope) {
+  return !(
+    "section" in scope &&
+    (scope.section === "sent" || scope.section === "drafts")
+  )
+}
+
 export async function listThreads(
   mailboxIds: string[],
   scope: ThreadScope,
@@ -119,11 +145,8 @@ export async function listThreads(
       id: mailMessage.id,
       mailboxId: mailMessage.mailboxId,
       providerThreadId: mailMessage.providerThreadId,
-      senderName: mailMessage.senderName,
       senderAddress: mailMessage.senderAddress,
-      recipients: mailMessage.recipients,
       subject: mailMessage.subject,
-      snippet: mailMessage.snippet,
       receivedAt: mailMessage.receivedAt,
     })
     .from(mailMessage)
@@ -141,30 +164,64 @@ export async function listThreads(
     )
     .as("latest")
 
-  const threads = await db
-    .select()
+  const keyed = db
+    .select({
+      id: latest.id,
+      mailboxId: latest.mailboxId,
+      providerThreadId: latest.providerThreadId,
+      receivedAt: latest.receivedAt,
+      key: (isJoined(scope)
+        ? bundleKey(latest)
+        : sql<string>`${latest.providerThreadId}`
+      ).as("bundle_key"),
+    })
     .from(latest)
-    .orderBy(desc(latest.receivedAt))
+    .as("keyed")
+
+  const bundles = await db
+    .select({
+      mailboxId: keyed.mailboxId,
+      ids: sql<
+        string[]
+      >`array_agg(${keyed.id} order by ${keyed.receivedAt} desc)`,
+      threadIds: sql<string[]>`array_agg(${keyed.providerThreadId})`,
+    })
+    .from(keyed)
+    .groupBy(keyed.mailboxId, keyed.key)
+    .orderBy(sql`max(${keyed.receivedAt}) desc`)
     .limit(limit)
-  if (threads.length === 0) return []
+  if (bundles.length === 0) return []
 
-  const summaries = await summarizeThreads(
-    mailboxIds,
-    threads.map(({ providerThreadId }) => providerThreadId)
-  )
+  const [messages, summaries] = await Promise.all([
+    readMessages(
+      bundles.flatMap(({ ids }) => ids.slice(0, BUNDLED_THREADS_MAX))
+    ),
+    summarizeThreads(
+      mailboxIds,
+      bundles.flatMap(({ threadIds }) => threadIds)
+    ),
+  ])
 
-  return threads.map(({ mailboxId, providerThreadId, ...thread }) => {
-    const summary = summaries.get(threadKey(mailboxId, providerThreadId))
+  return bundles.flatMap(({ mailboxId, ids, threadIds }) => {
+    const [thread, ...others] = ids.flatMap((id) => messages.get(id) ?? [])
+    if (!thread) return []
+    const joined = threadIds.flatMap(
+      (threadId) => summaries.get(threadKey(mailboxId, threadId)) ?? []
+    )
     return {
       ...thread,
-      messageCount: summary?.messageCount ?? 1,
-      isUnread: summary?.isUnread ?? false,
-      isStarred: summary?.isStarred ?? false,
-      hasAttachments: summary?.hasAttachments ?? false,
-      categories: toCategories(
-        summary?.categoryFolderIds ?? [],
-        summary?.isImportant ?? false
+      messageCount: joined.reduce(
+        (total, { messageCount }) => total + messageCount,
+        0
       ),
+      isUnread: joined.some(({ isUnread }) => isUnread),
+      isStarred: joined.some(({ isStarred }) => isStarred),
+      hasAttachments: joined.some(({ hasAttachments }) => hasAttachments),
+      categories: toCategories(
+        joined.flatMap(({ categoryFolderIds }) => categoryFolderIds),
+        joined.some(({ isImportant }) => isImportant)
+      ),
+      bundled: others.length > 0 ? [thread, ...others] : [],
     }
   })
 }

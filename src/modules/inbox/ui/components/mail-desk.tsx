@@ -20,6 +20,7 @@ import { ListHeader } from "./list-header"
 import { LIST_PANEL_CLASS_NAME, MailPanel } from "./mail-panel"
 import { ReadingPanel } from "./reading-panel"
 import { SelectionHeader } from "./selection-header"
+import { SyncDialog } from "./sync-dialog"
 import { ThreadList } from "./thread-list"
 import { ThreadSearch } from "./thread-search"
 
@@ -69,6 +70,7 @@ export function MailDesk({
             canSelect={threads.length > 0}
             onSelect={selection.startSelecting}
           >
+            {mailboxes.length > 0 && <SyncDialog mailboxes={mailboxes} />}
             <FilterThreadsDialog
               search={search}
               mailboxes={mailboxes}

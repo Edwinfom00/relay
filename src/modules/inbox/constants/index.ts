@@ -72,7 +72,10 @@ export const THREAD_GROUPS = [
 
 export const BULK_ACTIONS = ["read", "archive", "delete"] as const
 
+export const SYNC_STEP_MIN_MS = 900
+
 export const INBOX_ERROR_MESSAGES = {
   ruleTooLong: "errors.ruleTooLong",
   datesMissing: "errors.datesMissing",
+  syncFailed: "errors.syncFailed",
 } as const

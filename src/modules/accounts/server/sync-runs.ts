@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq, inArray, isNull, lt, or } from "drizzle-orm"
+import { and, eq, inArray, isNull, lt, or, sql } from "drizzle-orm"
 import { db, type DatabaseTransaction } from "@/db"
 import { mailbox, syncRun } from "@/db/mailbox-schema"
 import { CodedError } from "@/lib/error-code"
@@ -113,8 +113,19 @@ export async function completeSyncRun(
   if (completed.length === 0) throw new CodedError("sync_lease_lost")
   await tx
     .update(mailbox)
-    .set({ syncCursor })
+    .set({ syncCursor: sql`coalesce(${mailbox.syncCursor}, ${syncCursor})` })
     .where(eq(mailbox.id, lease.mailboxId))
+}
+
+export async function startMailChecks(
+  tx: DatabaseTransaction,
+  mailboxId: string,
+  syncCursor: string
+) {
+  await tx
+    .update(mailbox)
+    .set({ syncCursor, nextCheckAt: null })
+    .where(eq(mailbox.id, mailboxId))
 }
 
 export async function failSyncRun(
@@ -132,10 +143,14 @@ export async function failSyncRun(
     .where(isHeldBy(lease))
 }
 
-export async function loseMailAccess(lease: SyncRunLease) {
+export async function markAccessLost(mailboxId: string) {
   await db
     .update(mailbox)
     .set({ status: "access-lost" })
-    .where(eq(mailbox.id, lease.mailboxId))
+    .where(eq(mailbox.id, mailboxId))
+}
+
+export async function loseMailAccess(lease: SyncRunLease) {
+  await markAccessLost(lease.mailboxId)
   await failSyncRun(lease, ACCESS_LOST_CODE)
 }

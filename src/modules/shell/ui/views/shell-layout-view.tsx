@@ -10,6 +10,7 @@ import {
 } from "@/modules/shell/server/queries"
 import { AppSidebar } from "@/modules/shell/ui/components/app-sidebar"
 import { MobileBar } from "@/modules/shell/ui/components/mobile-bar"
+import { NewMailListener } from "@/modules/shell/ui/components/new-mail-listener"
 
 type ShellLayoutViewProps = {
   children: React.ReactNode
@@ -32,6 +33,11 @@ export async function ShellLayoutView({ children }: ShellLayoutViewProps) {
       style={SIDEBAR_SIZES}
       className="**:data-[slot=sidebar-container]:duration-300 **:data-[slot=sidebar-container]:ease-[cubic-bezier(0.22,1,0.36,1)] **:data-[slot=sidebar-gap]:duration-300 **:data-[slot=sidebar-gap]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:**:data-[slot=sidebar-container]:transition-none motion-reduce:**:data-[slot=sidebar-gap]:transition-none"
     >
+      <NewMailListener
+        key={shell.activeWorkspaceId}
+        workspaceId={shell.activeWorkspaceId}
+        initialChange={shell.lastMailChange}
+      />
       <AppSidebar shell={shell} signOutAction={signOutAction} />
       <SidebarInset className="min-w-0">
         <MobileBar />

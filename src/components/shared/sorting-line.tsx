@@ -1,23 +1,30 @@
 import { useTranslations } from "next-intl"
-import { SORTING_LINES, type ImportState } from "@/lib/sorting-line"
+import { SORTING_LINES, type LineState } from "@/lib/sorting-line"
 import { cn } from "@/lib/utils"
 import { BeltLetters } from "@/components/shared/belt-letters"
 import { SortingMachine } from "@/components/shared/sorting-machine"
 
 type SortingLineProps = {
-  state: ImportState
+  state: LineState
   isCompact?: boolean
+  progress?: { label: string; percent: number; summary: string }
 }
 
-export function SortingLine({ state, isCompact = false }: SortingLineProps) {
+export function SortingLine({
+  state,
+  isCompact = false,
+  progress,
+}: SortingLineProps) {
   const t = useTranslations("common.sortingLine")
   const providerName = useTranslations("common.mailProviders")
   const { status, provider, address, name, copiedMessages, totalMessages } =
     state
   const { isMoving, incoming, outgoing } = SORTING_LINES[status]
-  const isCounted = totalMessages > 0
+  const isCounted = !!progress || totalMessages > 0
   const copied = Math.min(copiedMessages, totalMessages)
-  const percent = isCounted ? (copied / totalMessages) * 100 : 0
+  const copiedPercent =
+    totalMessages > 0 ? (copied / totalMessages) * 100 : 0
+  const percent = progress?.percent ?? copiedPercent
 
   return (
     <div className={cn(
@@ -38,6 +45,7 @@ export function SortingLine({ state, isCompact = false }: SortingLineProps) {
           copied={copied}
           total={totalMessages}
           isCompact={isCompact}
+          summary={progress?.summary}
         />
         <BeltLetters
           side="outgoing"
@@ -48,7 +56,7 @@ export function SortingLine({ state, isCompact = false }: SortingLineProps) {
       </div>
       <div
         role="progressbar"
-        aria-label={t("progressLabel")}
+        aria-label={progress?.label ?? t("progressLabel")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={isCounted ? Math.round(percent) : undefined}

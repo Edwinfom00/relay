@@ -38,6 +38,8 @@ export const mailbox = pgTable(
     status: text("status").$type<MailboxStatus>().default("active").notNull(),
     importsOlderMail: boolean("imports_older_mail").default(true).notNull(),
     syncCursor: text("sync_cursor"),
+    nextCheckAt: timestamp("next_check_at"),
+    mailChangedAt: timestamp("mail_changed_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

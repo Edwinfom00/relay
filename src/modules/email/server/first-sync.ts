@@ -7,6 +7,7 @@ import {
   loseMailAccess,
   openMailAccess,
   saveSyncProgress,
+  startMailChecks,
   type ClaimedSyncRun,
 } from "@/modules/accounts/server"
 import type { SyncStep } from "@/modules/email/@types"
@@ -26,9 +27,9 @@ import {
   type SourceDetail,
   type SourceRange,
 } from "@/server/providers/mailbox-source"
+import { readChanges, storeChanges } from "./changes"
 import {
   findSyncedIds,
-  removeMessages,
   removeUnseenMessages,
   storeMessages,
 } from "./messages"
@@ -144,17 +145,14 @@ async function copyChanges({
 }: SyncContext): Promise<SyncStep> {
   if (!run.changesCursor) throw new CodedError("sync_cursor_missing")
   const startedAt = requireStart(run)
-  const changes = await source.listChanges(accessToken, run.changesCursor)
-  const [folders, messages, known] = await Promise.all([
-    source.listFolders(accessToken),
-    source.readMessages(accessToken, changes.changedIds, "full"),
-    findSyncedIds(run.mailboxId, changes.changedIds, startedAt),
-  ])
-  const kept = messages.filter(
-    ({ id, isDiscarded, receivedAt }) =>
-      !isDiscarded && (receivedAt >= run.startsFrom || known.has(id))
-  )
-  const keptIds = new Set(kept.map(({ id }) => id))
+  const changes = await readChanges({
+    mailboxId: run.mailboxId,
+    source,
+    accessToken,
+    cursor: run.changesCursor,
+    keepsFrom: run.startsFrom,
+    knownSince: startedAt,
+  })
   const isDone = !changes.hasMore && !run.importsOlderMail
 
   await db.transaction(async (tx) => {
@@ -162,16 +160,12 @@ async function copyChanges({
       phase: changes.hasMore ? "changes" : "older",
       changesCursor: changes.cursor,
     })
-    await storeMessages(tx, run, { detail: "full", folders, messages: kept })
-    await removeMessages(
-      tx,
-      run.mailboxId,
-      changes.changedIds.filter((id) => !keptIds.has(id))
-    )
-    if (isDone) {
-      await removeUnseenMessages(tx, run.mailboxId, startedAt)
-      await completeSyncRun(tx, run, changes.cursor)
+    if (!changes.hasMore) {
+      await startMailChecks(tx, run.mailboxId, changes.cursor)
     }
+    if (isDone) await completeSyncRun(tx, run, changes.cursor)
+    await storeChanges(tx, run, changes)
+    if (isDone) await removeUnseenMessages(tx, run.mailboxId, startedAt)
   })
   return isDone ? FINISHED : { status: "advanced", pauseMs: CHANGES_PAUSE_MS }
 }
@@ -187,10 +181,10 @@ async function copyOlder(context: SyncContext): Promise<SyncStep> {
 
   await db.transaction(async (tx) => {
     await saveSyncProgress(tx, run, { pageToken: nextPageToken })
+    if (!nextPageToken) await completeSyncRun(tx, run, run.changesCursor)
     await storeMessages(tx, run, batch)
     if (!nextPageToken) {
       await removeUnseenMessages(tx, run.mailboxId, requireStart(run))
-      await completeSyncRun(tx, run, run.changesCursor)
     }
   })
   return nextPageToken

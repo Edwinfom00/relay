@@ -32,6 +32,12 @@ export async function groupThreads(
   const yesterday = dayOf(subDays(now, 1))
   const recentStart = subDays(now, RECENT_DAYS)
 
+  function labelOf(receivedAt: Date) {
+    return dayOf(receivedAt) === today
+      ? format.dateTime(receivedAt, { timeStyle: "short", timeZone })
+      : format.dateTime(receivedAt, { day: "numeric", month: "short", timeZone })
+  }
+
   function groupOf(receivedAt: Date, isStarred: boolean): ThreadGroupId {
     if (pinsStarred && isStarred) return "starred"
     const day = dayOf(receivedAt)
@@ -57,18 +63,19 @@ export async function groupThreads(
       snippet: thread.snippet,
       messageCount: thread.messageCount,
       receivedAt: receivedAt.toISOString(),
-      receivedLabel:
-        dayOf(receivedAt) === today
-          ? format.dateTime(receivedAt, { timeStyle: "short", timeZone })
-          : format.dateTime(receivedAt, {
-              day: "numeric",
-              month: "short",
-              timeZone,
-            }),
+      receivedLabel: labelOf(receivedAt),
       isUnread: thread.isUnread && !isOutgoing,
       isStarred: thread.isStarred,
       hasAttachments: thread.hasAttachments,
       categories: thread.categories,
+      bundled: thread.bundled.map((mail) => ({
+        id: mail.id,
+        subject: mail.subject || t("noSubject"),
+        snippet: mail.snippet,
+        receivedAt: mail.receivedAt.toISOString(),
+        receivedLabel: labelOf(mail.receivedAt),
+        isUnread: mail.isUnread,
+      })),
     }
     return { group: groupOf(receivedAt, thread.isStarred), item }
   })

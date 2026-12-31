@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import type { OpenThread } from "@/modules/inbox/hooks/use-open-thread"
+import { BundledMail } from "./bundled-mail"
 import { LetterStack } from "./letter-stack"
 import { MailPanel, READING_PANEL_CLASS_NAME } from "./mail-panel"
 import { PanelButton } from "./panel-button"
@@ -45,25 +46,29 @@ export function ReadingPanel({ reading }: ReadingPanelProps) {
           </PanelButton>
         </header>
       )}
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 overflow-y-auto p-6 text-center">
-        <LetterStack person={thread?.person} />
-        <div
-          aria-live="polite"
-          className="flex w-full max-w-sm flex-col items-center gap-2"
-        >
-          {thread && (
-            <Badge variant="outline" className="app-meta mb-1 rounded-md">
-              {t("soon")}
-            </Badge>
-          )}
-          <h2 className="app-title line-clamp-2 max-w-full text-balance wrap-anywhere">
-            {thread ? thread.subject : t("emptyTitle")}
-          </h2>
-          <p className="app-body text-balance text-muted-foreground">
-            {thread ? t("soonDescription") : t("emptyDescription")}
-          </p>
+      {thread && thread.bundled.length > 0 ? (
+        <BundledMail key={thread.id} thread={thread} />
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 overflow-y-auto p-6 text-center">
+          <LetterStack person={thread?.person} />
+          <div
+            aria-live="polite"
+            className="flex w-full max-w-sm flex-col items-center gap-2"
+          >
+            {thread && (
+              <Badge variant="outline" className="app-meta mb-1 rounded-md">
+                {t("soon")}
+              </Badge>
+            )}
+            <h2 className="app-title line-clamp-2 max-w-full text-balance wrap-anywhere">
+              {thread ? thread.subject : t("emptyTitle")}
+            </h2>
+            <p className="app-body text-balance text-muted-foreground">
+              {thread ? t("soonDescription") : t("emptyDescription")}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
     </MailPanel>
   )
 }

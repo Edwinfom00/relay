@@ -4,15 +4,16 @@ import { cn } from "@/lib/utils"
 import {
   SORTING_LINES,
   STOPPED_STATUSES,
-  type ImportStatus,
+  type LineStatus,
 } from "@/lib/sorting-line"
 import { RollingCounter } from "@/components/shared/rolling-counter"
 
 type SortingMachineProps = {
-  status: ImportStatus
+  status: LineStatus
   copied: number
   total: number
   isCompact: boolean
+  summary?: string
 }
 
 export function SortingMachine({
@@ -20,6 +21,7 @@ export function SortingMachine({
   copied,
   total,
   isCompact,
+  summary,
 }: SortingMachineProps) {
   const t = useTranslations("common.sortingLine")
   const isStopped = STOPPED_STATUSES.includes(status)
@@ -57,7 +59,8 @@ export function SortingMachine({
           isCompact ? "text-xs whitespace-nowrap" : "text-sm text-balance"
         )}
       >
-        {total > 0 ? t("count", { copied, total }) : t("uncounted")}
+        {summary ??
+          (total > 0 ? t("count", { copied, total }) : t("uncounted"))}
       </p>
     </div>
   )

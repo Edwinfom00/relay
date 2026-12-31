@@ -24,7 +24,6 @@ export function GlobalProvider({ children }: GlobalProviderProps) {
           <TooltipProvider>
             {children}
             <Toaster
-              richColors
               position="top-right"
               toastOptions={{ classNames: { toast: "cn-toast rounded-md!" } }}
             />

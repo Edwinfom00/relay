@@ -12,24 +12,22 @@ export async function HomeView() {
   return (
     <SiteSurface className="sm:p-5">
       <main className="flex flex-1 flex-col bg-background">
-        <div className="bg-linear-to-b from-secondary via-accent to-background">
-          <header className="flex items-center justify-between border-b border-foreground/10 px-5 py-3 sm:px-8">
-            <Logo />
-            <LocaleSwitcher className="text-foreground" />
-          </header>
-          <section className="mx-auto flex max-w-5xl flex-col items-center gap-8 px-5 py-24 text-center sm:py-36">
-            <Badge className="rounded-md">{t("status")}</Badge>
-            <TwoToneHeading
-              as="h1"
-              title={t("hero.title")}
-              titleMuted={t("hero.titleMuted")}
-              className="site-display"
-            />
-            <p className="site-lead max-w-2xl text-muted-foreground">
-              {t("hero.lead")}
-            </p>
-          </section>
-        </div>
+        <header className="flex items-center justify-between border-b px-5 py-3 sm:px-8">
+          <Logo />
+          <LocaleSwitcher className="text-foreground" />
+        </header>
+        <section className="mx-auto flex max-w-5xl flex-col items-center gap-8 px-5 py-24 text-center sm:py-36">
+          <Badge variant="secondary" className="rounded-md">{t("status")}</Badge>
+          <TwoToneHeading
+            as="h1"
+            title={t("hero.title")}
+            titleMuted={t("hero.titleMuted")}
+            className="site-display"
+          />
+          <p className="site-lead max-w-2xl text-muted-foreground">
+            {t("hero.lead")}
+          </p>
+        </section>
         <section className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:py-28">
           <div className="flex flex-col gap-6">
             <p className="site-eyebrow">{t("principles.eyebrow")}</p>

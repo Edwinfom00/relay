@@ -201,8 +201,9 @@ type <Module>ActionResult<TData = undefined> =
 
 ## Relay
 
-- Current stack: Next.js 16 (App Router, `cacheComponents` and `partialPrefetching` enabled), React 19, Tailwind CSS 4, shadcn `base-nova` style on Base UI, Recharts through `src/components/ui/chart.tsx`, date-fns for dates.
-- Not added yet: Drizzle, drizzle-zod, Zod, React Hook Form, Better Auth, Sonner, TanStack Query (client cache for the inbox and threads). When one of them is needed, add it exactly as the rules above describe, together with the shared pieces they rely on (`src/components/shared/global-provider.tsx`, `src/components/shared/error-boundary.tsx`, `FormMessage`, `useApplyFieldErrors`).
+- Current stack: Next.js 16 (App Router, `cacheComponents` and `partialPrefetching` enabled), React 19, Tailwind CSS 4, shadcn `base-nova` style on Base UI, Recharts through `src/components/ui/chart.tsx`, date-fns for dates, Sonner for toasts, next-themes, TanStack Query (client cache for the inbox and threads, client in `src/lib/query-client.ts`), next-intl.
+- Interface languages are English and French, without locale URLs. The locale comes from the `NEXT_LOCALE` cookie, then the browser language, then English. Setup lives in `src/lib/i18n`, translations in `src/messages/en.json` and `src/messages/fr.json`, which always hold the same keys.
+- Not added yet: Drizzle, drizzle-zod, Zod, React Hook Form, Better Auth. When one of them is needed, add it exactly as the rules above describe, together with the shared pieces they rely on (`src/components/shared/error-boundary.tsx`, `FormMessage`, `useApplyFieldErrors`).
 - Better Auth skills are installed in `.claude/skills/`. Load the relevant one before writing or changing auth code: `create-auth`, `better-auth-best-practices`, `better-auth-security-best-practices`.
 
 <!-- BEGIN:nextjs-agent-upgrade -->

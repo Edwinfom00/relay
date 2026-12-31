@@ -1,0 +1,9 @@
+{
+  "common": {
+    "locale": {
+      "label": "Langue",
+      "en": "English",
+      "fr": "Français"
+    }
+  }
+}

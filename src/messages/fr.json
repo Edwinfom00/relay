@@ -216,5 +216,106 @@
       "promise": "Vos e-mails restent chez votre fournisseur. Relay s’ajoute par-dessus.",
       "ownBox": "Votre espace"
     }
+  },
+  "emails": {
+    "shared": {
+      "tagline": "Relay, un seul espace pour toutes vos boîtes mail.",
+      "accountReason": "Envoyé à {email} car un compte Relay a été créé avec cette adresse.",
+      "requestReason": "Envoyé à {email} suite à une demande faite sur Relay.",
+      "securityReason": "Envoyé à {email} pour protéger votre compte Relay.",
+      "linkFallback": "Si le bouton ne fonctionne pas, ouvrez ce lien :",
+      "openRelay": "Ouvrir Relay",
+      "account": "Compte",
+      "time": "Date",
+      "topics": {
+        "welcome": "Bienvenue",
+        "code": "Vérification",
+        "security": "Sécurité",
+        "invitation": "Invitation"
+      }
+    },
+    "welcome": {
+      "subject": "Bienvenue sur Relay",
+      "preview": "Votre espace personnel est prêt.",
+      "title": "Bienvenue, {name}",
+      "description": "Votre espace personnel est prêt. Un seul endroit pour toutes vos boîtes mail.",
+      "action": "Ouvrir votre espace",
+      "principlesTitle": "L’IA propose, vous décidez",
+      "principles": {
+        "mailbox": {
+          "title": "Votre boîte mail reste exacte",
+          "description": "Gmail, Outlook et vos autres fournisseurs restent la référence. Relay ne modifie jamais vos e-mails à votre insu."
+        },
+        "approval": {
+          "title": "Le dernier mot vous revient",
+          "description": "Les actions difficiles à annuler attendent votre accord, sauf si vous autorisez une automatisation précise."
+        },
+        "history": {
+          "title": "Chaque action de l’IA est visible",
+          "description": "Voyez ce qui a changé et pourquoi, et annulez-le lorsque c’est possible."
+        }
+      }
+    },
+    "verificationCode": {
+      "subject": "{code} est votre code Relay",
+      "preview": "Il expire dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "expiry": "Expire dans {minutes, plural, one {# minute} other {# minutes}}. Ne le partagez jamais.",
+      "ignore": "Si vous n’avez pas demandé ce code, ignorez cet e-mail.",
+      "purposes": {
+        "sign-in": {
+          "title": "Votre code de connexion",
+          "description": "Saisissez ce code pour vous connecter à Relay."
+        },
+        "email-verification": {
+          "title": "Confirmez votre e-mail",
+          "description": "Saisissez ce code dans Relay pour confirmer que cette adresse est la vôtre."
+        },
+        "forget-password": {
+          "title": "Votre code de réinitialisation",
+          "description": "Saisissez ce code dans Relay pour choisir un nouveau mot de passe."
+        },
+        "change-email": {
+          "title": "Confirmez votre nouvel e-mail",
+          "description": "Saisissez ce code dans Relay pour terminer le changement d’adresse."
+        }
+      }
+    },
+    "resetPassword": {
+      "subject": "Réinitialisez votre mot de passe Relay",
+      "preview": "Ce lien est valable {minutes, plural, one {# minute} other {# minutes}}.",
+      "title": "Choisissez un nouveau mot de passe",
+      "description": "On ne regarde pas. Ce lien est valable {minutes, plural, one {# minute} other {# minutes}}.",
+      "action": "Réinitialiser le mot de passe",
+      "ignore": "Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail. Votre mot de passe reste le même."
+    },
+    "passwordChanged": {
+      "subject": "Votre mot de passe Relay a été modifié",
+      "preview": "Si ce n’était pas vous, agissez maintenant.",
+      "title": "Votre mot de passe a été modifié",
+      "description": "Utilisez votre nouveau mot de passe à la prochaine connexion.",
+      "warning": "Si ce n’était pas vous, réinitialisez votre mot de passe sans attendre."
+    },
+    "newSignIn": {
+      "subject": "Nouvelle connexion à votre compte Relay",
+      "preview": "Vérifiez que c’était bien vous.",
+      "title": "Nouvelle connexion à votre compte",
+      "description": "Si c’était vous, il n’y a rien à faire.",
+      "device": "Appareil",
+      "deviceValue": "{browser} sur {system}",
+      "ipAddress": "Adresse IP",
+      "unknown": "Inconnu",
+      "warning": "Si vous ne reconnaissez pas cette connexion, changez votre mot de passe sans attendre."
+    },
+    "workspaceInvitation": {
+      "subject": "{inviterName} vous invite dans un espace Relay",
+      "preview": "Rejoignez {inviterName} sur Relay.",
+      "title": "Rejoignez {workspaceName} sur Relay",
+      "description": "{inviterName} vous invite à travailler ensemble.",
+      "body": "Acceptez avec {email} pour rejoindre l’espace.",
+      "action": "Voir l’invitation",
+      "reason": "Envoyé à {email} car {inviterName} a invité cette adresse. Si vous ne vous y attendiez pas, ignorez cet e-mail.",
+      "unnamedInviter": "Un utilisateur Relay",
+      "unnamedWorkspace": "un espace"
+    }
   }
 }

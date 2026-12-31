@@ -22,6 +22,10 @@ npm run dev
 
 Fill in `.env` before running the migration. The OAuth callback URLs are `/api/auth/callback/google` and `/api/auth/callback/github` on the app's address.
 
+Emails are sent through Resend from `EMAIL_SENDER@EMAIL_DOMAIN`. The domain must be verified in Resend. Without `RESEND_API_KEY` and `EMAIL_DOMAIN`, emails are skipped and a warning is logged.
+
+`npm run email:dev` previews the email templates at [http://localhost:3003](http://localhost:3003). Keep the app running too, since the emails load their images from it.
+
 The app runs at [http://localhost:3000](http://localhost:3000).
 
 Before pushing:

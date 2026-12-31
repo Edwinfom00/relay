@@ -20,6 +20,8 @@ export const PASSWORD_MIN_LENGTH = 8
 
 export const PASSWORD_MAX_LENGTH = 128
 
+export const RESET_PASSWORD_EXPIRES_IN_SECONDS = 60 * 60
+
 export const NAME_MAX_LENGTH = 100
 
 export const EMAIL_MAX_LENGTH = 254

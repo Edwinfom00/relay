@@ -7,7 +7,14 @@ import { db } from "@/db"
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  RESET_PASSWORD_EXPIRES_IN_SECONDS,
 } from "@/modules/auth/constants"
+import {
+  notifyNewSignIn,
+  notifyPasswordChanged,
+  notifyResetPassword,
+  notifyWelcome,
+} from "@/modules/auth/server/notifications"
 import {
   DEFAULT_WORKSPACE_TYPE,
   PERSONAL_WORKSPACE_TYPE,
@@ -35,6 +42,9 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: PASSWORD_MIN_LENGTH,
     maxPasswordLength: PASSWORD_MAX_LENGTH,
+    resetPasswordTokenExpiresIn: RESET_PASSWORD_EXPIRES_IN_SECONDS,
+    sendResetPassword: ({ user, url }) => notifyResetPassword(user, url),
+    onPasswordReset: ({ user }) => notifyPasswordChanged(user),
   },
   socialProviders: {
     google: {
@@ -58,10 +68,16 @@ export const auth = betterAuth({
     storage: "database",
   },
   databaseHooks: {
+    user: {
+      create: {
+        after: (user) => notifyWelcome(user),
+      },
+    },
     session: {
       create: {
         after: async (session) => {
           await activatePersonalWorkspace(session.id, session.userId)
+          await notifyNewSignIn(session)
         },
       },
     },

@@ -216,5 +216,106 @@
       "promise": "Your mail stays with your provider. Relay works on top.",
       "ownBox": "Your workspace"
     }
+  },
+  "emails": {
+    "shared": {
+      "tagline": "Relay, one workspace for every mailbox you already have.",
+      "accountReason": "Sent to {email} because a Relay account was created with this address.",
+      "requestReason": "Sent to {email} because someone requested it on Relay.",
+      "securityReason": "Sent to {email} to help keep your Relay account secure.",
+      "linkFallback": "If the button doesn't work, open this link:",
+      "openRelay": "Open Relay",
+      "account": "Account",
+      "time": "Time",
+      "topics": {
+        "welcome": "Welcome",
+        "code": "Verification",
+        "security": "Security",
+        "invitation": "Invitation"
+      }
+    },
+    "welcome": {
+      "subject": "Welcome to Relay",
+      "preview": "Your personal workspace is ready.",
+      "title": "Welcome, {name}",
+      "description": "Your personal workspace is ready. One place for every mailbox you already have.",
+      "action": "Open your workspace",
+      "principlesTitle": "AI suggests, you decide",
+      "principles": {
+        "mailbox": {
+          "title": "Your mailbox stays correct",
+          "description": "Gmail, Outlook and your other providers remain the source of truth. Relay never silently changes your mail."
+        },
+        "approval": {
+          "title": "The final call is yours",
+          "description": "Actions that are hard to undo wait for your approval, unless you allow a specific automation."
+        },
+        "history": {
+          "title": "Every AI action is visible",
+          "description": "See what changed and why, and undo it wherever that is possible."
+        }
+      }
+    },
+    "verificationCode": {
+      "subject": "{code} is your Relay code",
+      "preview": "It expires in {minutes, plural, one {# minute} other {# minutes}}.",
+      "expiry": "Expires in {minutes, plural, one {# minute} other {# minutes}}. Never share it.",
+      "ignore": "If you didn't ask for this code, you can ignore this email.",
+      "purposes": {
+        "sign-in": {
+          "title": "Your sign-in code",
+          "description": "Enter this code to sign in to Relay."
+        },
+        "email-verification": {
+          "title": "Confirm your email",
+          "description": "Enter this code in Relay to confirm this address is yours."
+        },
+        "forget-password": {
+          "title": "Your password reset code",
+          "description": "Enter this code in Relay to choose a new password."
+        },
+        "change-email": {
+          "title": "Confirm your new email",
+          "description": "Enter this code in Relay to finish changing your address."
+        }
+      }
+    },
+    "resetPassword": {
+      "subject": "Reset your Relay password",
+      "preview": "This link works for {minutes, plural, one {# minute} other {# minutes}}.",
+      "title": "Choose a new password",
+      "description": "We won't look. This link works for {minutes, plural, one {# minute} other {# minutes}}.",
+      "action": "Reset password",
+      "ignore": "If you didn't ask for this, ignore this email. Your password stays the same."
+    },
+    "passwordChanged": {
+      "subject": "Your Relay password was changed",
+      "preview": "If this wasn't you, act now.",
+      "title": "Your password was changed",
+      "description": "Use your new password the next time you sign in.",
+      "warning": "If this wasn't you, reset your password right away."
+    },
+    "newSignIn": {
+      "subject": "New sign-in to your Relay account",
+      "preview": "Check that this was you.",
+      "title": "New sign-in to your account",
+      "description": "If this was you, there is nothing to do.",
+      "device": "Device",
+      "deviceValue": "{browser} on {system}",
+      "ipAddress": "IP address",
+      "unknown": "Unknown",
+      "warning": "If you don't recognize this sign-in, change your password right away."
+    },
+    "workspaceInvitation": {
+      "subject": "{inviterName} invited you to a Relay workspace",
+      "preview": "Join {inviterName} on Relay.",
+      "title": "Join {workspaceName} on Relay",
+      "description": "{inviterName} invited you to work together.",
+      "body": "Accept with {email} to join the workspace.",
+      "action": "View invitation",
+      "reason": "Sent to {email} because {inviterName} invited this address. If you weren't expecting it, you can ignore it.",
+      "unnamedInviter": "A Relay user",
+      "unnamedWorkspace": "a workspace"
+    }
   }
 }

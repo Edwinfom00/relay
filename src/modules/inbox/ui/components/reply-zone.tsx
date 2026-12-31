@@ -22,6 +22,8 @@ export function ReplyZone({ state, conversation }: ReplyZoneProps) {
     resumeReply,
     discardReply,
   } = state
+  const { address, people } = conversation
+  const workspace = conversation.workspace ?? { name: address, logo: null }
 
   return (
     <div className="pointer-events-none sticky bottom-0 z-10 mt-auto shrink-0 p-3 before:absolute before:inset-x-0 before:bottom-0 before:h-6 before:bg-background *:pointer-events-auto *:relative dark:md:before:bg-card">
@@ -35,9 +37,9 @@ export function ReplyZone({ state, conversation }: ReplyZoneProps) {
               <ReplyComposer
                 entry={entry}
                 mode={entry.replyMode}
-                address={conversation.address}
-                workspace={conversation.workspace}
-                people={conversation.people}
+                address={address}
+                workspace={workspace}
+                people={people}
                 isExpanded={
                   isReplyExpanded && entry.mail.id === activeReplyId
                 }

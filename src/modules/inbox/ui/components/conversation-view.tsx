@@ -1,6 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { ErrorBoundary } from "@/components/shared/error-boundary"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useShortcuts } from "@/hooks/use-shortcuts"
@@ -108,7 +109,18 @@ export function ConversationView({
           </p>
         )}
         {conversation && (
-          <ReplyZone state={state} conversation={conversation} />
+          <ErrorBoundary
+            fallback={
+              <p
+                role="alert"
+                className="app-body sticky bottom-0 mt-auto border-t bg-background p-4 text-center text-muted-foreground dark:md:bg-card"
+              >
+                {t("reply.failed")}
+              </p>
+            }
+          >
+            <ReplyZone state={state} conversation={conversation} />
+          </ErrorBoundary>
         )}
       </div>
     </>

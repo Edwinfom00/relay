@@ -1221,7 +1221,8 @@
       "shortcut": "Ctrl ↵",
       "fold": "Fold the reply",
       "resume": "Continue the reply: {subject}",
-      "dockShortcut": "Alt {key}"
+      "dockShortcut": "Alt {key}",
+      "failed": "The reply could not be opened. Refresh the page and try again."
     }
   },
   "emails": {

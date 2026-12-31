@@ -1221,7 +1221,8 @@
       "shortcut": "Ctrl ↵",
       "fold": "Réduire la réponse",
       "resume": "Reprendre la réponse : {subject}",
-      "dockShortcut": "Alt {key}"
+      "dockShortcut": "Alt {key}",
+      "failed": "La réponse n’a pas pu être ouverte. Actualisez la page et réessayez."
     }
   },
   "emails": {

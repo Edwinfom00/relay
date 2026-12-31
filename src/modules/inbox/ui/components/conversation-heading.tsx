@@ -51,7 +51,9 @@ export function ConversationHeading({
               <p
                 className={cn(
                   "app-body text-muted-foreground",
-                  !conversation.spansDays && "@lg:sr-only"
+                  conversation.postmark &&
+                    !conversation.spansDays &&
+                    "@lg:sr-only"
                 )}
               >
                 {conversation.periodLabel}
@@ -71,7 +73,9 @@ export function ConversationHeading({
             </div>
           )}
         </div>
-        {conversation && <DatePostmark date={conversation.postmark} />}
+        {conversation?.postmark && (
+          <DatePostmark date={conversation.postmark} />
+        )}
       </div>
       {files.length > 0 && <ConversationFiles files={files} />}
     </div>

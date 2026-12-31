@@ -141,10 +141,10 @@ export type PostmarkDate = {
 }
 
 export type Conversation = {
-  workspace: WorkspaceStamp
+  workspace?: WorkspaceStamp
   periodLabel: string
   spansDays: boolean
-  postmark: PostmarkDate
+  postmark?: PostmarkDate
   address: string
   webUrl: string | null
   people: MailContact[]

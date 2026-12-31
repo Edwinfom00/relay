@@ -1,19 +1,15 @@
 "use client"
 
-import { CalendarIcon } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useShortcuts } from "@/hooks/use-shortcuts"
 import type { ThreadItem } from "@/modules/inbox/@types"
 import { READING_KEYS } from "@/modules/inbox/constants/reading"
 import { useConversation } from "@/modules/inbox/hooks/use-conversation"
-import { CategoryMenu } from "./category-menu"
 import { ConversationActions } from "./conversation-actions"
-import { ConversationFiles } from "./conversation-files"
+import { ConversationHeading } from "./conversation-heading"
 import { MailMessage } from "./mail-message"
-import { PeopleList } from "./people-list"
 import { ReplyZone } from "./reply-zone"
 
 type ConversationViewProps = {
@@ -28,7 +24,6 @@ export function ConversationView({
   navigation,
 }: ConversationViewProps) {
   const t = useTranslations("inbox")
-  const format = useFormatter()
   const state = useConversation(thread)
   const { conversation, mails, hasFailed, retry, newest, activeReplyId } = state
   const pinnedId = activeReplyId ?? newest?.id
@@ -56,40 +51,12 @@ export function ConversationView({
         <ConversationActions thread={thread} state={state} />
       </header>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <div className="flex flex-col gap-3 px-5 py-4">
-          <h2 className="app-title wrap-anywhere">
-            {thread.subject}
-            {thread.messageCount > 1 && (
-              <span className="ml-2 font-normal text-muted-foreground tabular-nums">
-                [{format.number(thread.messageCount)}]
-              </span>
-            )}
-          </h2>
-          {conversation ? (
-            <>
-              <p className="app-body flex items-center gap-2 text-muted-foreground">
-                <CalendarIcon aria-hidden="true" className="size-3.5" />
-                {conversation.periodLabel}
-              </p>
-              <div className="-ml-1 flex flex-wrap items-center gap-1">
-                <CategoryMenu categories={thread.categories} />
-                <Separator
-                  orientation="vertical"
-                  className="mx-1.5 my-auto h-4! max-sm:hidden"
-                />
-                <PeopleList people={conversation.people} />
-              </div>
-              {files.length > 0 && <ConversationFiles files={files} />}
-            </>
-          ) : (
-            !hasFailed && (
-              <>
-                <Skeleton className="h-4 w-36 rounded-md" />
-                <Skeleton className="h-7 w-64 rounded-md" />
-              </>
-            )
-          )}
-        </div>
+        <ConversationHeading
+          thread={thread}
+          conversation={conversation}
+          files={conversation ? files : []}
+          isLoading={!conversation && !hasFailed}
+        />
         {hasFailed && (
           <div
             role="alert"

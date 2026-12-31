@@ -82,14 +82,28 @@ export async function toConversation(
     }
   }
 
+  const dayFormat = {
+    day: "numeric",
+    month: "long",
+    year: oldest.receivedAt.getFullYear() === year ? undefined : "numeric",
+    timeZone,
+  } as const
+
   return {
     workspace,
-    periodLabel: format.dateTimeRange(oldest.receivedAt, newest.receivedAt, {
-      day: "numeric",
-      month: "long",
-      year: oldest.receivedAt.getFullYear() === year ? undefined : "numeric",
-      timeZone,
-    }),
+    periodLabel: format.dateTimeRange(
+      oldest.receivedAt,
+      newest.receivedAt,
+      dayFormat
+    ),
+    spansDays:
+      format.dateTime(oldest.receivedAt, dayFormat) !==
+      format.dateTime(newest.receivedAt, dayFormat),
+    postmark: {
+      day: format.dateTime(newest.receivedAt, { day: "numeric", timeZone }),
+      month: format.dateTime(newest.receivedAt, { month: "short", timeZone }),
+      year: format.dateTime(newest.receivedAt, { year: "numeric", timeZone }),
+    },
     address: newest.address,
     webUrl: newest.webUrl,
     people: [...people.values()],

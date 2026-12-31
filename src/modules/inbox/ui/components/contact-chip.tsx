@@ -34,9 +34,9 @@ export function ContactChip({ contact }: ContactChipProps) {
       <PopoverTrigger
         render={
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
-            className="max-w-48 min-w-0 shrink rounded-md px-1.5"
+            className="max-w-48 min-w-0 shrink rounded-md bg-muted/40 pr-2.5 pl-1 hover:bg-muted [&_[data-slot=avatar]]:size-5"
           />
         }
       >

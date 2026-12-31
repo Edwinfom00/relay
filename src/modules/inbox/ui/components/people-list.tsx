@@ -25,7 +25,7 @@ export function PeopleList({ people }: PeopleListProps) {
     <div
       role="group"
       aria-label={t("people")}
-      className="flex min-w-0 flex-wrap items-center gap-1"
+      className="flex min-w-0 flex-wrap items-center gap-1.5"
     >
       {listed.map((contact) => (
         <ContactChip key={contact.address} contact={contact} />

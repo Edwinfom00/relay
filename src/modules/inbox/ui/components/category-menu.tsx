@@ -10,7 +10,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { MAIL_CATEGORIES, type MailCategory } from "@/lib/mail-categories"
-import { cn } from "@/lib/utils"
 import { CATEGORY_ICONS } from "@/modules/inbox/constants/icons"
 import { useThreadAction } from "@/modules/inbox/hooks/use-thread-action"
 
@@ -31,33 +30,27 @@ export function CategoryMenu({ categories }: CategoryMenuProps) {
       <DropdownMenuTrigger
         render={
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             aria-label={`${t("reading.actions.sort")}: ${shown
               .map((category) => t(`categories.${category}`))
               .join(", ")}`}
-            className="gap-1.5 rounded-md px-1"
+            className="gap-2.5 rounded-md bg-muted/40 px-2 hover:bg-muted"
           />
         }
       >
-        <span className="flex overflow-hidden rounded-sm">
-          {shown.map((category, index) => {
-            const Icon = CATEGORY_ICONS[category]
-            return (
-              <span
-                key={category}
-                className={cn(
-                  "flex size-5.5 items-center justify-center",
-                  index % 2 === 0
-                    ? "bg-secondary text-secondary-foreground"
-                    : "bg-primary text-primary-foreground"
-                )}
-              >
-                <Icon aria-hidden="true" className="size-3" />
-              </span>
-            )
-          })}
-        </span>
+        {shown.map((category) => {
+          const Icon = CATEGORY_ICONS[category]
+          return (
+            <span key={category} className="flex items-center gap-1.5">
+              <Icon
+                aria-hidden="true"
+                className="size-3.5 text-secondary dark:text-foreground"
+              />
+              {t(`categories.${category}`)}
+            </span>
+          )
+        })}
         <ChevronDownIcon className="size-3.5 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-48 rounded-md">

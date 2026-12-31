@@ -134,9 +134,17 @@ export type WorkspaceStamp = {
   logo: string | null
 }
 
+export type PostmarkDate = {
+  day: string
+  month: string
+  year: string
+}
+
 export type Conversation = {
   workspace: WorkspaceStamp
   periodLabel: string
+  spansDays: boolean
+  postmark: PostmarkDate
   address: string
   webUrl: string | null
   people: MailContact[]

@@ -53,6 +53,40 @@
         "accessLost": "No access",
         "checking": "Checking"
       }
+    },
+    "editor": {
+      "toolbar": "Text formatting",
+      "style": "Text style",
+      "styles": {
+        "paragraph": "Text",
+        "title": "Title",
+        "heading": "Heading",
+        "subheading": "Subheading"
+      },
+      "shortcut": "Ctrl {keys}",
+      "actions": {
+        "undo": "Undo",
+        "redo": "Redo",
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "strike": "Strikethrough",
+        "code": "Inline code",
+        "bulletList": "Bulleted list",
+        "orderedList": "Numbered list",
+        "quote": "Quote",
+        "codeBlock": "Code block",
+        "divider": "Divider",
+        "alignLeft": "Align left",
+        "alignCenter": "Center",
+        "alignRight": "Align right",
+        "clear": "Clear formatting"
+      },
+      "link": "Link",
+      "linkAddress": "Link address",
+      "applyLink": "Add link",
+      "removeLink": "Remove link",
+      "image": "Insert an image"
     }
   },
   "site": {
@@ -1012,16 +1046,72 @@
       "close": "Close conversation",
       "previous": "Previous conversation",
       "next": "Next conversation",
-      "soon": "Coming soon",
-      "soonDescription": "You will be able to read this conversation here. For now, open it in your mail provider.",
       "emptyTitle": "No conversation open",
       "emptyDescription": "Choose one from the list.",
-      "bundleDescription": "These emails have the same sender and a similar subject. {count, plural, other {The # most recent are listed.}} You will be able to read them here. For now, open them in your mail provider."
+      "you": "You",
+      "draft": "Draft",
+      "people": "People in this conversation",
+      "morePeople": "+{count} more",
+      "copyAddress": "Copy address",
+      "addressCopied": "Address copied",
+      "copyText": "Copy text",
+      "textCopied": "Text copied",
+      "copyFailed": "Could not be copied",
+      "copyCode": "Copy code",
+      "messageMenu": "Message options",
+      "showPlainText": "Show plain text",
+      "showFormatted": "Show original formatting",
+      "expand": "Open the message from {name}",
+      "collapse": "Close the message from {name}",
+      "expandAll": "Open all messages",
+      "collapseAll": "Close all messages",
+      "openOriginal": "Open in your mail provider",
+      "more": "More actions",
+      "showHistory": "Show earlier messages",
+      "hideHistory": "Hide earlier messages",
+      "imagesHidden": "Images are hidden, because they can tell the sender you opened this email.",
+      "showImages": "Show images",
+      "alwaysShowImages": "Always show from this sender",
+      "loading": "Loading the conversation",
+      "contentFailed": "This message could not be loaded.",
+      "savedCopy": "This is the saved text. The original formatting could not be loaded.",
+      "noContent": "This message has no text.",
+      "retry": "Try again",
+      "failedTitle": "This conversation could not be loaded",
+      "download": "Download {name}",
+      "downloadFile": "Download",
+      "bundleLimit": "These emails have the same sender and a similar subject. {count, plural, one {The most recent one is shown.} other {The # most recent are shown.}}",
+      "details": {
+        "show": "Show details",
+        "from": "From",
+        "to": "To",
+        "cc": "Cc",
+        "date": "Date",
+        "subject": "Subject"
+      },
+      "actions": {
+        "pin": "Pin",
+        "star": "Star",
+        "archive": "Archive",
+        "delete": "Delete",
+        "markUnread": "Mark as unread",
+        "reportSpam": "Report spam",
+        "react": "Add a reaction",
+        "sort": "Change category"
+      }
     },
     "errors": {
       "ruleTooLong": "Use 100 characters or fewer.",
       "datesMissing": "Choose at least one day.",
-      "syncFailed": "Your mail could not be synced. Try again."
+      "syncFailed": "Your mail could not be synced. Try again.",
+      "recipientMissing": "Add at least one recipient.",
+      "recipientInvalid": "Check the email addresses.",
+      "recipientsTooMany": "Use 50 recipients or fewer.",
+      "replyEmpty": "Write a message first.",
+      "replyTooLong": "This message is too long.",
+      "subjectTooLong": "Use 250 characters or fewer for the subject.",
+      "draftNotSaved": "Your draft could not be saved.",
+      "draftNotDiscarded": "Your draft could not be discarded. Try again."
     },
     "rules": {
       "title": "Custom filters",
@@ -1058,7 +1148,43 @@
       },
       "summary": "{field} {operator} “{value}”"
     },
-    "connectMailbox": "Connect a mailbox"
+    "connectMailbox": "Connect a mailbox",
+    "reply": {
+      "mode": "Type of reply",
+      "modes": {
+        "reply": "Reply",
+        "replyAll": "Reply all",
+        "forward": "Forward"
+      },
+      "from": "From {address}",
+      "to": "To",
+      "cc": "Cc",
+      "bcc": "Bcc",
+      "addCopies": "Cc Bcc",
+      "subject": "Subject",
+      "body": "Your message",
+      "placeholder": "Write your message",
+      "send": "Send",
+      "attach": "Attach files",
+      "preview": "Preview",
+      "edit": "Edit",
+      "quoteOriginal": "Include original message",
+      "quoteIntro": "On {date}, {name} wrote:",
+      "forwardIntro": "Forwarded message from {name}, {date}",
+      "discard": "Discard draft",
+      "removeRecipient": "Remove {address}",
+      "removeFile": "Remove {name}",
+      "imageRefused": "Use a PNG, JPEG, GIF or WebP image under 5 MB.",
+      "notReady": "Sending is not ready yet",
+      "notReadyDescription": "Nothing was sent. Your text is kept in Drafts.",
+      "draft": {
+        "saving": "Saving draft…",
+        "saved": "Draft saved",
+        "failed": "Draft not saved",
+        "tooLarge": "Too large to save as a draft",
+        "filesNotSaved": "Files you attach are not kept in the draft."
+      }
+    }
   },
   "emails": {
     "shared": {

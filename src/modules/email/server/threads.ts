@@ -15,12 +15,12 @@ import { db } from "@/db"
 import { mailFolder, mailMessage, mailMessageFolder } from "@/db/mail-schema"
 import type { MailCategory } from "@/lib/mail-categories"
 import type { MailSection } from "@/lib/mail-sections"
-import type { MailFolderKind } from "@/modules/email/@types"
 import { BUNDLED_THREADS_MAX } from "@/modules/email/constants"
 import {
   CATEGORY_FOLDERS,
   SORTED_CATEGORIES,
 } from "@/modules/email/constants/categories"
+import { hasReplyDraft } from "./reply-drafts"
 import { bundleKey } from "./thread-bundles"
 import {
   hasListedAttachment,
@@ -44,12 +44,17 @@ function isInFolderId(folderId: string) {
   )
 }
 
-export type ThreadScope = { section: MailSection } | { folderId: string }
+export type ThreadScope =
+  | { section: MailSection; userId: string }
+  | { folderId: string }
 
-const SECTION_FILTERS: Record<MailSection, (() => SQL | undefined) | null> = {
+const SECTION_FILTERS: Record<
+  MailSection,
+  ((userId: string) => SQL | undefined) | null
+> = {
   inbox: () => isInFolder(["inbox"]),
   starred: () => eq(mailMessage.isStarred, true),
-  drafts: () => isInFolder(["drafts"]),
+  drafts: (userId) => or(isInFolder(["drafts"]), hasReplyDraft(userId)),
   sent: () => isInFolder(["sent"]),
   archive: () =>
     and(not(isInFolder(["sent", "drafts"])), not(hasThreadIn("inbox"))),
@@ -77,11 +82,11 @@ export async function listThreads(
   filters: ThreadFilters,
   limit: number
 ) {
-  const readFilter =
+  const scopeFilter =
     "folderId" in scope
-      ? () => isInFolderId(scope.folderId)
-      : SECTION_FILTERS[scope.section]
-  if (mailboxIds.length === 0 || !readFilter) return []
+      ? isInFolderId(scope.folderId)
+      : SECTION_FILTERS[scope.section]?.(scope.userId)
+  if (mailboxIds.length === 0 || !scopeFilter) return []
 
   const latest = db
     .selectDistinctOn([mailMessage.mailboxId, mailMessage.providerThreadId], {
@@ -96,7 +101,7 @@ export async function listThreads(
     .where(
       and(
         inArray(mailMessage.mailboxId, mailboxIds),
-        readFilter(),
+        scopeFilter,
         matchesFilters(filters)
       )
     )
@@ -197,6 +202,7 @@ export async function listThreads(
         snippet: mailMessage.snippet,
         isUnread: mailMessage.isUnread,
         receivedAt: mailMessage.receivedAt,
+        isProviderDraft: sql<boolean>`${isInFolder(["drafts"])}`,
       },
     })
     .from(bundles)
@@ -228,36 +234,38 @@ export async function listThreads(
   })
 }
 
-export async function countThreads(mailboxIds: string[]) {
+export async function countThreads(mailboxIds: string[], userId: string) {
   if (mailboxIds.length === 0) return { inbox: 0, drafts: 0 }
 
-  const rows = await db
+  const thread = sql`(${mailMessage.mailboxId}, ${mailMessage.providerThreadId})`
+  const isUnreadInInbox = and(
+    eq(mailFolder.kind, "inbox"),
+    eq(mailMessage.isUnread, true)
+  )
+  const isDrafted = or(eq(mailFolder.kind, "drafts"), hasReplyDraft(userId))
+
+  const [counts] = await db
     .select({
-      kind: mailFolder.kind,
-      threads: countDistinct(
-        sql`(${mailMessage.mailboxId}, ${mailMessage.providerThreadId})`
-      ),
+      inbox:
+        sql<number>`count(distinct ${thread}) filter (where ${isUnreadInInbox})`.mapWith(
+          Number
+        ),
+      drafts:
+        sql<number>`count(distinct ${thread}) filter (where ${isDrafted})`.mapWith(
+          Number
+        ),
     })
     .from(mailMessage)
-    .innerJoin(
+    .leftJoin(
       mailMessageFolder,
       eq(mailMessageFolder.messageId, mailMessage.id)
     )
-    .innerJoin(mailFolder, eq(mailFolder.id, mailMessageFolder.folderId))
+    .leftJoin(mailFolder, eq(mailFolder.id, mailMessageFolder.folderId))
     .where(
       and(
         inArray(mailMessage.mailboxId, mailboxIds),
-        or(
-          and(eq(mailFolder.kind, "inbox"), eq(mailMessage.isUnread, true)),
-          eq(mailFolder.kind, "drafts")
-        )
+        or(isUnreadInInbox, isDrafted)
       )
     )
-    .groupBy(mailFolder.kind)
-
-  function threadsIn(kind: MailFolderKind) {
-    return rows.find((row) => row.kind === kind)?.threads ?? 0
-  }
-
-  return { inbox: threadsIn("inbox"), drafts: threadsIn("drafts") }
+  return counts
 }

@@ -84,4 +84,12 @@ export const INBOX_ERROR_MESSAGES = {
   ruleTooLong: "errors.ruleTooLong",
   datesMissing: "errors.datesMissing",
   syncFailed: "errors.syncFailed",
+  draftNotSaved: "errors.draftNotSaved",
+  draftNotDiscarded: "errors.draftNotDiscarded",
+  recipientMissing: "errors.recipientMissing",
+  recipientInvalid: "errors.recipientInvalid",
+  recipientsTooMany: "errors.recipientsTooMany",
+  replyEmpty: "errors.replyEmpty",
+  replyTooLong: "errors.replyTooLong",
+  subjectTooLong: "errors.subjectTooLong",
 } as const

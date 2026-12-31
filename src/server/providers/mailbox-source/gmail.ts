@@ -1,6 +1,11 @@
 import "server-only"
 import { z } from "zod"
-import { gmailMessageSchema, readGmailMessage } from "./gmail-message"
+import {
+  findGmailPart,
+  gmailMessageSchema,
+  readGmailContent,
+  readGmailMessage,
+} from "./gmail-message"
 import { hasFailed, requestGmail, unexpectedStatus } from "./gmail-request"
 import {
   SourceRefusal,
@@ -16,6 +21,10 @@ const PARALLEL_READS = 8
 const COUNT_PAGE_SIZE = 500
 
 const CHANGES_PAGE_SIZE = 50
+
+const FILE_TIMEOUT_MS = 60_000
+
+const WEB_URL = "https://mail.google.com/mail/"
 
 const METADATA_HEADERS = ["From", "To", "Cc", "Subject", "Message-ID"]
 
@@ -46,6 +55,8 @@ const listSchema = z.object({
   messages: z.array(z.object({ id: z.string() })).default([]),
   nextPageToken: z.string().optional(),
 })
+
+const fileSchema = z.object({ data: z.string() })
 
 const historySchema = z.object({
   history: z
@@ -91,7 +102,7 @@ async function listPage(
   throw unexpectedStatus(page.failedStatus)
 }
 
-async function readMessage(
+async function requestMessage(
   accessToken: string,
   id: string,
   hasContent: boolean
@@ -111,9 +122,35 @@ async function readMessage(
     query,
     gmailMessageSchema
   )
-  if (!hasFailed(message)) return readGmailMessage(message, hasContent)
+  if (!hasFailed(message)) return message
   if (message.failedStatus === 404) return undefined
   throw unexpectedStatus(message.failedStatus)
+}
+
+async function readMessage(
+  accessToken: string,
+  id: string,
+  hasContent: boolean
+) {
+  const message = await requestMessage(accessToken, id, hasContent)
+  return message && readGmailMessage(message, hasContent)
+}
+
+async function readFileData(
+  accessToken: string,
+  messageId: string,
+  attachmentId: string
+) {
+  const file = await requestGmail(
+    accessToken,
+    `messages/${messageId}/attachments/${attachmentId}`,
+    [],
+    fileSchema,
+    FILE_TIMEOUT_MS
+  )
+  if (!hasFailed(file)) return file.data
+  if (file.failedStatus === 404) return undefined
+  throw unexpectedStatus(file.failedStatus)
 }
 
 export const gmail: MailboxSource = {
@@ -168,6 +205,33 @@ export const gmail: MailboxSource = {
       messages.push(...batch.filter((message) => message !== undefined))
     }
     return messages
+  },
+  readContent: async (accessToken, messageId) => {
+    const message = await requestMessage(accessToken, messageId, true)
+    return message && readGmailContent(message)
+  },
+  readFile: async (accessToken, messageId, partId) => {
+    const message = await requestMessage(accessToken, messageId, true)
+    const part = message && findGmailPart(message, partId)
+    if (!part) return undefined
+
+    const { data: attached, attachmentId } = part.body
+    const data =
+      attached ??
+      (attachmentId &&
+        (await readFileData(accessToken, messageId, attachmentId)))
+    if (data === undefined) return undefined
+    return {
+      name: part.filename,
+      mimeType: part.mimeType,
+      data: new Uint8Array(Buffer.from(data, "base64url")),
+    }
+  },
+  webUrl: (address, threadId) => {
+    const url = new URL(WEB_URL)
+    url.searchParams.set("authuser", address)
+    url.hash = `all/${threadId}`
+    return url.toString()
   },
   listChanges: async (accessToken, cursor) => {
     const page = await requestGmail(

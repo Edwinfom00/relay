@@ -12,6 +12,7 @@ type SenderAvatarProps = {
   person: string
   logo?: SenderLogo
   isUnread?: boolean
+  size?: "sm" | "lg"
 }
 
 const LOGO_SIZE = 96
@@ -43,12 +44,12 @@ function toneOf(person: string) {
   return TONES[sum % TONES.length]
 }
 
-function SenderFace({ person, logo }: Omit<SenderAvatarProps, "isUnread">) {
+function SenderFace({ person, logo }: Pick<SenderAvatarProps, "person" | "logo">) {
   const [missingSrc, setMissingSrc] = useState<string>()
 
   if (logo?.kind === "relay") {
     return (
-      <AvatarFallback className="bg-primary text-primary-foreground [&>svg]:size-6">
+      <AvatarFallback className="bg-primary text-primary-foreground [&>svg]:size-6 group-data-[size=sm]/avatar:[&>svg]:size-3.5">
         <RelayMark />
       </AvatarFallback>
     )
@@ -56,7 +57,10 @@ function SenderFace({ person, logo }: Omit<SenderAvatarProps, "isUnread">) {
 
   return (
     <>
-      <AvatarFallback className={cn("app-item", toneOf(person))}>
+      <AvatarFallback className={cn(
+          "app-item group-data-[size=sm]/avatar:text-[0.5625rem]",
+          toneOf(person)
+        )}>
         {initialsOf(person) || <UserRoundIcon className="size-4" />}
       </AvatarFallback>
       {logo && logo.src !== missingSrc && (
@@ -80,10 +84,11 @@ export function SenderAvatar({
   person,
   logo,
   isUnread = false,
+  size = "lg",
 }: SenderAvatarProps) {
   return (
     <span aria-hidden="true" className="relative flex shrink-0">
-      <Avatar size="lg">
+      <Avatar size={size}>
         <SenderFace person={person} logo={logo} />
       </Avatar>
       {isUnread && (

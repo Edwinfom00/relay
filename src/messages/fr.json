@@ -53,6 +53,40 @@
         "accessLost": "Sans accès",
         "checking": "Vérification"
       }
+    },
+    "editor": {
+      "toolbar": "Mise en forme du texte",
+      "style": "Style du texte",
+      "styles": {
+        "paragraph": "Texte",
+        "title": "Titre",
+        "heading": "Sous-titre",
+        "subheading": "Intertitre"
+      },
+      "shortcut": "Ctrl {keys}",
+      "actions": {
+        "undo": "Annuler",
+        "redo": "Rétablir",
+        "bold": "Gras",
+        "italic": "Italique",
+        "underline": "Souligné",
+        "strike": "Barré",
+        "code": "Code dans le texte",
+        "bulletList": "Liste à puces",
+        "orderedList": "Liste numérotée",
+        "quote": "Citation",
+        "codeBlock": "Bloc de code",
+        "divider": "Séparateur",
+        "alignLeft": "Aligner à gauche",
+        "alignCenter": "Centrer",
+        "alignRight": "Aligner à droite",
+        "clear": "Effacer la mise en forme"
+      },
+      "link": "Lien",
+      "linkAddress": "Adresse du lien",
+      "applyLink": "Ajouter le lien",
+      "removeLink": "Retirer le lien",
+      "image": "Insérer une image"
     }
   },
   "site": {
@@ -1012,16 +1046,72 @@
       "close": "Fermer la conversation",
       "previous": "Conversation précédente",
       "next": "Conversation suivante",
-      "soon": "Bientôt disponible",
-      "soonDescription": "Vous pourrez lire cette conversation ici. Pour l’instant, ouvrez-la dans votre messagerie.",
       "emptyTitle": "Aucune conversation ouverte",
       "emptyDescription": "Choisissez-en une dans la liste.",
-      "bundleDescription": "Ces e-mails ont le même expéditeur et un objet similaire. {count, plural, one {Le plus récent est affiché.} other {Les # plus récents sont affichés.}} Vous pourrez les lire ici. Pour l’instant, ouvrez-les dans votre messagerie."
+      "you": "Vous",
+      "draft": "Brouillon",
+      "people": "Participants à la conversation",
+      "morePeople": "+{count}",
+      "copyAddress": "Copier l’adresse",
+      "addressCopied": "Adresse copiée",
+      "copyText": "Copier le texte",
+      "textCopied": "Texte copié",
+      "copyFailed": "La copie a échoué",
+      "copyCode": "Copier le code",
+      "messageMenu": "Options du message",
+      "showPlainText": "Afficher en texte brut",
+      "showFormatted": "Afficher la mise en forme d’origine",
+      "expand": "Ouvrir le message de {name}",
+      "collapse": "Fermer le message de {name}",
+      "expandAll": "Ouvrir tous les messages",
+      "collapseAll": "Fermer tous les messages",
+      "openOriginal": "Ouvrir dans votre messagerie",
+      "more": "Plus d’actions",
+      "showHistory": "Afficher les messages précédents",
+      "hideHistory": "Masquer les messages précédents",
+      "imagesHidden": "Les images sont masquées, car elles peuvent signaler à l’expéditeur que vous avez ouvert cet e-mail.",
+      "showImages": "Afficher les images",
+      "alwaysShowImages": "Toujours afficher pour cet expéditeur",
+      "loading": "Chargement de la conversation",
+      "contentFailed": "Ce message n’a pas pu être chargé.",
+      "savedCopy": "Voici le texte enregistré. La mise en forme d’origine n’a pas pu être chargée.",
+      "noContent": "Ce message ne contient pas de texte.",
+      "retry": "Réessayer",
+      "failedTitle": "Cette conversation n’a pas pu être chargée",
+      "download": "Télécharger {name}",
+      "downloadFile": "Télécharger",
+      "bundleLimit": "Ces e-mails ont le même expéditeur et un objet similaire. {count, plural, one {Le plus récent est affiché.} other {Les # plus récents sont affichés.}}",
+      "details": {
+        "show": "Afficher les détails",
+        "from": "De",
+        "to": "À",
+        "cc": "Cc",
+        "date": "Date",
+        "subject": "Objet"
+      },
+      "actions": {
+        "pin": "Épingler",
+        "star": "Ajouter aux favoris",
+        "archive": "Archiver",
+        "delete": "Supprimer",
+        "markUnread": "Marquer comme non lu",
+        "reportSpam": "Signaler comme spam",
+        "react": "Ajouter une réaction",
+        "sort": "Changer de catégorie"
+      }
     },
     "errors": {
       "ruleTooLong": "Utilisez 100 caractères maximum.",
       "datesMissing": "Choisissez au moins un jour.",
-      "syncFailed": "Vos e-mails n’ont pas pu être synchronisés. Réessayez."
+      "syncFailed": "Vos e-mails n’ont pas pu être synchronisés. Réessayez.",
+      "recipientMissing": "Ajoutez au moins un destinataire.",
+      "recipientInvalid": "Vérifiez les adresses e-mail.",
+      "recipientsTooMany": "Utilisez 50 destinataires maximum.",
+      "replyEmpty": "Écrivez d’abord un message.",
+      "replyTooLong": "Ce message est trop long.",
+      "subjectTooLong": "Utilisez 250 caractères maximum pour l’objet.",
+      "draftNotSaved": "Votre brouillon n’a pas pu être enregistré.",
+      "draftNotDiscarded": "Votre brouillon n’a pas pu être supprimé. Réessayez."
     },
     "rules": {
       "title": "Filtres personnalisés",
@@ -1058,7 +1148,43 @@
       },
       "summary": "{field} {operator} « {value} »"
     },
-    "connectMailbox": "Connecter une boîte"
+    "connectMailbox": "Connecter une boîte",
+    "reply": {
+      "mode": "Type de réponse",
+      "modes": {
+        "reply": "Répondre",
+        "replyAll": "Répondre à tous",
+        "forward": "Transférer"
+      },
+      "from": "De {address}",
+      "to": "À",
+      "cc": "Cc",
+      "bcc": "Cci",
+      "addCopies": "Cc Cci",
+      "subject": "Objet",
+      "body": "Votre message",
+      "placeholder": "Écrivez votre message",
+      "send": "Envoyer",
+      "attach": "Joindre des fichiers",
+      "preview": "Aperçu",
+      "edit": "Modifier",
+      "quoteOriginal": "Inclure le message d’origine",
+      "quoteIntro": "Le {date}, {name} a écrit :",
+      "forwardIntro": "Message transféré de {name}, {date}",
+      "discard": "Supprimer le brouillon",
+      "removeRecipient": "Retirer {address}",
+      "removeFile": "Retirer {name}",
+      "imageRefused": "Utilisez une image PNG, JPEG, GIF ou WebP de moins de 5 Mo.",
+      "notReady": "L’envoi n’est pas encore disponible",
+      "notReadyDescription": "Rien n’a été envoyé. Votre texte est conservé dans les brouillons.",
+      "draft": {
+        "saving": "Enregistrement…",
+        "saved": "Brouillon enregistré",
+        "failed": "Brouillon non enregistré",
+        "tooLarge": "Trop volumineux pour être enregistré",
+        "filesNotSaved": "Les fichiers joints ne sont pas conservés dans le brouillon."
+      }
+    }
   },
   "emails": {
     "shared": {

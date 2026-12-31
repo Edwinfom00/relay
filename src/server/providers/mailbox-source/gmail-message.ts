@@ -2,7 +2,12 @@ import "server-only"
 import { convert } from "html-to-text"
 import addressparser from "nodemailer/lib/addressparser"
 import { z } from "zod"
-import type { SourceAttachment, SourceContact, SourceMessage } from "./types"
+import type {
+  SourceAttachment,
+  SourceContact,
+  SourceContent,
+  SourceMessage,
+} from "./types"
 
 const headerSchema = z.object({ name: z.string(), value: z.string() })
 
@@ -12,7 +17,11 @@ const partSchema = z.object({
   filename: z.string().default(""),
   headers: z.array(headerSchema).default([]),
   body: z
-    .object({ size: z.number().default(0), data: z.string().optional() })
+    .object({
+      size: z.number().default(0),
+      data: z.string().optional(),
+      attachmentId: z.string().optional(),
+    })
     .default({ size: 0 }),
   get parts(): z.ZodOptional<z.ZodArray<typeof partSchema>> {
     return z.array(partSchema).optional()
@@ -30,7 +39,7 @@ export const gmailMessageSchema = z.object({
 
 type GmailPart = z.infer<typeof partSchema>
 
-type GmailMessage = z.infer<typeof gmailMessageSchema>
+export type GmailMessage = z.infer<typeof gmailMessageSchema>
 
 const TEXT_BODY_MAX_LENGTH = 500_000
 
@@ -92,6 +101,33 @@ function readAttachments(parts: GmailPart[]): SourceAttachment[] {
         .toLowerCase()
         .startsWith("inline"),
     }))
+}
+
+function readContentId(part: GmailPart) {
+  return readHeader(part, "content-id").replace(/^<|>$/g, "") || null
+}
+
+export function readGmailContent({ payload }: GmailMessage): SourceContent {
+  const parts = payload ? listParts(payload) : []
+  return {
+    html: toStorableText(readText(parts, "text/html")) || null,
+    text: readTextBody(parts),
+    parts: parts
+      .map((part) => ({
+        partId: part.partId,
+        name: toStorableText(part.filename),
+        mimeType: part.mimeType,
+        size: part.body.size,
+        contentId: readContentId(part),
+      }))
+      .filter(({ name, contentId, mimeType }) =>
+        name ? true : !!contentId && mimeType.startsWith("image/")
+      ),
+  }
+}
+
+export function findGmailPart({ payload }: GmailMessage, partId: string) {
+  return payload && listParts(payload).find((part) => part.partId === partId)
 }
 
 export function readGmailMessage(

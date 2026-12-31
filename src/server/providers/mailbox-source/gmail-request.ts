@@ -30,9 +30,13 @@ async function isThrottled(response: Response) {
   )
 }
 
-async function reachGmail(url: string, accessToken: string) {
+async function reachGmail(
+  url: string,
+  accessToken: string,
+  timeoutMs?: number
+) {
   try {
-    return await fetchWithToken(url, accessToken)
+    return await fetchWithToken(url, accessToken, timeoutMs)
   } catch {
     throw new SourceRefusal("unavailable")
   }
@@ -50,10 +54,15 @@ export async function requestGmail<TSchema extends z.ZodType>(
   accessToken: string,
   path: string,
   query: [string, string][],
-  schema: TSchema
+  schema: TSchema,
+  timeoutMs?: number
 ): Promise<z.infer<TSchema> | { failedStatus: number }> {
   const search = new URLSearchParams(query)
-  const response = await reachGmail(`${API_URL}/${path}?${search}`, accessToken)
+  const response = await reachGmail(
+    `${API_URL}/${path}?${search}`,
+    accessToken,
+    timeoutMs
+  )
   if (response.ok) return schema.parse(await readBody(response))
 
   if (response.status === 401) throw new SourceRefusal("unauthorized")

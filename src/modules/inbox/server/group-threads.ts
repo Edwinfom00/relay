@@ -51,8 +51,17 @@ export async function groupThreads({
 
   const sorted = threads.map((thread) => {
     const { receivedAt, recipients, senderName, senderAddress } = thread
-    const names = recipients.to.map(({ name, address }) => name || address)
     const sender = senderName || senderAddress || t("unknownSender")
+    const isReplyDraft =
+      view.kind === "section" &&
+      view.id === "drafts" &&
+      !thread.isProviderDraft
+    const recipient = isReplyDraft
+      ? { name: senderName, address: senderAddress }
+      : recipients.to[0]
+    const names = isReplyDraft
+      ? [sender]
+      : recipients.to.map(({ name, address }) => name || address)
     const outgoingTitle =
       names.length > 0
         ? t("to", { names: format.list(names) })
@@ -62,7 +71,7 @@ export async function groupThreads({
       id: thread.id,
       person: isOutgoing ? (names[0] ?? "") : sender,
       logo: isOutgoing
-        ? logoOf(recipients.to[0]?.address, recipients.to[0]?.name)
+        ? logoOf(recipient?.address, recipient?.name)
         : logoOf(senderAddress, senderName),
       title: isOutgoing ? outgoingTitle : sender,
       subject: thread.subject || t("noSubject"),

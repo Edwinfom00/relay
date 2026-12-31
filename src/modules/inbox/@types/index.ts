@@ -10,6 +10,10 @@ import type {
   THREAD_MARKS,
   THREAD_PERIODS,
 } from "@/modules/inbox/constants"
+import type {
+  REPLY_MODES,
+  THREAD_ACTIONS,
+} from "@/modules/inbox/constants/reading"
 
 export type InboxCategory = (typeof INBOX_CATEGORIES)[number]
 
@@ -22,6 +26,10 @@ export type RuleMatch = (typeof RULE_MATCHES)[number]
 export type ThreadGroupId = (typeof THREAD_GROUPS)[number]
 
 export type BulkAction = (typeof BULK_ACTIONS)[number]
+
+export type ThreadAction = (typeof THREAD_ACTIONS)[number]
+
+export type ReplyMode = (typeof REPLY_MODES)[number]
 
 export type InboxMailbox = {
   id: string
@@ -77,6 +85,66 @@ export type ThreadGroup = {
 export type ThreadResults = {
   groups: ThreadGroup[]
   hasMore: boolean
+}
+
+export type MailContact = {
+  name: string
+  address: string
+  isOwn: boolean
+  logo?: SenderLogo
+}
+
+export type MailFile = {
+  mailId: string
+  partId: string
+  name: string
+  mimeType: string
+  size: number
+}
+
+export type ReplyDraft = {
+  mode: ReplyMode
+  to: string[]
+  cc: string[]
+  bcc: string[]
+  subject: string
+  html: string
+  quotesOriginal: boolean
+}
+
+export type ConversationMail = {
+  id: string
+  subject: string
+  snippet: string
+  sender: MailContact
+  to: MailContact[]
+  cc: MailContact[]
+  receivedAt: string
+  receivedLabel: string
+  receivedTitle: string
+  isUnread: boolean
+  isStarred: boolean
+  isDraft: boolean
+  draft: ReplyDraft | null
+  files: MailFile[]
+}
+
+export type Conversation = {
+  periodLabel: string
+  address: string
+  webUrl: string | null
+  people: MailContact[]
+  mails: ConversationMail[]
+}
+
+export type MailContent = {
+  html: string | null
+  text: string
+  files: MailFile[]
+  hasRemoteImages: boolean
+  hasHistory: boolean
+  isDesigned: boolean
+  isOriginal: boolean
 }
 
 export type InboxSearchParams = Promise<

@@ -2,11 +2,15 @@ import "server-only"
 
 const REQUEST_TIMEOUT_MS = 10_000
 
-export function fetchProvider(url: string, init?: RequestInit) {
+export function fetchProvider(
+  url: string,
+  init?: RequestInit,
+  timeoutMs = REQUEST_TIMEOUT_MS
+) {
   return fetch(url, {
     ...init,
     cache: "no-store",
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   })
 }
 
@@ -17,8 +21,14 @@ export function postForm(url: string, values: Record<string, string>) {
   })
 }
 
-export function fetchWithToken(url: string, accessToken: string) {
-  return fetchProvider(url, {
-    headers: { authorization: `Bearer ${accessToken}` },
-  })
+export function fetchWithToken(
+  url: string,
+  accessToken: string,
+  timeoutMs?: number
+) {
+  return fetchProvider(
+    url,
+    { headers: { authorization: `Bearer ${accessToken}` } },
+    timeoutMs
+  )
 }

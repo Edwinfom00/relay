@@ -34,6 +34,7 @@ export async function loadReader({ user, session }: Session) {
     getPreferences(user.id),
   ])
   return {
+    userId: user.id,
     mailboxes: workspace ? mailboxes : [],
     timeZone: preferences?.timeZone,
   }
@@ -96,13 +97,13 @@ function toFilters(
   }
 }
 
-function toScope(view: ThreadView): ThreadScope {
+function toScope(view: ThreadView, userId: string): ThreadScope {
   if (view.kind === "folder") return { folderId: view.id }
-  return { section: view.kind === "section" ? view.id : "inbox" }
+  return { section: view.kind === "section" ? view.id : "inbox", userId }
 }
 
 export async function readThreads(
-  { mailboxes: readable, timeZone }: Reader,
+  { mailboxes: readable, timeZone, userId }: Reader,
   view: ThreadView,
   requested: InboxSearch
 ) {
@@ -118,7 +119,7 @@ export async function readThreads(
     : mailboxes
   const threads = await listThreads(
     searched.map(({ id }) => id),
-    toScope(view),
+    toScope(view, userId),
     toFilters(
       search,
       searched.map(({ address }) => address),

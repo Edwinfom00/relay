@@ -32,6 +32,26 @@ export type SourceAttachment = {
   isInline: boolean
 }
 
+export type SourcePart = {
+  partId: string
+  name: string
+  mimeType: string
+  size: number
+  contentId: string | null
+}
+
+export type SourceContent = {
+  html: string | null
+  text: string
+  parts: SourcePart[]
+}
+
+export type SourceFile = {
+  name: string
+  mimeType: string
+  data: Uint8Array<ArrayBuffer>
+}
+
 export type SourceDetail = "full" | "details"
 
 export type SourceMessage = {
@@ -72,6 +92,16 @@ export type MailboxSource = {
     ids: string[],
     detail: SourceDetail
   ) => Promise<SourceMessage[]>
+  readContent: (
+    accessToken: string,
+    messageId: string
+  ) => Promise<SourceContent | undefined>
+  readFile: (
+    accessToken: string,
+    messageId: string,
+    partId: string
+  ) => Promise<SourceFile | undefined>
+  webUrl: (address: string, threadId: string) => string
   listChanges: (
     accessToken: string,
     cursor: string

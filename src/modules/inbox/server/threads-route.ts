@@ -1,19 +1,13 @@
 import "server-only"
 import { errorCode } from "@/lib/error-code"
-import { getSession } from "@/lib/session"
 import {
   readSearch,
   readSearchParams,
 } from "@/modules/inbox/validators/inbox-search"
 import { threadViewSchema } from "@/modules/inbox/validators/thread-view"
 import { groupThreads } from "./group-threads"
-import { loadReader, readThreads } from "./queries"
-
-const PRIVATE_HEADERS = { "Cache-Control": "private, no-store" }
-
-function refuse(status: number) {
-  return new Response(null, { status, headers: PRIVATE_HEADERS })
-}
+import { findReader, PRIVATE_HEADERS, refuse } from "./private-response"
+import { readThreads } from "./queries"
 
 export async function handleThreadsRequest(request: Request) {
   const params = new URL(request.url).searchParams
@@ -24,11 +18,11 @@ export async function handleThreadsRequest(request: Request) {
   if (!view.success) return refuse(400)
 
   try {
-    const session = await getSession()
-    if (!session?.user.emailVerified) return refuse(401)
+    const reader = await findReader()
+    if (!reader) return refuse(401)
 
     const page = await readThreads(
-      await loadReader(session),
+      reader,
       view.data,
       readSearch(readSearchParams(params))
     )

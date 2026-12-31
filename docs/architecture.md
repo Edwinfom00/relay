@@ -91,7 +91,7 @@ Main modelling choices:
 - **Provider state and Relay state are separate.** Read state and folders come from the provider. Snooze, classification and priority belong to Relay, so a resync never erases them.
 - **AI output is versioned** with the model and prompt version that produced it.
 
-Storage: metadata and plain text go in PostgreSQL for search, while HTML bodies and attachments go in object storage. Attachments are fetched when first needed, not copied during sync. Until object storage exists, HTML bodies are not stored: the first sync keeps their plain text only.
+Storage: metadata and plain text go in PostgreSQL for search, while HTML bodies and attachments go in object storage. Attachments are fetched when first needed, not copied during sync. Until object storage exists, HTML bodies are not stored: the first sync keeps their plain text only, and the formatted mail is read from the provider each time a message is opened.
 
 ## Mail providers
 

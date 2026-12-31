@@ -8,10 +8,13 @@ export { SourceRefusal } from "./types"
 export type {
   MailboxSource,
   SourceAttachment,
+  SourceContent,
   SourceDetail,
+  SourceFile,
   SourceFolder,
   SourceFolderKind,
   SourceMessage,
+  SourcePart,
   SourceRange,
   SourceRecipients,
 } from "./types"

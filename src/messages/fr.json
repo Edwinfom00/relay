@@ -277,12 +277,76 @@
   "onboarding": {
     "metaTitle": "Bienvenue",
     "title": "Bienvenue, {name}",
-    "description": "Votre espace personnel est prêt.",
-    "nextTitle": "Ensuite : connecter une boîte mail",
-    "nextDescription": "C’est ici que vous ajouterez votre premier compte e-mail.",
+    "description": "Votre espace est prêt. Six courtes étapes pour y faire entrer vos e-mails.",
     "signedInAs": "Connecté avec {email}",
     "signOut": "Se déconnecter",
-    "comingSoon": "Bientôt",
+    "guideTitle": "La suite",
+    "continue": "Continuer",
+    "stepDone": "(terminé)",
+    "nextStepSoon": "Vos informations sont enregistrées. L’étape de l’espace de travail arrive bientôt.",
+    "editProfile": "Modifier mes informations",
+    "progress": "Étape {current} sur {total}",
+    "backToOverview": "Retour aux étapes",
+    "steps": {
+      "profile": {
+        "title": "Présentez-vous",
+        "description": "Votre nom, votre langue et votre fuseau horaire."
+      },
+      "workspace": {
+        "title": "Choisissez votre espace",
+        "description": "Pour vous seul ou pour votre organisation."
+      },
+      "provider": {
+        "title": "Choisissez votre messagerie",
+        "description": "Gmail arrive en premier."
+      },
+      "permission": {
+        "title": "Donnez l’accès",
+        "description": "Voyez ce que Relay lit, puis approuvez."
+      },
+      "import": {
+        "title": "Choisissez quoi importer",
+        "description": "Les 90 derniers jours, et le reste si vous voulez."
+      },
+      "synchronization": {
+        "title": "Regardez vos e-mails arriver",
+        "description": "Ouvrez la boîte dès que les plus récents sont prêts."
+      }
+    },
+    "profile": {
+      "metaTitle": "Présentez-vous",
+      "title": "D’abord, faisons connaissance.",
+      "nameBefore": "Appelez-moi",
+      "nameAfter": ".",
+      "nameLabel": "Votre nom",
+      "namePlaceholder": "votre nom",
+      "languageBefore": "Écrivez-moi en",
+      "languageAfter": ".",
+      "languageLabel": "Langue",
+      "languages": {
+        "en": "English",
+        "fr": "français"
+      },
+      "timeZoneBefore": "Réglez ma montre sur",
+      "timeZoneAfter": ".",
+      "timeZoneLabel": "Fuseau horaire : {city}. Modifier",
+      "detecting": "chez moi",
+      "detected": "Détecté sur cet appareil",
+      "searchLabel": "Rechercher une ville",
+      "searchPlaceholder": "Une ville ou UTC+1",
+      "noResults": "Aucune ville trouvée. Essayez une grande ville proche.",
+      "submit": "Continuer",
+      "pending": "Enregistrement"
+    },
+    "errors": {
+      "invalidInput": "Vérifiez les champs signalés.",
+      "generic": "Vos informations n’ont pas été enregistrées. Réessayez."
+    },
+    "validation": {
+      "nameRequired": "Saisissez votre nom.",
+      "nameTooLong": "Utilisez {nameMax} caractères au maximum.",
+      "timeZoneInvalid": "Choisissez une ville dans la liste."
+    },
     "showcase": {
       "title": "Votre casier dans la salle du courrier",
       "description": "Une fois votre boîte mail connectée, ses lettres arrivent ici, déjà triées.",

@@ -17,7 +17,7 @@ import { useAuthMessage } from "@/modules/auth/hooks/use-auth-message"
 import type { useEnvelopeMascot } from "@/modules/auth/hooks/use-envelope-mascot"
 import type { useSignUp } from "@/modules/auth/hooks/use-sign-up"
 import { AuthFieldError } from "@/modules/auth/ui/components/auth-field-error"
-import { SubmitButton } from "@/modules/auth/ui/components/submit-button"
+import { SubmitButton } from "@/components/shared/submit-button"
 
 type SignUpFormProps = ReturnType<typeof useSignUp> & {
   mascot: ReturnType<typeof useEnvelopeMascot>

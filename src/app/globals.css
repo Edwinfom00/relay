@@ -60,6 +60,7 @@
   --animate-envelope-arrive: envelope-arrive 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-envelope-float: envelope-float 7s ease-in-out infinite;
   --animate-post-box-door: post-box-door 8s ease-in-out infinite;
+  --animate-dial-rise: dial-rise 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-mascot-blink: mascot-blink 5s linear infinite;
   --animate-mascot-shake: mascot-shake 0.45s ease-in-out;
   --animate-mascot-send: mascot-send 1.1s ease-in-out infinite;
@@ -124,6 +125,13 @@
     12%,
     32% {
       transform: rotateY(-112deg);
+    }
+  }
+
+  @keyframes dial-rise {
+    from {
+      transform: translateY(420px) rotate(-70deg);
+      opacity: 0;
     }
   }
 

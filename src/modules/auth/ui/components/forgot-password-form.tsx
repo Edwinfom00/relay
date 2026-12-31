@@ -8,7 +8,7 @@ import { useAuthMessage } from "@/modules/auth/hooks/use-auth-message"
 import type { useEnvelopeMascot } from "@/modules/auth/hooks/use-envelope-mascot"
 import type { useForgotPassword } from "@/modules/auth/hooks/use-forgot-password"
 import { AuthFieldError } from "@/modules/auth/ui/components/auth-field-error"
-import { SubmitButton } from "@/modules/auth/ui/components/submit-button"
+import { SubmitButton } from "@/components/shared/submit-button"
 
 type ForgotPasswordFormProps = ReturnType<typeof useForgotPassword> & {
   mascot: ReturnType<typeof useEnvelopeMascot>

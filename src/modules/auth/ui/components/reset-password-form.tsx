@@ -16,7 +16,7 @@ import { useAuthMessage } from "@/modules/auth/hooks/use-auth-message"
 import type { useEnvelopeMascot } from "@/modules/auth/hooks/use-envelope-mascot"
 import type { useResetPassword } from "@/modules/auth/hooks/use-reset-password"
 import { AuthFieldError } from "@/modules/auth/ui/components/auth-field-error"
-import { SubmitButton } from "@/modules/auth/ui/components/submit-button"
+import { SubmitButton } from "@/components/shared/submit-button"
 
 type ResetPasswordFormProps = ReturnType<typeof useResetPassword> & {
   mascot: ReturnType<typeof useEnvelopeMascot>

@@ -1,6 +1,6 @@
 # Relay: onboarding
 
-Status: plan accepted, 2026-12-31. Only the welcome screen exists. None of the steps below are built.
+Status: plan accepted, 2026-12-31. The welcome screen and step 1 are built.
 
 Related: [product.md](product.md) for scope, [architecture.md](architecture.md) for synchronization rules, [decisions.md](decisions.md) for choices (referenced as D1, D2, and so on).
 
@@ -17,9 +17,10 @@ Each step must either collect something Relay needs or explain something the use
 | Sign-up, sign-in, email verification | Built |
 | Personal workspace | Built, created automatically when a session starts |
 | `/continue` | Built, but always sends the user to `/onboarding` |
-| `/onboarding` | A welcome message and a list of providers marked "Coming soon" |
+| `/onboarding` | Welcome screen with the six steps, their progress and a Continue button |
+| Step 1, `/onboarding/profile` | Built. The welcome screen shows step 2 as coming soon afterwards |
 | Organization workspaces | Supported by the auth plugin, with no screen |
-| Mailbox tables, Gmail connection, Trigger.dev, inbox | Not started |
+| Steps 2 to 6, mailbox tables, Gmail connection, Trigger.dev, inbox | Not started |
 
 ## The steps
 
@@ -121,7 +122,7 @@ Rules:
 - Each step has its own address, such as `/onboarding/workspace`, so the back button and the return from Google work normally.
 - Progress is saved on the server. Closing the browser or changing device resumes at the first unfinished step.
 - The server checks which steps are complete. Typing a later address does not skip one.
-- `/continue` sends unfinished users to their current step and everyone else to the inbox.
+- `/continue` sends unfinished users to the welcome screen, where Continue opens their current step. Everyone else goes to the inbox.
 - Going back is allowed until synchronization starts.
 - Adding a second mailbox later reuses steps 3 to 6 from inside the app.
 
@@ -131,7 +132,7 @@ A conceptual outline, not a schema:
 
 | Entity | Holds |
 | --- | --- |
-| Onboarding progress | User, current step, chosen workspace, completion time |
+| Onboarding progress | User, current step. Workspace choice and completion time are added with their steps |
 | User preferences | Language, timezone |
 | Mailbox | Workspace, who connected it, provider, address, name, status, import settings |
 | Mailbox permission | Mailbox, member, allowed actions. The person connecting receives all of them (D2, D17) |

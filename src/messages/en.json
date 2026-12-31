@@ -277,12 +277,76 @@
   "onboarding": {
     "metaTitle": "Welcome",
     "title": "Welcome, {name}",
-    "description": "Your personal workspace is ready.",
-    "nextTitle": "Next: connect a mailbox",
-    "nextDescription": "This is where you'll add your first email account.",
+    "description": "Your workspace is ready. Six short steps bring your mail into it.",
     "signedInAs": "Signed in as {email}",
     "signOut": "Sign out",
-    "comingSoon": "Coming soon",
+    "guideTitle": "What happens next",
+    "continue": "Continue",
+    "stepDone": "(done)",
+    "nextStepSoon": "Your details are saved. The workspace step is coming soon.",
+    "editProfile": "Edit my details",
+    "progress": "Step {current} of {total}",
+    "backToOverview": "Back to the setup overview",
+    "steps": {
+      "profile": {
+        "title": "Introduce yourself",
+        "description": "Your name, language and timezone."
+      },
+      "workspace": {
+        "title": "Choose your workspace",
+        "description": "Just you, or your organization."
+      },
+      "provider": {
+        "title": "Pick your mail provider",
+        "description": "Gmail comes first."
+      },
+      "permission": {
+        "title": "Give access",
+        "description": "See what Relay reads, then approve it."
+      },
+      "import": {
+        "title": "Choose what to bring in",
+        "description": "The last 90 days, and older mail if you want it."
+      },
+      "synchronization": {
+        "title": "Watch your mail arrive",
+        "description": "Open the inbox as soon as recent mail is ready."
+      }
+    },
+    "profile": {
+      "metaTitle": "Introduce yourself",
+      "title": "First, a proper introduction.",
+      "nameBefore": "Call me",
+      "nameAfter": ".",
+      "nameLabel": "Your name",
+      "namePlaceholder": "your name",
+      "languageBefore": "Write to me in",
+      "languageAfter": ".",
+      "languageLabel": "Language",
+      "languages": {
+        "en": "English",
+        "fr": "français"
+      },
+      "timeZoneBefore": "My day runs on",
+      "timeZoneAfter": " time.",
+      "timeZoneLabel": "Timezone: {city}. Change it",
+      "detecting": "local",
+      "detected": "Detected on this device",
+      "searchLabel": "Search for a city",
+      "searchPlaceholder": "Search a city or UTC+1",
+      "noResults": "No city matches. Try a larger city nearby.",
+      "submit": "Continue",
+      "pending": "Saving"
+    },
+    "errors": {
+      "invalidInput": "Check the highlighted fields.",
+      "generic": "Your details were not saved. Try again."
+    },
+    "validation": {
+      "nameRequired": "Enter your name.",
+      "nameTooLong": "Use {nameMax} characters or fewer.",
+      "timeZoneInvalid": "Choose a city from the list."
+    },
     "showcase": {
       "title": "Your own box in the mailroom",
       "description": "Once a mailbox is connected, its letters arrive here, sorted.",

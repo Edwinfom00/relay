@@ -1,10 +1,9 @@
 "use client"
 
-import { useOptimistic, useTransition } from "react"
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { FlagIcon } from "@/components/shared/flag-icon"
-import { setLocaleAction } from "@/lib/i18n/actions"
-import { LOCALES, type Locale } from "@/lib/i18n/config"
+import { useChangeLocale } from "@/hooks/use-change-locale"
+import { LOCALES } from "@/lib/i18n/config"
 import { cn } from "@/lib/utils"
 
 type LocaleSwitcherProps = {
@@ -13,18 +12,8 @@ type LocaleSwitcherProps = {
 
 export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
   const t = useTranslations("common.locale")
-  const locale = useLocale()
-  const [selectedLocale, setSelectedLocale] = useOptimistic(locale)
-  const [isPending, startTransition] = useTransition()
+  const { selectedLocale, changeLocale, isPending } = useChangeLocale()
   const selectedIndex = LOCALES.indexOf(selectedLocale)
-
-  function changeLocale(nextLocale: Locale) {
-    if (nextLocale === selectedLocale) return
-    startTransition(async () => {
-      setSelectedLocale(nextLocale)
-      await setLocaleAction(nextLocale)
-    })
-  }
 
   return (
     <div

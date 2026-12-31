@@ -43,6 +43,7 @@ export function ThreadRow({
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="flex items-baseline gap-2">
         <span
+          suppressHydrationWarning
           className={cn(
             "app-body min-w-0 truncate",
             isUnread ? "font-semibold" : "font-medium"
@@ -68,8 +69,18 @@ export function ThreadRow({
       </span>
       <span className="flex items-center gap-3">
         <span className="app-body min-w-0 flex-1 truncate text-muted-foreground">
-          <span className={cn(isUnread && "text-foreground")}>{subject}</span>
-          {snippet && <span className="opacity-75"> {snippet}</span>}
+          <span
+            suppressHydrationWarning
+            className={cn(isUnread && "text-foreground")}
+          >
+            {subject}
+          </span>
+          {snippet && (
+            <span suppressHydrationWarning className="opacity-75">
+              {" "}
+              {snippet}
+            </span>
+          )}
         </span>
         <ThreadMarks thread={thread} />
       </span>

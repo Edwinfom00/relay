@@ -1,12 +1,12 @@
 # Relay: architecture
 
-Status: proposal for review, 2026-12-31. Nothing described here is built yet.
+Status: proposal for review, 2026-12-31. Only sign-in and workspace creation are built so far.
 
 Related: [product.md](product.md) for scope, [decisions.md](decisions.md) for open choices (referenced as D1, D2, and so on). External facts link to their source. Items marked **verify** come from general knowledge or secondary sources and must be tested before code depends on them.
 
 ## Starting point
 
-The repository is a fresh Next.js 16 app with shadcn components on Base UI, two hooks and a syntax highlighter. `src/app` serves a short introduction page from `src/modules/site`. There is no database, authentication, provider, job or AI code, so no existing design constrains these choices.
+The repository is a fresh Next.js 16 app with shadcn components on Base UI, two hooks and a syntax highlighter. `src/app` serves a short introduction page from `src/modules/site`. Authentication, workspaces and the database client exist on the server, without screens. There is no mail provider, job or AI code yet.
 
 ## Shape of the system
 

@@ -40,5 +40,12 @@
         }
       }
     }
+  },
+  "auth": {
+    "errors": {
+      "providerInvalid": "Choisissez Google ou GitHub pour continuer.",
+      "socialSignInFailed": "Impossible de lancer la connexion. Réessayez.",
+      "signOutFailed": "Impossible de vous déconnecter. Réessayez."
+    }
   }
 }

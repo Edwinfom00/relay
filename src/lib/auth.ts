@@ -1,0 +1,92 @@
+import { betterAuth } from "better-auth"
+import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import { APIError } from "better-auth/api"
+import { nextCookies } from "better-auth/next-js"
+import { organization } from "better-auth/plugins/organization"
+import { db } from "@/db"
+import {
+  DEFAULT_WORKSPACE_TYPE,
+  PERSONAL_WORKSPACE_TYPE,
+  WORKSPACE_ERROR_MESSAGES,
+  WORKSPACE_OWNER_ROLE,
+} from "@/modules/workspaces/constants"
+import { ensurePersonalWorkspace } from "@/modules/workspaces/server"
+
+const ONE_DAY_IN_SECONDS = 60 * 60 * 24
+
+function assertNotPersonalWorkspace(workspace: Record<string, unknown>) {
+  if (workspace.type !== PERSONAL_WORKSPACE_TYPE) return
+  throw new APIError("FORBIDDEN", {
+    code: WORKSPACE_ERROR_MESSAGES.personalWorkspaceLocked,
+    message: "A personal workspace cannot be shared or deleted.",
+  })
+}
+
+export const auth = betterAuth({
+  appName: "Relay",
+  baseURL: process.env.BETTER_AUTH_URL,
+  secret: process.env.BETTER_AUTH_SECRET,
+  database: drizzleAdapter(db, { provider: "pg", transaction: true }),
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      prompt: "select_account",
+    },
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+    },
+  },
+  account: {
+    encryptOAuthTokens: true,
+  },
+  session: {
+    expiresIn: ONE_DAY_IN_SECONDS * 7,
+    updateAge: ONE_DAY_IN_SECONDS,
+  },
+  rateLimit: {
+    storage: "database",
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => ({
+          data: {
+            ...session,
+            activeOrganizationId: await ensurePersonalWorkspace(session.userId),
+          },
+        }),
+      },
+    },
+  },
+  plugins: [
+    organization({
+      creatorRole: WORKSPACE_OWNER_ROLE,
+      requireEmailVerificationOnInvitation: true,
+      schema: {
+        organization: {
+          additionalFields: {
+            type: {
+              type: "string",
+              required: true,
+              input: false,
+              defaultValue: DEFAULT_WORKSPACE_TYPE,
+            },
+          },
+        },
+      },
+      organizationHooks: {
+        beforeCreateInvitation: async ({ organization }) => {
+          assertNotPersonalWorkspace(organization)
+        },
+        beforeDeleteOrganization: async ({ organization }) => {
+          assertNotPersonalWorkspace(organization)
+        },
+      },
+    }),
+    nextCookies(),
+  ],
+})
+
+export type Session = typeof auth.$Infer.Session

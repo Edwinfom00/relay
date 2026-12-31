@@ -15,8 +15,12 @@ Relay is in early development.
 
 ```bash
 npm install
+cp .env.example .env
+npm run db:migrate
 npm run dev
 ```
+
+Fill in `.env` before running the migration. The OAuth callback URLs are `/api/auth/callback/google` and `/api/auth/callback/github` on the app's address.
 
 The app runs at [http://localhost:3000](http://localhost:3000).
 

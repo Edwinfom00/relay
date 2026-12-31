@@ -149,7 +149,8 @@
       "submit": "Sign in",
       "pending": "Signing in",
       "footerPrompt": "New to Relay?",
-      "footerAction": "Create an account"
+      "footerAction": "Create an account",
+      "forgotPassword": "Forgot password?"
     },
     "signUp": {
       "metaTitle": "Create an account",
@@ -182,7 +183,11 @@
       "invalidCredentials": "The email or password is incorrect.",
       "emailTaken": "This email already has an account. Sign in instead.",
       "rateLimited": "Too many attempts. Wait a moment, then try again.",
-      "generic": "We couldn't complete the request. Try again."
+      "generic": "We couldn't complete the request. Try again.",
+      "codeInvalid": "This code isn't correct. Check it or send a new one.",
+      "codeExpired": "This code has expired. Send a new one.",
+      "codeAttemptsExceeded": "Too many wrong codes. Send a new one.",
+      "resetLinkInvalid": "This reset link no longer works. Request a new one."
     },
     "validation": {
       "nameRequired": "Enter your name.",
@@ -190,7 +195,9 @@
       "emailInvalid": "Enter a valid email address.",
       "passwordRequired": "Enter your password.",
       "passwordTooShort": "Use at least {passwordMin} characters.",
-      "passwordTooLong": "Use {passwordMax} characters or fewer."
+      "passwordTooLong": "Use {passwordMax} characters or fewer.",
+      "passwordMismatch": "The two passwords don't match.",
+      "codeIncomplete": "Enter the {codeLength} digits of the code."
     },
     "signUpShowcase": {
       "title": "A workspace with your name on it",
@@ -199,6 +206,72 @@
       "postmark": "Ready to go",
       "namePlaceholder": "Your name",
       "emailPlaceholder": "Your email address"
+    },
+    "verifyEmail": {
+      "metaTitle": "Confirm your email",
+      "title": "Check your inbox",
+      "description": "Enter the code we sent to <strong>{email}</strong>.",
+      "requestDescription": "We'll send a code to <strong>{email}</strong> to confirm it's yours.",
+      "codeLabel": "Six-digit code",
+      "submit": "Confirm email",
+      "pending": "Checking the code",
+      "opening": "Opening your workspace",
+      "send": "Send the code",
+      "sending": "Sending the code",
+      "sent": "A new code is on its way.",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {seconds}s",
+      "changeEmail": "Use another email",
+      "verifiedTitle": "Email confirmed",
+      "verifiedDescription": "Your workspace is opening."
+    },
+    "forgotPassword": {
+      "metaTitle": "Forgot your password",
+      "title": "Forgot your password?",
+      "description": "Enter your email and we'll send you a link to choose a new one.",
+      "submit": "Send the link",
+      "pending": "Sending the link",
+      "sentTitle": "Check your inbox",
+      "sentDescription": "If <strong>{email}</strong> has a Relay account, a reset link is on its way.",
+      "sentHint": "The link works for one hour. Check your spam folder if you don't see it.",
+      "resend": "Send it again",
+      "resendIn": "Send it again in {seconds}s",
+      "changeEmail": "Use another email",
+      "footerPrompt": "Remember your password?",
+      "footerAction": "Sign in"
+    },
+    "resetPassword": {
+      "metaTitle": "Choose a new password",
+      "title": "Choose a new password",
+      "description": "You'll be signed out on your other devices.",
+      "passwordLabel": "New password",
+      "confirmationLabel": "Repeat the new password",
+      "submit": "Save password",
+      "pending": "Saving password",
+      "savedTitle": "Password changed",
+      "savedDescription": "Sign in with your new password to open your workspace.",
+      "savedAction": "Sign in",
+      "expiredTitle": "This link no longer works",
+      "expiredDescription": "Reset links work once and expire after an hour. Request a new one to continue.",
+      "expiredAction": "Get a new link"
+    },
+    "verifyEmailShowcase": {
+      "title": "Six digits, then you're in",
+      "description": "Confirming your email keeps your workspace yours.",
+      "promise": "We only use this address for your account.",
+      "postmark": "Confirmed",
+      "addressPlaceholder": "Your email address"
+    },
+    "forgotPasswordShowcase": {
+      "title": "We'll post you a new key",
+      "description": "It goes to your inbox, and only there.",
+      "promise": "Your current password works until you change it.",
+      "addressPlaceholder": "Your email address"
+    },
+    "resetPasswordShowcase": {
+      "title": "Cut a key only you have",
+      "description": "Each character you type shapes it.",
+      "promise": "Your connected mailboxes stay connected."
     }
   },
   "onboarding": {

@@ -1,42 +1,15 @@
 "use client"
 
-import {
-  EnvelopeMascot,
-  type MascotMood,
-} from "@/components/shared/envelope-mascot"
-import { FormMessage } from "@/components/shared/form-message"
-import { AuthHeader } from "@/modules/auth/ui/components/auth-header"
+import { AuthStepFrame } from "@/modules/auth/ui/components/auth-step-frame"
 import { SocialSignInButtons } from "@/modules/auth/ui/components/social-sign-in-buttons"
 
-type AuthFormFrameProps = {
-  title: string
-  description: string
-  mood: MascotMood
-  gaze: number
-  notice?: string
-  footer: React.ReactNode
-  children: React.ReactNode
-}
+type AuthFormFrameProps = React.ComponentProps<typeof AuthStepFrame>
 
-export function AuthFormFrame({
-  title,
-  description,
-  mood,
-  gaze,
-  notice,
-  footer,
-  children,
-}: AuthFormFrameProps) {
+export function AuthFormFrame({ children, ...frame }: AuthFormFrameProps) {
   return (
-    <div className="flex flex-col gap-6 motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in motion-safe:slide-in-from-bottom-3">
-      <div className="flex flex-col items-start gap-4">
-        <EnvelopeMascot mood={mood} gaze={gaze} />
-        <AuthHeader title={title} description={description} />
-      </div>
-      <FormMessage message={notice} />
+    <AuthStepFrame {...frame}>
       <SocialSignInButtons />
       {children}
-      {footer}
-    </div>
+    </AuthStepFrame>
   )
 }

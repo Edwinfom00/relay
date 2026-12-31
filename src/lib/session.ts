@@ -14,3 +14,9 @@ export async function requireSession() {
   if (!session) redirect(AUTH_ROUTES.signIn)
   return session
 }
+
+export async function requireVerifiedSession() {
+  const session = await requireSession()
+  if (!session.user.emailVerified) redirect(AUTH_ROUTES.verifyEmail)
+  return session
+}

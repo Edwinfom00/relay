@@ -1,13 +1,13 @@
 import { getTranslations } from "next-intl/server"
 import { EnvelopeMascot } from "@/components/shared/envelope-mascot"
-import { requireSession } from "@/lib/session"
+import { requireVerifiedSession } from "@/lib/session"
 import { signOutAction } from "@/modules/auth/server"
 import { MailboxList } from "@/modules/onboarding/ui/components/mailbox-list"
 import { SignOutButton } from "@/modules/onboarding/ui/components/sign-out-button"
 
 export async function OnboardingView() {
   const [{ user }, t] = await Promise.all([
-    requireSession(),
+    requireVerifiedSession(),
     getTranslations("onboarding"),
   ])
 

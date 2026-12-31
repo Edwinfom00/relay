@@ -1,10 +1,12 @@
 "use client"
 
+import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { FormMessage } from "@/components/shared/form-message"
 import { PasswordInput } from "@/components/shared/password-input"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { AUTH_ROUTES } from "@/modules/auth/constants"
 import { useAuthMessage } from "@/modules/auth/hooks/use-auth-message"
 import type { useEnvelopeMascot } from "@/modules/auth/hooks/use-envelope-mascot"
 import type { useSignIn } from "@/modules/auth/hooks/use-sign-in"
@@ -56,9 +58,17 @@ export function SignInForm({
           />
         </Field>
         <Field data-invalid={!!errors.password} {...mascot.passwordFieldProps}>
-          <FieldLabel htmlFor="sign-in-password">
-            {t("shared.passwordLabel")}
-          </FieldLabel>
+          <div className="flex items-center justify-between gap-3">
+            <FieldLabel htmlFor="sign-in-password">
+              {t("shared.passwordLabel")}
+            </FieldLabel>
+            <Link
+              href={AUTH_ROUTES.forgotPassword}
+              className="rounded-sm text-sm text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {t("signIn.forgotPassword")}
+            </Link>
+          </div>
           <PasswordInput
             id="sign-in-password"
             autoComplete="current-password"

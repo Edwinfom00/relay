@@ -2,17 +2,23 @@ import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { APIError } from "better-auth/api"
 import { nextCookies } from "better-auth/next-js"
+import { emailOTP } from "better-auth/plugins/email-otp"
 import { organization } from "better-auth/plugins/organization"
 import { db } from "@/db"
 import {
+  EMAIL_VERIFICATION_PURPOSE,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   RESET_PASSWORD_EXPIRES_IN_SECONDS,
+  UNUSED_CODE_PATHS,
+  VERIFICATION_CODE_EXPIRES_IN_SECONDS,
+  VERIFICATION_CODE_LENGTH,
 } from "@/modules/auth/constants"
 import {
   notifyNewSignIn,
   notifyPasswordChanged,
   notifyResetPassword,
+  notifyVerificationCode,
   notifyWelcome,
 } from "@/modules/auth/server/notifications"
 import {
@@ -37,6 +43,7 @@ export const auth = betterAuth({
   appName: "Relay",
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
+  disabledPaths: UNUSED_CODE_PATHS,
   database: drizzleAdapter(db, { provider: "pg", transaction: true }),
   emailAndPassword: {
     enabled: true,
@@ -45,6 +52,10 @@ export const auth = betterAuth({
     resetPasswordTokenExpiresIn: RESET_PASSWORD_EXPIRES_IN_SECONDS,
     sendResetPassword: ({ user, url }) => notifyResetPassword(user, url),
     onPasswordReset: ({ user }) => notifyPasswordChanged(user),
+    revokeSessionsOnPasswordReset: true,
+  },
+  emailVerification: {
+    afterEmailVerification: (user) => notifyWelcome(user),
   },
   socialProviders: {
     google: {
@@ -70,7 +81,9 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        after: (user) => notifyWelcome(user),
+        after: async (user) => {
+          if (user.emailVerified) await notifyWelcome(user)
+        },
       },
     },
     session: {
@@ -83,6 +96,17 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    emailOTP({
+      otpLength: VERIFICATION_CODE_LENGTH,
+      expiresIn: VERIFICATION_CODE_EXPIRES_IN_SECONDS,
+      storeOTP: "encrypted",
+      disableSignUp: true,
+      sendVerificationOnSignUp: true,
+      sendVerificationOTP: async ({ email, otp, type }) => {
+        if (type !== EMAIL_VERIFICATION_PURPOSE) return
+        await notifyVerificationCode(email, otp)
+      },
+    }),
     organization({
       creatorRole: WORKSPACE_OWNER_ROLE,
       requireEmailVerificationOnInvitation: true,

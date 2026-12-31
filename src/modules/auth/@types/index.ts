@@ -22,6 +22,13 @@ export type AuthValidationMessageKey =
 
 export type AuthMessageKey = AuthErrorMessageKey | AuthValidationMessageKey
 
+export type AuthScene = {
+  address: string
+  code: string
+  notchCount: number
+  isComplete: boolean
+}
+
 export type AuthActionResult<TData = undefined> =
   | { ok: true; data: TData }
   | {

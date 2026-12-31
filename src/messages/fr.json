@@ -149,7 +149,8 @@
       "submit": "Se connecter",
       "pending": "Connexion en cours",
       "footerPrompt": "Nouveau sur Relay ?",
-      "footerAction": "Créer un compte"
+      "footerAction": "Créer un compte",
+      "forgotPassword": "Mot de passe oublié ?"
     },
     "signUp": {
       "metaTitle": "Créer un compte",
@@ -182,7 +183,11 @@
       "invalidCredentials": "L’e-mail ou le mot de passe est incorrect.",
       "emailTaken": "Cet e-mail a déjà un compte. Connectez-vous.",
       "rateLimited": "Trop de tentatives. Patientez un instant, puis réessayez.",
-      "generic": "La demande n’a pas abouti. Réessayez."
+      "generic": "La demande n’a pas abouti. Réessayez.",
+      "codeInvalid": "Ce code est incorrect. Vérifiez-le ou envoyez-en un nouveau.",
+      "codeExpired": "Ce code a expiré. Envoyez-en un nouveau.",
+      "codeAttemptsExceeded": "Trop de codes incorrects. Envoyez-en un nouveau.",
+      "resetLinkInvalid": "Ce lien ne fonctionne plus. Demandez-en un nouveau."
     },
     "validation": {
       "nameRequired": "Saisissez votre nom.",
@@ -190,7 +195,9 @@
       "emailInvalid": "Saisissez une adresse e-mail valide.",
       "passwordRequired": "Saisissez votre mot de passe.",
       "passwordTooShort": "Utilisez au moins {passwordMin} caractères.",
-      "passwordTooLong": "Utilisez {passwordMax} caractères au maximum."
+      "passwordTooLong": "Utilisez {passwordMax} caractères au maximum.",
+      "passwordMismatch": "Les deux mots de passe ne correspondent pas.",
+      "codeIncomplete": "Saisissez les {codeLength} chiffres du code."
     },
     "signUpShowcase": {
       "title": "Un espace de travail à votre nom",
@@ -199,6 +206,72 @@
       "postmark": "Prêt à partir",
       "namePlaceholder": "Votre nom",
       "emailPlaceholder": "Votre adresse e-mail"
+    },
+    "verifyEmail": {
+      "metaTitle": "Confirmer votre e-mail",
+      "title": "Consultez votre boîte mail",
+      "description": "Saisissez le code envoyé à <strong>{email}</strong>.",
+      "requestDescription": "Nous enverrons un code à <strong>{email}</strong> pour confirmer que cette adresse est la vôtre.",
+      "codeLabel": "Code à six chiffres",
+      "submit": "Confirmer l’e-mail",
+      "pending": "Vérification du code",
+      "opening": "Ouverture de votre espace",
+      "send": "Envoyer le code",
+      "sending": "Envoi du code",
+      "sent": "Un nouveau code est en route.",
+      "resend": "Envoyer un nouveau code",
+      "resendIn": "Nouveau code dans {seconds} s",
+      "changeEmail": "Utiliser un autre e-mail",
+      "verifiedTitle": "E-mail confirmé",
+      "verifiedDescription": "Votre espace s’ouvre."
+    },
+    "forgotPassword": {
+      "metaTitle": "Mot de passe oublié",
+      "title": "Mot de passe oublié ?",
+      "description": "Saisissez votre e-mail et nous vous enverrons un lien pour en choisir un nouveau.",
+      "submit": "Envoyer le lien",
+      "pending": "Envoi du lien",
+      "sentTitle": "Consultez votre boîte mail",
+      "sentDescription": "Si <strong>{email}</strong> a un compte Relay, un lien de réinitialisation est en route.",
+      "sentHint": "Le lien est valable une heure. Vérifiez vos courriers indésirables si vous ne le voyez pas.",
+      "resend": "Renvoyer le lien",
+      "resendIn": "Renvoyer dans {seconds} s",
+      "changeEmail": "Utiliser un autre e-mail",
+      "footerPrompt": "Vous vous en souvenez ?",
+      "footerAction": "Se connecter"
+    },
+    "resetPassword": {
+      "metaTitle": "Choisir un nouveau mot de passe",
+      "title": "Choisissez un nouveau mot de passe",
+      "description": "Vous serez déconnecté de vos autres appareils.",
+      "passwordLabel": "Nouveau mot de passe",
+      "confirmationLabel": "Répétez le nouveau mot de passe",
+      "submit": "Enregistrer",
+      "pending": "Enregistrement",
+      "savedTitle": "Mot de passe modifié",
+      "savedDescription": "Connectez-vous avec votre nouveau mot de passe pour ouvrir votre espace.",
+      "savedAction": "Se connecter",
+      "expiredTitle": "Ce lien ne fonctionne plus",
+      "expiredDescription": "Un lien ne sert qu’une fois et expire après une heure. Demandez-en un nouveau pour continuer.",
+      "expiredAction": "Recevoir un nouveau lien"
+    },
+    "verifyEmailShowcase": {
+      "title": "Six chiffres et vous y êtes",
+      "description": "Confirmer votre e-mail protège votre espace.",
+      "promise": "Cette adresse ne sert qu’à votre compte.",
+      "postmark": "Confirmé",
+      "addressPlaceholder": "Votre adresse e-mail"
+    },
+    "forgotPasswordShowcase": {
+      "title": "Une nouvelle clé par courrier",
+      "description": "Elle arrive dans votre boîte mail, et nulle part ailleurs.",
+      "promise": "Votre mot de passe actuel fonctionne jusqu’au changement.",
+      "addressPlaceholder": "Votre adresse e-mail"
+    },
+    "resetPasswordShowcase": {
+      "title": "Taillez une clé rien qu’à vous",
+      "description": "Chaque caractère saisi lui donne sa forme.",
+      "promise": "Vos boîtes mail restent connectées."
     }
   },
   "onboarding": {

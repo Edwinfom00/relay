@@ -8,12 +8,15 @@ import { appUrl } from "@/lib/app-url"
 import type { Locale } from "@/lib/i18n/config"
 import {
   AUTH_ROUTES,
+  EMAIL_VERIFICATION_PURPOSE,
   RESET_PASSWORD_EXPIRES_IN_SECONDS,
+  VERIFICATION_CODE_EXPIRES_IN_SECONDS,
 } from "@/modules/auth/constants"
 import {
   sendNewSignInEmail,
   sendPasswordChangedEmail,
   sendResetPasswordEmail,
+  sendVerificationCodeEmail,
   sendWelcomeEmail,
 } from "@/modules/emails/server"
 import { describeDevice } from "./describe-device"
@@ -73,6 +76,18 @@ export function notifyWelcome(user: AccountUser) {
       name: user.name,
       workspaceUrl: appUrl(AUTH_ROUTES.afterSignIn),
       idempotencyKey: `welcome/${user.id}`,
+    })
+  )
+}
+
+export function notifyVerificationCode(email: string, code: string) {
+  return notifyInBackground((locale) =>
+    sendVerificationCodeEmail({
+      locale,
+      email,
+      code,
+      purpose: EMAIL_VERIFICATION_PURPOSE,
+      expiresInMinutes: VERIFICATION_CODE_EXPIRES_IN_SECONDS / 60,
     })
   )
 }

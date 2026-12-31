@@ -17,7 +17,6 @@ export async function MailboxView({ params, searchParams }: MailboxViewProps) {
 
   return (
     <ThreadPage
-      isInbox
       page={page}
       title={page.name}
       emptyTitle={t("emptyTitle")}

@@ -64,6 +64,13 @@
       "when": 1798742965154,
       "tag": "0008_mail_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798744915349,
+      "tag": "0009_mail_search",
+      "breakpoints": true
     }
   ]
 }

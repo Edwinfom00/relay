@@ -32,6 +32,7 @@ export function FilterThreadsForm({
   removeRule,
   clear,
   onSubmit,
+  preview,
   mailboxes,
 }: FilterThreadsFormProps) {
   const t = useTranslations("inbox")
@@ -109,7 +110,12 @@ export function FilterThreadsForm({
         >
           {t("filters.cancel")}
         </DialogClose>
-        <Button type="submit" className="rounded-md">
+        <Button
+          type="submit"
+          className="rounded-md"
+          onPointerEnter={preview}
+          onFocus={preview}
+        >
           {t("filters.apply")}
           {count > 0 && (
             <span

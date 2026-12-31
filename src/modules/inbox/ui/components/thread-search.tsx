@@ -17,12 +17,14 @@ type ThreadSearchProps = {
   value: string
   isPending: boolean
   onChange: (value: string) => void
+  onSubmit: () => void
 }
 
 export function ThreadSearch({
   value,
   isPending,
   onChange,
+  onSubmit,
 }: ThreadSearchProps) {
   const t = useTranslations("inbox.search")
   const inputRef = useSearchShortcut()
@@ -43,6 +45,11 @@ export function ThreadSearch({
         spellCheck={false}
         className="app-body"
         onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+            onSubmit()
+          }
+        }}
       />
       <InputGroupAddon align="inline-end">
         {value ? (

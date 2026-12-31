@@ -14,8 +14,10 @@ import {
 import { alias } from "drizzle-orm/pg-core"
 import { db } from "@/db"
 import { mailFolder, mailMessage, mailMessageFolder } from "@/db/mail-schema"
+import { mailSearchText } from "@/db/mail-search"
 import type { MailCategory } from "@/lib/mail-categories"
 import type { MailRule } from "@/lib/mail-rules"
+import { searchTerms } from "@/lib/search-terms"
 import type { MailFolderKind } from "@/modules/email/@types"
 import { CATEGORY_FOLDERS } from "@/modules/email/constants/categories"
 import { containsPattern, matchesRule } from "./thread-rules"
@@ -106,12 +108,10 @@ function isInCategory(category: MailCategory) {
 }
 
 function mentions(text: string) {
-  const pattern = containsPattern(text)
-  return or(
-    ilike(mailMessage.senderName, pattern),
-    ilike(mailMessage.senderAddress, pattern),
-    ilike(mailMessage.subject, pattern),
-    ilike(mailMessage.snippet, pattern)
+  return and(
+    ...searchTerms(text).map((term) =>
+      ilike(mailSearchText(mailMessage), containsPattern(term))
+    )
   )
 }
 

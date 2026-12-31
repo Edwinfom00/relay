@@ -3,14 +3,16 @@
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import type { InboxMailbox, ThreadGroup } from "@/modules/inbox/@types"
+import type { InboxMailbox, ThreadResults } from "@/modules/inbox/@types"
 import { useInboxSearch } from "@/modules/inbox/hooks/use-inbox-search"
 import { useOpenThread } from "@/modules/inbox/hooks/use-open-thread"
+import { useThreadResults } from "@/modules/inbox/hooks/use-thread-results"
 import { useThreadSelection } from "@/modules/inbox/hooks/use-thread-selection"
 import {
   toSearchString,
   type InboxSearch,
 } from "@/modules/inbox/validators/inbox-search"
+import type { ThreadView } from "@/modules/inbox/validators/thread-view"
 import { ActiveFilters } from "./active-filters"
 import { CategoryTabs } from "./category-tabs"
 import { FilterThreadsDialog } from "./filter-threads-dialog"
@@ -28,10 +30,10 @@ type MailDeskProps = {
   title: string
   emptyTitle: string
   emptyDescription: string
-  appliedSearch: InboxSearch
+  view: ThreadView
+  pageSearch: InboxSearch
+  pageResults: ThreadResults
   mailboxes: InboxMailbox[]
-  groups: ThreadGroup[]
-  hasMore: boolean
   hasCategories: boolean
 }
 
@@ -39,19 +41,29 @@ export function MailDesk({
   title,
   emptyTitle,
   emptyDescription,
-  appliedSearch,
+  view,
+  pageSearch,
+  pageResults,
   mailboxes,
-  groups,
-  hasMore,
   hasCategories,
 }: MailDeskProps) {
   const t = useTranslations("inbox")
+  const { search, draft, changeSearch, changeQuery, submitQuery, clearSearch } =
+    useInboxSearch(mailboxes)
+  const { results, isPending, isOutdated, hasFailed, prefetchSearch, retry } =
+    useThreadResults({
+      view,
+      mailboxes,
+      pageSearch,
+      pageResults,
+      search,
+      draft,
+    })
+  const { groups, hasMore } = results
   const threads = groups.flatMap((group) => group.threads)
   const reading = useOpenThread(threads)
   const selection = useThreadSelection(threads)
-  const { search, draft, isPending, changeSearch, changeQuery, clearSearch } =
-    useInboxSearch(appliedSearch)
-  const isFiltered = toSearchString(appliedSearch) !== ""
+  const isFiltered = toSearchString(search) !== "" || draft.trim() !== ""
 
   return (
     <InboxFrame>
@@ -75,6 +87,7 @@ export function MailDesk({
               search={search}
               mailboxes={mailboxes}
               onChange={changeSearch}
+              onPreview={prefetchSearch}
             />
           </ListHeader>
         )}
@@ -83,11 +96,13 @@ export function MailDesk({
             value={draft}
             isPending={isPending}
             onChange={changeQuery}
+            onSubmit={submitQuery}
           />
           {hasCategories && (
             <CategoryTabs
               selected={search.category}
               onSelect={(category) => changeSearch({ category })}
+              onPreview={(category) => prefetchSearch({ category })}
             />
           )}
           <ActiveFilters
@@ -101,16 +116,27 @@ export function MailDesk({
           className={cn(
             "flex min-h-0 flex-1 flex-col overflow-y-auto pt-2 transition-opacity duration-200",
             threads.length > 0 && "mask-b-from-[calc(100%-2.5rem)]",
-            isPending && "opacity-60"
+            isOutdated && "opacity-60"
           )}
         >
           {threads.length > 0 ? (
             <ThreadList
               groups={groups}
               hasMore={hasMore}
+              hasEntrance={!isFiltered}
               reading={reading}
               selection={selection}
             />
+          ) : hasFailed ? (
+            <InboxEmpty
+              hasMailbox
+              title={t("search.failedTitle")}
+              description={t("search.failedDescription")}
+            >
+              <Button variant="outline" className="rounded-md" onClick={retry}>
+                {t("search.retry")}
+              </Button>
+            </InboxEmpty>
           ) : (
             <InboxEmpty
               title={isFiltered ? t("filters.emptyTitle") : emptyTitle}

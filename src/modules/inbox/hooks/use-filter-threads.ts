@@ -14,6 +14,7 @@ import { EMPTY_INBOX_SEARCH } from "@/modules/inbox/validators/inbox-search"
 type UseFilterThreadsOptions = {
   applied: FilterThreadsValues
   onApply: (values: FilterThreadsValues) => void
+  onPreview: (values: FilterThreadsValues) => void
 }
 
 type DirectField = "marks" | "period" | "mailbox" | "match"
@@ -28,6 +29,10 @@ function pickFilters({
   rules,
 }: FilterThreadsValues): FilterThreadsValues {
   return { marks, period, firstDay, lastDay, mailbox, match, rules }
+}
+
+function dropEmptyRules(values: FilterThreadsValues): FilterThreadsValues {
+  return { ...values, rules: values.rules.filter(({ value }) => value) }
 }
 
 export function countFilters({
@@ -46,6 +51,7 @@ export function countFilters({
 export function useFilterThreads({
   applied,
   onApply,
+  onPreview,
 }: UseFilterThreadsOptions) {
   const defaultValues = pickFilters(applied)
   const form = useForm<FilterThreadsValues>({
@@ -93,11 +99,12 @@ export function useFilterThreads({
     showApplied: () => form.reset(defaultValues),
     clear: () => form.reset(pickFilters(EMPTY_INBOX_SEARCH)),
     onSubmit: form.handleSubmit((submitted) =>
-      onApply({
-        ...submitted,
-        rules: submitted.rules.filter(({ value }) => value),
-      })
+      onApply(dropEmptyRules(submitted))
     ),
+    preview: () => {
+      const previewed = filterThreadsSchema.safeParse(values)
+      if (previewed.success) onPreview(dropEmptyRules(previewed.data))
+    },
   }
 }
 

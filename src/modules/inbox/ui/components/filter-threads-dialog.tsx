@@ -23,17 +23,20 @@ type FilterThreadsDialogProps = {
   search: InboxSearch
   mailboxes: InboxMailbox[]
   onChange: (change: Partial<InboxSearch>) => void
+  onPreview: (change: Partial<InboxSearch>) => void
 }
 
 export function FilterThreadsDialog({
   search,
   mailboxes,
   onChange,
+  onPreview,
 }: FilterThreadsDialogProps) {
   const t = useTranslations("inbox.filters")
   const [isOpen, setIsOpen] = useState(false)
   const filters = useFilterThreads({
     applied: search,
+    onPreview,
     onApply: (values) => {
       onChange(values)
       setIsOpen(false)

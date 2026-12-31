@@ -14,6 +14,7 @@ import { ThreadMarks } from "./thread-marks"
 type ThreadRowProps = {
   thread: ThreadItem
   order: number
+  hasEntrance: boolean
   isOpen: boolean
   isSelecting: boolean
   isSelected: boolean
@@ -27,6 +28,7 @@ const ROW_CLASS_NAME =
 export function ThreadRow({
   thread,
   order,
+  hasEntrance,
   isOpen,
   isSelecting,
   isSelected,
@@ -76,10 +78,17 @@ export function ThreadRow({
 
   return (
     <li
-      className="motion-safe:animate-in motion-safe:duration-400 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
-      style={{
-        animationDelay: `${Math.min(order, ROW_ENTRANCE_ROWS_MAX) * ROW_ENTRANCE_STEP_MS}ms`,
-      }}
+      className={cn(
+        hasEntrance &&
+          "motion-safe:animate-in motion-safe:duration-400 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
+      )}
+      style={
+        hasEntrance
+          ? {
+              animationDelay: `${Math.min(order, ROW_ENTRANCE_ROWS_MAX) * ROW_ENTRANCE_STEP_MS}ms`,
+            }
+          : undefined
+      }
     >
       {isSelecting ? (
         <label className={cn(ROW_CLASS_NAME, isSelected && "bg-muted")}>

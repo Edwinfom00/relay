@@ -7,17 +7,24 @@ import {
   useState,
   useTransition,
 } from "react"
-import { usePathname, useRouter } from "next/navigation"
+import { useSearchParams } from "next/navigation"
+import type { InboxMailbox } from "@/modules/inbox/@types"
 import { SEARCH_DELAY_MS } from "@/modules/inbox/constants"
 import {
   EMPTY_INBOX_SEARCH,
+  readSearch,
+  readSearchParams,
   toSearchString,
+  withKnownMailbox,
   type InboxSearch,
 } from "@/modules/inbox/validators/inbox-search"
 
-export function useInboxSearch(appliedSearch: InboxSearch) {
-  const router = useRouter()
-  const pathname = usePathname()
+export function useInboxSearch(mailboxes: InboxMailbox[]) {
+  const params = useSearchParams()
+  const appliedSearch = withKnownMailbox(
+    readSearch(readSearchParams(params)),
+    mailboxes
+  )
   const [isPending, startTransition] = useTransition()
   const [search, setSearch] = useOptimistic(appliedSearch)
   const [draft, setDraft] = useState(appliedSearch.query)
@@ -40,7 +47,11 @@ export function useInboxSearch(appliedSearch: InboxSearch) {
     setSentQuery(next.query)
     startTransition(() => {
       setSearch(next)
-      router.replace(`${pathname}${toSearchString(next)}`, { scroll: false })
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${toSearchString(next)}`
+      )
     })
   }
 
@@ -57,12 +68,21 @@ export function useInboxSearch(appliedSearch: InboxSearch) {
     )
   }
 
+  function submitQuery() {
+    changeSearch({})
+  }
+
   function clearSearch() {
     setDraft("")
     sendSearch(EMPTY_INBOX_SEARCH)
   }
 
-  return { search, draft, isPending, changeSearch, changeQuery, clearSearch }
+  return {
+    search,
+    draft,
+    changeSearch,
+    changeQuery,
+    submitQuery,
+    clearSearch,
+  }
 }
-
-export type InboxSearchControls = ReturnType<typeof useInboxSearch>

@@ -48,6 +48,27 @@ export type InboxSearch = z.infer<typeof inboxSearchSchema>
 
 export const EMPTY_INBOX_SEARCH: InboxSearch = inboxSearchSchema.parse({})
 
+export function readSearchParams(params: URLSearchParams) {
+  return Object.fromEntries(
+    [...new Set(params.keys())].map((name) => {
+      const values = params.getAll(name)
+      return [name, values.length > 1 ? values : values[0]]
+    })
+  )
+}
+
+export function readSearch(params: unknown): InboxSearch {
+  return inboxSearchSchema.parse(params)
+}
+
+export function withKnownMailbox(
+  search: InboxSearch,
+  mailboxes: { id: string }[]
+): InboxSearch {
+  const isKnown = mailboxes.some(({ id }) => id === search.mailbox)
+  return isKnown ? search : { ...search, mailbox: "" }
+}
+
 export function toSearchString(search: InboxSearch) {
   const params = new URLSearchParams()
   if (search.query) params.set("query", search.query)

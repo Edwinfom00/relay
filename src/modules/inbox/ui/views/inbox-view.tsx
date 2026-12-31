@@ -21,8 +21,6 @@ export async function InboxView({ section, searchParams }: InboxViewProps) {
       title={t("title")}
       emptyTitle={t("emptyTitle")}
       emptyDescription={t("emptyDescription")}
-      isInbox={section === "inbox"}
-      isOutgoing={section === "sent" || section === "drafts"}
     />
   )
 }

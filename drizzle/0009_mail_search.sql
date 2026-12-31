@@ -1,0 +1,2 @@
+CREATE EXTENSION IF NOT EXISTS pg_trgm;--> statement-breakpoint
+CREATE INDEX "mail_message_search_idx" ON "mail_message" USING gin (("sender_name" || ' ' || "sender_address" || ' ' || "subject" || ' ' || "snippet") gin_trgm_ops);

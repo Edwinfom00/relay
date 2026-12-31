@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm"
 import {
   boolean,
   index,
@@ -15,6 +16,7 @@ import type {
   MailRecipients,
 } from "../modules/email/@types"
 import { organization } from "./auth-schema"
+import { mailSearchText } from "./mail-search"
 import { mailbox } from "./mailbox-schema"
 
 export const mailFolder = pgTable(
@@ -76,6 +78,10 @@ export const mailMessage = pgTable(
     index("mail_message_thread_idx").on(
       table.mailboxId,
       table.providerThreadId
+    ),
+    index("mail_message_search_idx").using(
+      "gin",
+      sql`${mailSearchText(table)} gin_trgm_ops`
     ),
   ]
 )

@@ -835,7 +835,10 @@
     "search": {
       "label": "Search this list",
       "placeholder": "Search",
-      "clear": "Clear search"
+      "clear": "Clear search",
+      "failedTitle": "Mail could not be loaded",
+      "failedDescription": "Check your connection and try again.",
+      "retry": "Try again"
     },
     "categoriesLabel": "Categories",
     "categories": {

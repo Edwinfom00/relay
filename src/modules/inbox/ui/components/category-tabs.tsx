@@ -15,9 +15,14 @@ import { CATEGORY_ICONS } from "@/modules/inbox/constants/icons"
 type CategoryTabsProps = {
   selected: InboxCategory
   onSelect: (category: InboxCategory) => void
+  onPreview: (category: InboxCategory) => void
 }
 
-export function CategoryTabs({ selected, onSelect }: CategoryTabsProps) {
+export function CategoryTabs({
+  selected,
+  onSelect,
+  onPreview,
+}: CategoryTabsProps) {
   const t = useTranslations("inbox")
 
   return (
@@ -40,6 +45,8 @@ export function CategoryTabs({ selected, onSelect }: CategoryTabsProps) {
                       : "grow-0 bg-muted text-muted-foreground hover:text-foreground dark:hover:bg-accent"
                   )}
                   onClick={() => onSelect(category)}
+                  onPointerEnter={() => onPreview(category)}
+                  onFocus={() => onPreview(category)}
                 />
               }
             >

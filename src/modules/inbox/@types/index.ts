@@ -71,6 +71,11 @@ export type ThreadGroup = {
   threads: ThreadItem[]
 }
 
+export type ThreadResults = {
+  groups: ThreadGroup[]
+  hasMore: boolean
+}
+
 export type InboxSearchParams = Promise<
   Record<string, string | string[] | undefined>
 >

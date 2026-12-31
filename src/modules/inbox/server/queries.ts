@@ -1,6 +1,7 @@
 import "server-only"
 import { subDays } from "date-fns"
 import { notFound } from "next/navigation"
+import type { Session } from "@/lib/auth"
 import type { MailSection } from "@/lib/mail-sections"
 import { requireVerifiedSession } from "@/lib/session"
 import { listReadableMailboxes } from "@/modules/accounts/server"
@@ -17,28 +18,32 @@ import {
   PERIOD_DAYS,
 } from "@/modules/inbox/constants"
 import {
-  inboxSearchSchema,
+  readSearch,
+  withKnownMailbox,
   type InboxSearch,
 } from "@/modules/inbox/validators/inbox-search"
+import type { ThreadView } from "@/modules/inbox/validators/thread-view"
 import { getPreferences } from "@/modules/preferences/server"
 import { getActiveWorkspace } from "@/modules/workspaces/server"
 
-export async function getReader() {
-  const { user, session } = await requireVerifiedSession()
-  const workspace = await getActiveWorkspace(
-    user.id,
-    session.activeOrganizationId
-  )
-  const mailboxes = workspace
-    ? await listReadableMailboxes({
-        userId: user.id,
-        workspaceId: workspace.id,
-      })
-    : []
-  return { userId: user.id, mailboxes }
+export async function loadReader({ user, session }: Session) {
+  const workspaceId = session.activeOrganizationId
+  const [workspace, mailboxes, preferences] = await Promise.all([
+    getActiveWorkspace(user.id, workspaceId),
+    workspaceId ? listReadableMailboxes({ userId: user.id, workspaceId }) : [],
+    getPreferences(user.id),
+  ])
+  return {
+    mailboxes: workspace ? mailboxes : [],
+    timeZone: preferences?.timeZone,
+  }
 }
 
-type Reader = Awaited<ReturnType<typeof getReader>>
+export async function getReader() {
+  return loadReader(await requireVerifiedSession())
+}
+
+type Reader = Awaited<ReturnType<typeof loadReader>>
 
 function dayInZone(date: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat("en", {
@@ -91,24 +96,29 @@ function toFilters(
   }
 }
 
-async function readThreads(
-  { userId, mailboxes }: Reader,
-  scope: ThreadScope,
-  searchParams: InboxSearchParams
-) {
-  const [params, preferences] = await Promise.all([
-    searchParams,
-    getPreferences(userId),
-  ])
-  const requested = inboxSearchSchema.parse(params)
-  const chosen = mailboxes.filter(({ id }) => id === requested.mailbox)
-  const search = { ...requested, mailbox: chosen[0]?.id ?? "" }
-  const searched = chosen.length > 0 ? chosen : mailboxes
-  const timeZone = preferences?.timeZone
+function toScope(view: ThreadView): ThreadScope {
+  if (view.kind === "folder") return { folderId: view.id }
+  return { section: view.kind === "section" ? view.id : "inbox" }
+}
 
+export async function readThreads(
+  { mailboxes: readable, timeZone }: Reader,
+  view: ThreadView,
+  requested: InboxSearch
+) {
+  const mailboxes =
+    view.kind === "mailbox"
+      ? readable.filter(({ id }) => id === view.id)
+      : readable
+  if (view.kind === "mailbox" && mailboxes.length === 0) return undefined
+
+  const search = withKnownMailbox(requested, mailboxes)
+  const searched = search.mailbox
+    ? mailboxes.filter(({ id }) => id === search.mailbox)
+    : mailboxes
   const threads = await listThreads(
     searched.map(({ id }) => id),
-    scope,
+    toScope(view),
     toFilters(
       search,
       searched.map(({ address }) => address),
@@ -117,6 +127,7 @@ async function readThreads(
     INBOX_THREADS_MAX + 1
   )
   return {
+    view,
     mailboxes,
     search,
     threads: threads.slice(0, INBOX_THREADS_MAX),
@@ -125,27 +136,38 @@ async function readThreads(
   }
 }
 
+async function getPage(
+  reader: Reader,
+  view: ThreadView,
+  searchParams: InboxSearchParams
+) {
+  const page = await readThreads(reader, view, readSearch(await searchParams))
+  if (!page) notFound()
+  return page
+}
+
 export async function getInbox(
   section: MailSection,
   searchParams: InboxSearchParams
 ) {
-  return readThreads(await getReader(), { section }, searchParams)
+  return getPage(
+    await getReader(),
+    { kind: "section", id: section },
+    searchParams
+  )
 }
 
 export async function getMailboxInbox(
   mailboxId: string,
   searchParams: InboxSearchParams
 ) {
-  const reader = await getReader()
-  const mailbox = reader.mailboxes.find(({ id }) => id === mailboxId)
-  if (!mailbox) notFound()
-
-  const inbox = await readThreads(
-    { ...reader, mailboxes: [mailbox] },
-    { section: "inbox" },
+  const page = await getPage(
+    await getReader(),
+    { kind: "mailbox", id: mailboxId },
     searchParams
   )
-  return { ...inbox, name: mailbox.name || mailbox.address }
+  const [{ name, address }] = page.mailboxes
+  return { ...page, name: name || address }
 }
 
 export async function getFolder(
@@ -153,11 +175,12 @@ export async function getFolder(
   searchParams: InboxSearchParams
 ) {
   const reader = await getReader()
-  const folders = await listCustomFolders(reader.mailboxes.map(({ id }) => id))
+  const [folders, page] = await Promise.all([
+    listCustomFolders(reader.mailboxes.map(({ id }) => id)),
+    getPage(reader, { kind: "folder", id: folderId }, searchParams),
+  ])
   const folder = folders.find(({ id }) => id === folderId)
   if (!folder) notFound()
-
-  const page = await readThreads(reader, { folderId }, searchParams)
   return { ...page, name: folder.name }
 }
 

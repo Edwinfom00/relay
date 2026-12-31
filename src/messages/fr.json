@@ -835,7 +835,10 @@
     "search": {
       "label": "Rechercher dans cette liste",
       "placeholder": "Rechercher",
-      "clear": "Effacer la recherche"
+      "clear": "Effacer la recherche",
+      "failedTitle": "Les e-mails n’ont pas pu être chargés",
+      "failedDescription": "Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer"
     },
     "categoriesLabel": "Catégories",
     "categories": {

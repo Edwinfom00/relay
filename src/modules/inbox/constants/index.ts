@@ -7,7 +7,9 @@ export const DEFAULT_TIME_ZONE = "UTC"
 
 export const SEARCH_MAX_LENGTH = 100
 
-export const SEARCH_DELAY_MS = 300
+export const SEARCH_DELAY_MS = 150
+
+export const THREADS_API_ROUTE = "/api/threads"
 
 export const ROW_ENTRANCE_STEP_MS = 25
 

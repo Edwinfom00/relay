@@ -8,16 +8,18 @@ import type {
 } from "@/modules/inbox/@types"
 import { RECENT_DAYS, THREAD_GROUPS } from "@/modules/inbox/constants"
 import type { ThreadPage } from "@/modules/inbox/server/queries"
+import {
+  isInboxView,
+  isOutgoingView,
+} from "@/modules/inbox/validators/thread-view"
 
-type GroupOptions = {
-  isOutgoing: boolean
-  pinsStarred: boolean
-}
-
-export async function groupThreads(
-  { threads, timeZone }: Pick<ThreadPage, "threads" | "timeZone">,
-  { isOutgoing, pinsStarred }: GroupOptions
-): Promise<ThreadGroup[]> {
+export async function groupThreads({
+  view,
+  threads,
+  timeZone,
+}: Pick<ThreadPage, "view" | "threads" | "timeZone">): Promise<ThreadGroup[]> {
+  const isOutgoing = isOutgoingView(view)
+  const pinsStarred = isInboxView(view)
   const [format, t] = await Promise.all([
     getFormatter(),
     getTranslations("inbox"),

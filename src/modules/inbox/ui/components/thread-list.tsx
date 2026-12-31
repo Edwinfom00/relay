@@ -10,6 +10,7 @@ import { ThreadRow } from "./thread-row"
 type ThreadListProps = {
   groups: ThreadGroup[]
   hasMore: boolean
+  hasEntrance: boolean
   reading: OpenThread
   selection: ThreadSelection
 }
@@ -17,6 +18,7 @@ type ThreadListProps = {
 export function ThreadList({
   groups,
   hasMore,
+  hasEntrance,
   reading,
   selection,
 }: ThreadListProps) {
@@ -44,6 +46,7 @@ export function ThreadList({
                 key={thread.id}
                 thread={thread}
                 order={order.indexOf(thread.id)}
+                hasEntrance={hasEntrance}
                 isOpen={reading.thread?.id === thread.id}
                 isSelecting={selection.isSelecting}
                 isSelected={selection.selectedIds.includes(thread.id)}

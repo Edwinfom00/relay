@@ -81,6 +81,11 @@ export const auth = betterAuth({
     expiresIn: ONE_DAY_IN_SECONDS * 7,
     updateAge: ONE_DAY_IN_SECONDS,
   },
+  advanced: {
+    database: {
+      joins: true,
+    },
+  },
   rateLimit: {
     storage: "database",
   },

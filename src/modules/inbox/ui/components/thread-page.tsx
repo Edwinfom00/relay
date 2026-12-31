@@ -1,5 +1,6 @@
 import { groupThreads } from "@/modules/inbox/server/group-threads"
 import type { ThreadPage as ThreadPageData } from "@/modules/inbox/server/queries"
+import { isInboxView } from "@/modules/inbox/validators/thread-view"
 import { MailDesk } from "./mail-desk"
 
 type ThreadPageProps = {
@@ -7,33 +8,27 @@ type ThreadPageProps = {
   title: string
   emptyTitle: string
   emptyDescription: string
-  isOutgoing?: boolean
-  isInbox?: boolean
 }
 
 export async function ThreadPage({
-  page: { mailboxes, search, threads, hasMore, timeZone },
+  page,
   title,
   emptyTitle,
   emptyDescription,
-  isOutgoing = false,
-  isInbox = false,
 }: ThreadPageProps) {
-  const groups = await groupThreads(
-    { threads, timeZone },
-    { isOutgoing, pinsStarred: isInbox }
-  )
+  const { view, mailboxes, search, hasMore } = page
+  const groups = await groupThreads(page)
 
   return (
     <MailDesk
       title={title}
       emptyTitle={emptyTitle}
       emptyDescription={emptyDescription}
-      appliedSearch={search}
+      view={view}
+      pageSearch={search}
+      pageResults={{ groups, hasMore }}
       mailboxes={mailboxes}
-      groups={groups}
-      hasMore={hasMore}
-      hasCategories={isInbox}
+      hasCategories={isInboxView(view)}
     />
   )
 }

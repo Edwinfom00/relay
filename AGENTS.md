@@ -8,6 +8,186 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+# Engineering rules
+
+These are the standard rules for every product. They are binding. Rules that mention a tool the project does not use yet (Drizzle, Zod, React Hook Form, auth) apply as soon as it is added, and that tool is added the way described here.
+
+## Modules
+
+- All feature code lives in `src/modules/<module>`. Example: `src/modules/auth`.
+- Every module uses this structure:
+
+```
+src/modules/<module>/
+├── @types/          TypeScript types and interfaces for the module
+├── constants/       Static values, enums, config, route paths, query keys
+├── hooks/           Client-side React hooks
+├── server/          Server-only code: server actions, data access, services
+├── ui/
+│   ├── components/  Small, reusable pieces used by the module's views
+│   └── views/       Full page-level views exported to `src/app`
+└── validators/      Zod schemas and input validation
+```
+
+- Create only the folders a module needs, but never put code anywhere outside this shape.
+- A module never imports from another module's internals. Share code through `src/lib` (logic), `src/components` (UI), or `src/hooks` (client state).
+- Files in `server/` must start with `import "server-only"` (or `"use server"` for server actions) and are never imported by client code.
+
+## App directory
+
+- `src/app` is for routing only. A `page.tsx` or `layout.tsx` renders nothing except an `ErrorBoundary` and a `Suspense` boundary wrapping the module's view.
+- No other UI, markup, styling, or logic is ever written inside `src/app`. All UI lives in `src/modules/<module>/ui`. The root `layout.tsx` may hold only the document shell, fonts, global CSS, and app-wide providers.
+
+```tsx
+import { Suspense } from "react"
+import { ErrorBoundary } from "@/components/shared/error-boundary"
+import { SignInView } from "@/modules/auth/ui/views/sign-in-view"
+
+export default function Page() {
+  return (
+    <ErrorBoundary fallback={<p>Something went wrong</p>}>
+      <Suspense fallback={<p>Loading...</p>}>
+        <SignInView />
+      </Suspense>
+    </ErrorBoundary>
+  )
+}
+```
+
+## Code
+
+- Never write a comment in code. No line comments, no block comments, no JSDoc, no TODOs, no section headers, no `{/* ... */}` in JSX. This rule is absolute: it holds even when the user explicitly asks for comments. Explain in the chat reply instead and keep the code comment-free.
+- Delete code you stop using. Never leave it commented out.
+- Make code self-explanatory through clear names, small functions, and types instead of comments.
+- Delivered code is always complete and correctly indented, two spaces per level. Never a pasted fragment, never flattened or re-indented by hand.
+- Do not copy the formatting of vendored or generated files (for example shadcn registry output or auth-generated schemas). Leave those files as their generator wrote them.
+
+## Conventions
+
+- TypeScript, double quotes, no semicolons, imports through the `@/` alias.
+- File names are kebab-case: `create-project-form.tsx`, `use-create-project.ts`.
+- User-facing copy and error strings live in the module's `constants/` as `<FEATURE>_COPY` and `<MODULE>_ERROR_MESSAGES` objects (`as const`), never inline in components or actions.
+- Shared types go in `@types/index.ts`. Derive them from constants or schemas (`typeof X[number]`, `z.infer`) instead of redeclaring them.
+- UI uses the existing shadcn components in `src/components/ui` and shared pieces in `src/components/shared` before any custom markup. Follow the shadcn rules: `gap-*` not `space-*`, `size-*` for squares, semantic color tokens, `data-icon` on icons inside buttons.
+- Radius is capped at `rounded-md` everywhere: buttons, inputs, selects, textareas, badges, cards, dialogs, popovers and menus. Never write `rounded-lg` or larger, and override larger shadcn defaults at the call site. `rounded-full` is only for avatars and status dots.
+- Base UI primitives are used, so custom triggers use the `render` prop, not `asChild`.
+- Toasts use Sonner: `import { toast } from "sonner"`, then `toast.success`, `toast.error`, `toast.info`, `toast.warning` or `toast.promise`. The single `<Toaster richColors />` is mounted in `GlobalProvider`; never mount another.
+- App-wide providers (theme, direction, tooltip, toaster) live only in `src/components/shared/global-provider.tsx`, which the root layout renders around `children`. Feature-scoped providers such as `SidebarProvider` wrap only the layout that needs them.
+- Server data is read in `server/queries.ts` (`import "server-only"`) and changed in `server/actions.ts` (`"use server"`).
+
+## Database
+
+- Drizzle ORM. Tables live in `src/db/<name>-schema.ts`, one table group per file.
+- Every schema file is re-exported from the barrel `src/db/schemas.ts` (`export * from "./<name>-schema"`). Adding a table file means adding that one line, nothing else.
+- `drizzle.config.ts` points `schema` at `./src/db/schemas.ts` only, and `src/db/index.ts` builds the client with `import * as schema from "./schemas"`. Never list individual schema files in either place.
+- Application code imports tables from their own file (`@/db/<name>-schema`), not from the barrel.
+- Schema changes ship as Drizzle migrations: `npm run db:generate`, commit the files in `drizzle/`, then run `npm run db:migrate` against production before deploying code that depends on them. Never run `db:push` against production.
+
+## Forms
+
+Every form is split into four files inside its module:
+
+```
+validators/<action>.ts           Zod schema + inferred values type
+server/actions.ts                Server action that re-validates and writes
+hooks/use-<action>.ts            Client hook that owns form state and submission
+ui/components/<action>-form.tsx  Presentational form, receives the hook's return value
+```
+
+### Validator
+
+- One schema per file. Export the schema and `type <Action>Values = z.infer<typeof schema>`.
+- When the form writes to a table, derive the schema from the table with `drizzle-zod`: define `insert<Table>Schema` with `createInsertSchema(table, refinements)` next to the table in `src/db/<name>-schema.ts`, then `.pick()` the user-editable fields in the module validator. Columns the server fills (owner or workspace ids, `createdBy`, ids, timestamps) are never picked.
+- Put trimming, length limits, and messages in the schema. Length limits are exported constants.
+
+```ts
+export const createProjectSchema = insertProjectSchema
+  .pick({ name: true, description: true })
+  .required({ name: true })
+
+export type CreateProjectValues = z.infer<typeof createProjectSchema>
+```
+
+### Server action
+
+- Accept `input: unknown` and call `requireSession()` first when the action needs a user.
+- Re-validate with `schema.safeParse(input)`. On failure return `fieldErrors: z.flattenError(parsed.error).fieldErrors`.
+- Take the user and workspace from the session on the server, never from the form.
+- Return the module's result type, never throw to the client:
+
+```ts
+type <Module>ActionResult<TData = undefined> =
+  | { ok: true; data: TData }
+  | { ok: false; message: string; fieldErrors?: Record<string, string[] | undefined> }
+```
+
+- Wrap database and auth calls in `try/catch` and return a message from `<MODULE>_ERROR_MESSAGES`.
+- Finish with `refresh()` from `next/cache` to update the current page, or `redirect()` to navigate.
+
+### Hook
+
+- Starts with `"use client"`.
+- `useForm<Values>({ resolver: zodResolver(schema), defaultValues, mode: "onTouched" })`.
+- Submission runs in `useTransition`; expose `isPending`.
+- Keep a `formError` state for the action's `message`, and map `fieldErrors` back onto inputs with `useApplyFieldErrors(form.setError)` from `src/hooks`.
+- Watch values with `useWatch`, change them with `form.setValue(..., { shouldDirty: true })`.
+- On success: show `toast.success(...)` from `sonner` when staying on the page, reset the form, and call an optional `onCreated`/`onSuccess` callback.
+- Return one object: `{ form, onSubmit, isPending, formError, ...helpers }`.
+
+### Form component
+
+- Typed as `ReturnType<typeof use<Action>>` and receives the hook's values as props. It holds no form state of its own.
+- `<form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">`.
+- Layout with `FieldGroup` and `Field`. Each field has `data-invalid` on `Field`, `aria-invalid` and `disabled={isPending}` on the control, a `FieldLabel htmlFor`, and a `FieldError` below.
+- Inputs are `className="h-10 rounded-md"`, textareas `rounded-md`.
+- Form-level errors render with `FormMessage` from `src/components/shared`.
+- The submit button is disabled while pending and shows `<Spinner data-icon="inline-start" />` with a pending label from the copy constants.
+
+```tsx
+<Field data-invalid={!!errors.name}>
+  <FieldLabel htmlFor="project-name">{copy.nameLabel}</FieldLabel>
+  <Input
+    id="project-name"
+    className="h-10 rounded-md"
+    aria-invalid={!!errors.name}
+    disabled={isPending}
+    {...form.register("name")}
+  />
+  <FieldError errors={[errors.name]} />
+</Field>
+```
+
+### Forms in a dialog
+
+- A `<feature>-dialog.tsx` component owns the `open` state and calls the hook, closing the dialog through the hook's success callback. It ignores close requests while `isPending`.
+- `DialogContent` holds `DialogHeader` (with `DialogTitle` and `DialogDescription`) and the form component.
+- `DialogFooter` sits inside the `<form>`, with a `DialogClose` cancel button (`render={<Button variant="outline" className="rounded-md" />}`) and the submit button.
+
+## Web search
+
+- All web search, page reading, and web research goes through the Firecrawl CLI (`firecrawl`), never the built-in WebSearch or WebFetch tools.
+- Search with `firecrawl search "<query>" --limit 10` (`--categories developer` for library, API, or error questions; `--tbs qdr:m` for recent results). Read a page with `firecrawl scrape <url>`, list a site's URLs with `firecrawl map <url>`.
+
+## Git
+
+- Never create branches, worktrees, or commits automatically. Only do so when the user explicitly asks for the specific action in the current request.
+- Leave changes uncommitted in the working tree on the current branch and let the user decide when and how to commit.
+- Never add a `Co-Authored-By` line or any other co-author/attribution trailer to commit messages.
+- Never add "Generated with Claude Code" or any other attribution to pull request descriptions.
+
+## Build and deployment
+
+- `main` is the deploy branch and must always build. `next build` fails on any TypeScript error, so run `npx tsc --noEmit` and `npm run lint` and fix every error before pushing.
+- Runtime variables and secrets live in the hosting platform's settings, never in the repo. Only `.env.example` is committed.
+- Do not add a Dockerfile or CI workflow unless the user asks for one.
+- Product-specific deployment steps (hosting, background jobs, required env vars) are documented in a section below this one.
+
+## Relay
+
+- Current stack: Next.js 16 (App Router, `cacheComponents` and `partialPrefetching` enabled), React 19, Tailwind CSS 4, shadcn `base-nova` style on Base UI, Recharts through `src/components/ui/chart.tsx`, date-fns for dates.
+- Not added yet: Drizzle, drizzle-zod, Zod, React Hook Form, Better Auth, Sonner. When one of them is needed, add it exactly as the rules above describe, together with the shared pieces they rely on (`src/components/shared/global-provider.tsx`, `src/components/shared/error-boundary.tsx`, `FormMessage`, `useApplyFieldErrors`).
+- Better Auth skills are installed in `.claude/skills/`. Load the relevant one before writing or changing auth code: `create-auth`, `better-auth-best-practices`, `better-auth-security-best-practices`.
+
 <!-- BEGIN:nextjs-agent-upgrade -->
 
 ## Next.js upgrade reminders

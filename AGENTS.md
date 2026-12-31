@@ -29,9 +29,26 @@ src/modules/<module>/
 └── validators/      Zod schemas and input validation
 ```
 
-- Create only the folders a module needs, but never put code anywhere outside this shape.
+- Create only the folders a module needs, but never put feature code anywhere outside this shape.
 - A module never imports from another module's internals. Share code through `src/lib` (logic), `src/components` (UI), or `src/hooks` (client state).
+- A module that offers business services to other server code exposes them through one public entry point, `src/modules/<module>/server/index.ts`. Other modules and `src/server` import only from that file, and only from server code. Create it when a second consumer needs it.
 - Files in `server/` must start with `import "server-only"` (or `"use server"` for server actions) and are never imported by client code.
+
+## Server infrastructure
+
+- `src/server` holds server-only infrastructure shared by modules. It contains no business rules and no UI:
+
+```
+src/server/
+├── providers/  Adapters for external services such as mail and AI providers
+├── mcp/        MCP server and tool definitions
+├── api/        Public REST API handlers
+└── jobs/       Background task definitions
+```
+
+- Create only the folders that are needed. Business logic stays in `src/modules/<module>/server`.
+- Dependencies run one way: `mcp`, `api` and `jobs` call modules through their public entry point, and modules call `providers`. Modules never import from `mcp`, `api` or `jobs`, and `providers` never imports from modules.
+- Files in `src/server` follow the same `import "server-only"` rule as module `server/` folders.
 
 ## App directory
 

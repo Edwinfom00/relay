@@ -6,14 +6,10 @@ import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { WorkspaceAvatar } from "@/components/shared/workspace-avatar"
 import { Button } from "@/components/ui/button"
-import { LOGO_FILE_TYPES, resizeLogo } from "@/lib/resize-logo"
+import { useStampDesigner } from "@/hooks/use-stamp-designer"
+import { LOGO_FILE_TYPES } from "@/lib/resize-logo"
 import { cn } from "@/lib/utils"
-import {
-  avatarLogo,
-  AVATAR_STYLES,
-  DEFAULT_AVATAR_SEED,
-  parseAvatarLogo,
-} from "@/lib/workspace-logo"
+import { avatarLogo, AVATAR_STYLES } from "@/lib/workspace-logo"
 
 type StampDesignerProps = {
   name: string
@@ -22,8 +18,6 @@ type StampDesignerProps = {
   disabled: boolean
   onSelect: (logo: string) => void
 }
-
-const SEED_LENGTH = 8
 
 export function StampDesigner({
   name,
@@ -35,27 +29,13 @@ export function StampDesigner({
   const t = useTranslations("onboarding.workspace.avatar")
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isDropTarget, setIsDropTarget] = useState(false)
-  const selected = parseAvatarLogo(logo)
-  const [shuffledSeed, setShuffledSeed] = useState(
-    selected && selected.style !== "initials" ? selected.seed : ""
-  )
-  const seed =
-    shuffledSeed || nameSeed.replace(/-$/, "") || DEFAULT_AVATAR_SEED
-
-  function shuffle() {
-    const nextSeed = crypto.randomUUID().slice(0, SEED_LENGTH)
-    setShuffledSeed(nextSeed)
-    const style =
-      selected && selected.style !== "initials" ? selected.style : "shapes"
-    onSelect(avatarLogo(style, nextSeed))
-  }
-
-  async function applyFile(file?: File) {
-    if (!file) return
-    const image = await resizeLogo(file)
-    if (image) onSelect(image)
-    else toast.error(t("unreadable"))
-  }
+  const { selectedStyle, seed, shuffledSeed, shuffle, applyFile } =
+    useStampDesigner({
+      nameSeed,
+      logo,
+      onSelect,
+      onUnreadable: () => toast.error(t("unreadable")),
+    })
 
   return (
     <div
@@ -96,7 +76,7 @@ export function StampDesigner({
               key={style}
               type="button"
               aria-label={t(`styles.${style}`)}
-              aria-pressed={selected?.style === style}
+              aria-pressed={selectedStyle === style}
               disabled={disabled}
               onClick={() => onSelect(avatarLogo(style, seed))}
               className="rounded-md border-2 border-transparent p-0.5 outline-none transition-[border-color,scale] duration-200 hover:scale-110 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 aria-pressed:border-secondary motion-reduce:transition-none"

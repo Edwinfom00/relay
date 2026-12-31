@@ -2,14 +2,11 @@ import { z } from "zod"
 import {
   IMAP_PORTS,
   MAIL_HOST_MAX_LENGTH,
+  MAIL_HOST_PATTERN,
   MAIL_LOGIN_MAX_LENGTH,
-} from "@/modules/onboarding/constants/mail-access"
+  MAIL_LOGIN_PATTERN,
+} from "@/lib/mail-access"
 import { ONBOARDING_VALIDATION_MESSAGES } from "@/modules/onboarding/constants/steps"
-
-const HOST_NAME =
-  /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])$/
-
-const SINGLE_LINE = /^[^\r\n\0]*$/
 
 export const connectMailServerSchema = z.object({
   host: z
@@ -20,7 +17,7 @@ export const connectMailServerSchema = z.object({
       MAIL_HOST_MAX_LENGTH,
       ONBOARDING_VALIDATION_MESSAGES.mailServerInvalid
     )
-    .regex(HOST_NAME, ONBOARDING_VALIDATION_MESSAGES.mailServerInvalid),
+    .regex(MAIL_HOST_PATTERN, ONBOARDING_VALIDATION_MESSAGES.mailServerInvalid),
   port: z.enum(IMAP_PORTS),
   username: z
     .string()
@@ -30,7 +27,10 @@ export const connectMailServerSchema = z.object({
       MAIL_LOGIN_MAX_LENGTH,
       ONBOARDING_VALIDATION_MESSAGES.mailUsernameRequired
     )
-    .regex(SINGLE_LINE, ONBOARDING_VALIDATION_MESSAGES.mailUsernameRequired),
+    .regex(
+      MAIL_LOGIN_PATTERN,
+      ONBOARDING_VALIDATION_MESSAGES.mailUsernameRequired
+    ),
   password: z
     .string()
     .min(1, ONBOARDING_VALIDATION_MESSAGES.mailPasswordRequired)
@@ -38,7 +38,10 @@ export const connectMailServerSchema = z.object({
       MAIL_LOGIN_MAX_LENGTH,
       ONBOARDING_VALIDATION_MESSAGES.mailLoginRejected
     )
-    .regex(SINGLE_LINE, ONBOARDING_VALIDATION_MESSAGES.mailLoginRejected),
+    .regex(
+      MAIL_LOGIN_PATTERN,
+      ONBOARDING_VALIDATION_MESSAGES.mailLoginRejected
+    ),
 })
 
 export type ConnectMailServerValues = z.infer<typeof connectMailServerSchema>

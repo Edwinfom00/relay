@@ -12,7 +12,7 @@ import {
   COUPLING_TYPED_TRAVEL,
   STAYING_ITEMS,
 } from "@/modules/onboarding/constants/access-coupling"
-import { ACCESS_METHODS } from "@/modules/onboarding/constants/mail-access"
+import { ACCESS_METHODS } from "@/lib/mail-access"
 import { CouplingHalf } from "@/modules/onboarding/ui/components/coupling-half"
 import { CrossingLetters } from "@/modules/onboarding/ui/components/crossing-letters"
 

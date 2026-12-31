@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl"
 import type {
   AccessIssue,
   OAuthMailProvider,
-} from "@/modules/onboarding/constants/mail-access"
+} from "@/lib/mail-access"
 import { useOnboardingMessage } from "@/modules/onboarding/hooks/use-onboarding-message"
 import { useRequestAccess } from "@/modules/onboarding/hooks/use-request-access"
 import type { CouplingState } from "@/modules/onboarding/ui/components/access-coupling"

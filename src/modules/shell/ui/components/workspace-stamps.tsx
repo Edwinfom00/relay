@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils"
 import type { ShellWorkspace } from "@/modules/shell/@types"
 import { VISIBLE_STAMPS_MAX } from "@/modules/shell/constants"
+import { SetupMenu } from "./setup-menu"
 
 type WorkspaceStampsProps = {
   workspaces: ShellWorkspace[]
@@ -72,6 +73,7 @@ export function WorkspaceStamps({
           </Tooltip>
         )
       })}
+      <SetupMenu />
     </div>
   )
 }

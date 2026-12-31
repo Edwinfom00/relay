@@ -18,7 +18,11 @@ export const SIDEBAR_WIDTH = "16.5rem"
 
 export const SIDEBAR_WIDTH_ICON = "3.75rem"
 
-export const VISIBLE_STAMPS_MAX = 4
+export const VISIBLE_STAMPS_MAX = 3
+
+export const WORKSPACE_NAME_MAX_LENGTH = 60
+
+export const MAIL_RANGES = ["everything", "recent"] as const
 
 export const VISIBLE_FOLDERS_MAX = 6
 
@@ -63,4 +67,32 @@ export const NAV_FEATURES = [
 
 export const SHELL_ERROR_MESSAGES = {
   switchFailed: "errors.switchFailed",
+  invalidInput: "errors.invalidInput",
+  createFailed: "errors.createFailed",
+  joinFailed: "errors.joinFailed",
+  connectFailed: "errors.connectFailed",
+  mailProviderNotReady: "errors.mailProviderNotReady",
+  mailServerUnreachable: "errors.mailServerUnreachable",
+  tooManyAttempts: "errors.tooManyAttempts",
+} as const
+
+export const SHELL_VALIDATION_MESSAGES = {
+  workspaceNameRequired: "validation.workspaceNameRequired",
+  workspaceNameTooLong: "validation.workspaceNameTooLong",
+  addressInvalid: "validation.addressInvalid",
+  addressTaken: "validation.addressTaken",
+  logoInvalid: "validation.logoInvalid",
+  codeIncomplete: "validation.codeIncomplete",
+  codeInvalid: "validation.codeInvalid",
+  codeLocked: "validation.codeLocked",
+  mailAddressInvalid: "validation.mailAddressInvalid",
+  mailProviderRequired: "validation.mailProviderRequired",
+  mailboxAlreadyConnected: "validation.mailboxAlreadyConnected",
+  mailboxNameTooLong: "validation.mailboxNameTooLong",
+  mailServerInvalid: "validation.mailServerInvalid",
+  mailServerUnreachable: "validation.mailServerUnreachable",
+  mailServerInsecure: "validation.mailServerInsecure",
+  mailUsernameInvalid: "validation.mailUsernameInvalid",
+  mailPasswordRequired: "validation.mailPasswordRequired",
+  mailLoginRejected: "validation.mailLoginRejected",
 } as const

@@ -42,3 +42,14 @@ export const ACCESS_METHODS: Record<MailProvider, AccessMethod> = {
 export type PasswordMailProvider = Extract<MailProvider, "yahoo" | "imap">
 
 export type OAuthMailProvider = Exclude<MailProvider, PasswordMailProvider>
+
+export const MAIL_HOST_PATTERN =
+  /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])$/
+
+export const MAIL_LOGIN_PATTERN = /^[^\r\n\0]*$/
+
+export function isPasswordProvider(
+  provider: MailProvider | null
+): provider is PasswordMailProvider {
+  return provider !== null && ACCESS_METHODS[provider] === "password"
+}

@@ -9,10 +9,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
 import type { ShellWorkspace } from "@/modules/shell/@types"
+import { SetupMenuItems } from "./setup-menu-items"
 
 type WorkspaceMenuProps = {
   workspaces: ShellWorkspace[]
@@ -91,6 +93,8 @@ export function WorkspaceMenu({
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator className="my-1.5" />
+        <SetupMenuItems />
       </DropdownMenuContent>
     </DropdownMenu>
   )

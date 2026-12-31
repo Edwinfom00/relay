@@ -12,14 +12,13 @@ import {
 import {
   MAIL_CALLBACK_PATH,
   type AccessIssue,
-} from "@/modules/onboarding/constants/mail-access"
+} from "@/lib/mail-access"
 import {
   exchangeCode,
   isOAuthMailProvider,
   startAuthorization,
   type OAuthMailProvider,
 } from "@/server/providers/mailbox-oauth"
-import { linkMailbox } from "./mailbox-link"
 import type { MailChoice } from "./require-mail-choice"
 
 const AUTHORIZATION_COOKIE = "relay-mail-authorization"
@@ -29,11 +28,28 @@ const AUTHORIZATION_LIFETIME_SECONDS = 10 * 60
 const ADMIN_APPROVAL_ERROR =
   /admin_policy_enforced|consent_required|AADSTS(?:65001|90093|90094|90095|900981)\b/
 
+const additionSchema = z.object({
+  workspaceId: z.string(),
+  name: z.string().nullable(),
+  importsOlderMail: z.boolean(),
+})
+
 const authorizationSchema = z.object({
   provider: z.string(),
   state: z.string(),
   codeVerifier: z.string(),
+  addition: additionSchema.optional(),
 })
+
+type MailboxAddition = z.infer<typeof additionSchema>
+
+export type AddedMailboxSettings = Omit<MailboxAddition, "workspaceId">
+
+export type SavedAuthorization = z.infer<typeof authorizationSchema>
+
+type AuthorizationResult =
+  | { ok: true; mailboxId: string }
+  | { ok: false; issue: AccessIssue }
 
 function callbackUrl(provider: OAuthMailProvider) {
   return appUrl(`${MAIL_CALLBACK_PATH}/${provider}`)
@@ -48,7 +64,10 @@ function isSameState(first: string, second: string) {
   )
 }
 
-export async function prepareAuthorization({ address, provider }: MailChoice) {
+export async function prepareAuthorization(
+  { address, provider }: MailChoice,
+  addition?: MailboxAddition
+) {
   if (!isOAuthMailProvider(provider) || !canSealSecrets()) return undefined
 
   const redirectUri = callbackUrl(provider)
@@ -62,7 +81,7 @@ export async function prepareAuthorization({ address, provider }: MailChoice) {
   const cookieStore = await cookies()
   cookieStore.set(
     AUTHORIZATION_COOKIE,
-    JSON.stringify({ provider, state, codeVerifier }),
+    JSON.stringify({ provider, state, codeVerifier, addition }),
     {
       httpOnly: true,
       sameSite: "lax",
@@ -74,7 +93,7 @@ export async function prepareAuthorization({ address, provider }: MailChoice) {
   return url
 }
 
-async function takeAuthorization() {
+export async function takeAuthorization() {
   const cookieStore = await cookies()
   const saved = cookieStore.get(AUTHORIZATION_COOKIE)?.value
   cookieStore.delete({ name: AUTHORIZATION_COOKIE, path: MAIL_CALLBACK_PATH })
@@ -95,20 +114,20 @@ function describeRefusal(params: URLSearchParams): AccessIssue {
 
 export async function completeAuthorization(
   actor: MailboxActor,
-  choice: MailChoice,
+  authorization: SavedAuthorization,
   provider: string,
   params: URLSearchParams
-): Promise<AccessIssue | undefined> {
-  const authorization = await takeAuthorization()
+): Promise<AuthorizationResult> {
   const isExpected =
-    authorization?.provider === provider &&
-    choice.provider === provider &&
+    authorization.provider === provider &&
     isSameState(authorization.state, params.get("state") ?? "")
-  if (!isExpected || !isOAuthMailProvider(provider)) return "failed"
-  if (params.has("error")) return describeRefusal(params)
+  if (!isExpected || !isOAuthMailProvider(provider)) {
+    return { ok: false, issue: "failed" }
+  }
+  if (params.has("error")) return { ok: false, issue: describeRefusal(params) }
 
   const code = params.get("code")
-  if (!code) return "failed"
+  if (!code) return { ok: false, issue: "failed" }
 
   try {
     const granted = await exchangeCode(provider, {
@@ -116,8 +135,12 @@ export async function completeAuthorization(
       code,
       codeVerifier: authorization.codeVerifier,
     })
-    if (granted.status === "missing-scope") return "missingScope"
-    if (granted.status === "no-mailbox") return "noMailbox"
+    if (granted.status === "missing-scope") {
+      return { ok: false, issue: "missingScope" }
+    }
+    if (granted.status === "no-mailbox") {
+      return { ok: false, issue: "noMailbox" }
+    }
 
     const { address, scopes, accessToken, refreshToken, expiresAt } = granted
     const connected = await connectMailbox(actor, {
@@ -126,14 +149,14 @@ export async function completeAuthorization(
       secret: { kind: "oauth", accessToken, refreshToken, expiresAt },
       scopes,
     })
-    if (connected.status === "already-connected") return "alreadyConnected"
-    await linkMailbox(actor.userId, connected.mailboxId)
-    return undefined
+    return connected.status === "connected"
+      ? { ok: true, mailboxId: connected.mailboxId }
+      : { ok: false, issue: "alreadyConnected" }
   } catch (error) {
     console.error(
       `[onboarding] ${provider} access could not be completed`,
       errorCode(error)
     )
-    return "failed"
+    return { ok: false, issue: "failed" }
   }
 }

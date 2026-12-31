@@ -1,8 +1,12 @@
 "use client"
 
+import { MailPlusIcon } from "lucide-react"
+import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { MAIL_SECTION_ROUTES } from "@/lib/mail-sections"
 import { cn } from "@/lib/utils"
+import { setupUrl } from "@/lib/workspace-setup"
 import type { InboxMailbox, ThreadResults } from "@/modules/inbox/@types"
 import { useInboxSearch } from "@/modules/inbox/hooks/use-inbox-search"
 import { useOpenThread } from "@/modules/inbox/hooks/use-open-thread"
@@ -153,6 +157,17 @@ export function MailDesk({
                 >
                   {t("filters.clear")}
                 </Button>
+              )}
+              {mailboxes.length === 0 && (
+                <Link
+                  href={setupUrl(MAIL_SECTION_ROUTES.inbox, {
+                    setup: "connect",
+                  })}
+                  className={cn(buttonVariants(), "rounded-md")}
+                >
+                  <MailPlusIcon data-icon="inline-start" />
+                  {t("connectMailbox")}
+                </Link>
               )}
             </InboxEmpty>
           )}

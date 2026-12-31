@@ -4,6 +4,7 @@ import type { ImportState } from "@/lib/sorting-line"
 import type {
   NAV_FEATURES,
   SHELL_ERROR_MESSAGES,
+  SHELL_VALIDATION_MESSAGES,
 } from "@/modules/shell/constants"
 
 export type ShellWorkspace = {
@@ -44,6 +45,7 @@ export type Shell = {
   counts: SectionCounts
   sync: ImportState | null
   lastMailChange: number
+  copiedProviders: MailProvider[]
 }
 
 export type NavFeature = (typeof NAV_FEATURES)[number]
@@ -65,8 +67,12 @@ export type NavItem = {
   count?: number
 }
 
-type ShellErrorMessageKey =
+export type ShellErrorMessageKey =
   (typeof SHELL_ERROR_MESSAGES)[keyof typeof SHELL_ERROR_MESSAGES]
+
+export type ShellMessageKey =
+  | ShellErrorMessageKey
+  | (typeof SHELL_VALIDATION_MESSAGES)[keyof typeof SHELL_VALIDATION_MESSAGES]
 
 export type ShellActionResult<TData = undefined> =
   | { ok: true; data: TData }

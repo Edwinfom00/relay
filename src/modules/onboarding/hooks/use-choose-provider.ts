@@ -7,8 +7,11 @@ import type { MailProvider } from "@/components/shared/mail-provider-icon"
 import { useApplyFieldErrors } from "@/hooks/use-apply-field-errors"
 import { mailDomain } from "@/lib/mail-domain"
 import type { OnboardingErrorMessageKey } from "@/modules/onboarding/@types"
-import { useRecognizedProvider } from "@/modules/onboarding/hooks/use-recognized-provider"
-import { chooseProviderAction } from "@/modules/onboarding/server/actions"
+import { useRecognizedProvider } from "@/hooks/use-recognized-provider"
+import {
+  chooseProviderAction,
+  recognizeProviderAction,
+} from "@/modules/onboarding/server/actions"
 import {
   chooseProviderSchema,
   type ChooseProviderInput,
@@ -41,7 +44,10 @@ export function useChooseProvider(defaultValues: ChooseProviderInput) {
   const applyFieldErrors = useApplyFieldErrors(form.setError)
   const mailAddress = useWatch({ control: form.control, name: "mailAddress" })
   const domain = mailDomain(mailAddress)
-  const recognition = useRecognizedProvider(mailAddress)
+  const recognition = useRecognizedProvider(
+    mailAddress,
+    recognizeProviderAction
+  )
   const recognizedProvider =
     recognition.status === "found" ? recognition.provider : null
   const isPicked = picked?.domain === domain

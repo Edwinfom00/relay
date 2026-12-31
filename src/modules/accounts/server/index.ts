@@ -25,6 +25,7 @@ export {
   type DueMailbox,
 } from "./mail-checks"
 export {
+  announceMail,
   claimSyncRun,
   completeSyncRun,
   failSyncRun,

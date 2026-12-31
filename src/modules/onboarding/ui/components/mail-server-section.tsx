@@ -1,7 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import type { PasswordMailProvider } from "@/modules/onboarding/constants/mail-access"
+import type { PasswordMailProvider } from "@/lib/mail-access"
 import { useConnectMailServer } from "@/modules/onboarding/hooks/use-connect-mail-server"
 import type { CouplingState } from "@/modules/onboarding/ui/components/access-coupling"
 import { AccessStage } from "@/modules/onboarding/ui/components/access-stage"

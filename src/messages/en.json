@@ -493,8 +493,8 @@
       "portBefore": "It listens on port",
       "portLabel": "Port",
       "afterPorts": {
-        "993": " or ",
-        "143": "."
+        "143": ".",
+        "993": " or "
       },
       "usernameBefore": "I sign in as",
       "usernameAfter": ".",
@@ -737,7 +737,14 @@
       }
     },
     "errors": {
-      "switchFailed": "The workspace could not be opened. Try again."
+      "switchFailed": "The workspace could not be opened. Try again.",
+      "invalidInput": "Check the highlighted fields.",
+      "createFailed": "The workspace was not created. Try again.",
+      "joinFailed": "You could not join this workspace. Try again.",
+      "connectFailed": "The mailbox was not connected. Try again.",
+      "mailProviderNotReady": "Relay cannot open this kind of mailbox at the moment. Try again later.",
+      "mailServerUnreachable": "The mail server does not answer. Try again in a few minutes.",
+      "tooManyAttempts": "Too many attempts. Wait 15 minutes, then try again."
     },
     "allFolders": "Show all {count} folders",
     "fewerFolders": "Show fewer folders",
@@ -757,6 +764,102 @@
         "accessLost": "Mailbox access lost"
       },
       "hint": "Relay works in the background. You can keep reading your mail."
+    },
+    "validation": {
+      "workspaceNameRequired": "Enter a name for the workspace.",
+      "workspaceNameTooLong": "Use {workspaceNameMax} characters or fewer.",
+      "addressInvalid": "Use at least {addressMin} letters or numbers. Hyphens are allowed between them.",
+      "addressTaken": "This address is taken. Choose another one.",
+      "logoInvalid": "Choose an avatar or upload another image.",
+      "codeIncomplete": "Enter all {codeLength} digits.",
+      "codeInvalid": "This code does not match an invitation for your email.",
+      "codeLocked": "Too many wrong codes. Ask your team for a new invitation.",
+      "mailAddressInvalid": "Enter a complete email address.",
+      "mailProviderRequired": "Pick the company that delivers this mail.",
+      "mailboxAlreadyConnected": "Someone in this workspace already connected this mailbox. Use another address.",
+      "mailboxNameTooLong": "Use {mailboxNameMax} characters or fewer.",
+      "mailServerInvalid": "Enter a server name, such as imap.example.com.",
+      "mailServerUnreachable": "This server does not answer. Check its name and port.",
+      "mailServerInsecure": "This server could not prove its identity, so your password was not sent. Check its name.",
+      "mailUsernameInvalid": "Enter a valid username.",
+      "mailPasswordRequired": "Enter the password for this mailbox.",
+      "mailLoginRejected": "The server refused this password. Many providers need an app password here."
+    },
+    "setup": {
+      "open": "Add a workspace or mailbox",
+      "close": "Close",
+      "cancel": "Cancel",
+      "create": {
+        "title": "New workspace",
+        "summary": "Give a team its own mail space",
+        "nameLabel": "Workspace name",
+        "namePlaceholder": "Workspace name",
+        "addressLabel": "Address:",
+        "addressPlaceholder": "your-company",
+        "connectNext": "Connect a mailbox next",
+        "submit": "Create workspace",
+        "pending": "Creating"
+      },
+      "join": {
+        "title": "Join a workspace",
+        "summary": "Use the code from your invitation",
+        "codeLabel": "Enter your invitation code",
+        "hint": "It is in the email your team sent to {email}.",
+        "submit": "Join workspace",
+        "pending": "Joining"
+      },
+      "connect": {
+        "title": "Connect a mailbox",
+        "summary": "Gmail, Outlook, Yahoo or any IMAP server",
+        "addressLabel": "Email address",
+        "addressPlaceholder": "you@example.com",
+        "nameLabel": "Mailbox name",
+        "namePlaceholder": "Add a name, such as Work (optional)",
+        "providerLabel": "Provider",
+        "rangeLabel": "Mail to copy",
+        "ranges": {
+          "everything": {
+            "label": "All mail",
+            "description": "The last 90 days first, then older mail"
+          },
+          "recent": {
+            "label": "Last 90 days",
+            "description": "Older mail stays with your provider"
+          }
+        },
+        "status": {
+          "idle": "Write an address and Relay finds its provider.",
+          "waiting": "You can connect {provider} now. Relay cannot copy its mail yet, and starts by itself once it can."
+        },
+        "passwordLabel": {
+          "yahoo": "App password",
+          "imap": "Password"
+        },
+        "serverPlaceholder": "imap.{domain}",
+        "serverHint": "Leave it empty and Relay looks for it.",
+        "readOnly": "Relay can only read this mailbox.",
+        "sealed": "Your password is stored encrypted.",
+        "submit": "Connect mailbox",
+        "pending": "Connecting"
+      },
+      "notices": {
+        "created": {
+          "title": "Your workspace is ready",
+          "description": "You are now in it."
+        },
+        "joined": {
+          "title": "You joined the workspace",
+          "description": "You are now in it."
+        },
+        "copying": {
+          "title": "Mailbox connected",
+          "description": "Your recent mail is on its way and appears here by itself."
+        },
+        "saved": {
+          "title": "Mailbox connected",
+          "description": "Relay copies its mail as soon as this provider is supported."
+        }
+      }
     }
   },
   "inbox": {
@@ -785,7 +888,7 @@
       "doneHint": "Relay also checks on its own about every 30 seconds."
     },
     "noMailboxTitle": "No mailbox in this workspace",
-    "noMailboxDescription": "Choose another workspace to read its mail.",
+    "noMailboxDescription": "Connect a mailbox to read its mail here.",
     "sections": {
       "inbox": {
         "title": "Inbox",
@@ -954,7 +1057,8 @@
         "attachment": ".pdf"
       },
       "summary": "{field} {operator} “{value}”"
-    }
+    },
+    "connectMailbox": "Connect a mailbox"
   },
   "emails": {
     "shared": {

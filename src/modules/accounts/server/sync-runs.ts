@@ -117,6 +117,13 @@ export async function completeSyncRun(
     .where(eq(mailbox.id, lease.mailboxId))
 }
 
+export async function announceMail(tx: DatabaseTransaction, mailboxId: string) {
+  await tx
+    .update(mailbox)
+    .set({ mailChangedAt: new Date() })
+    .where(eq(mailbox.id, mailboxId))
+}
+
 export async function startMailChecks(
   tx: DatabaseTransaction,
   mailboxId: string,
@@ -124,7 +131,7 @@ export async function startMailChecks(
 ) {
   await tx
     .update(mailbox)
-    .set({ syncCursor, nextCheckAt: null })
+    .set({ syncCursor, nextCheckAt: null, mailChangedAt: new Date() })
     .where(eq(mailbox.id, mailboxId))
 }
 

@@ -493,8 +493,8 @@
       "portBefore": "Il écoute sur le port",
       "portLabel": "Port",
       "afterPorts": {
-        "993": " ou ",
-        "143": "."
+        "143": ".",
+        "993": " ou "
       },
       "usernameBefore": "Mon identifiant est",
       "usernameAfter": ".",
@@ -737,7 +737,14 @@
       }
     },
     "errors": {
-      "switchFailed": "L’espace n’a pas pu s’ouvrir. Réessayez."
+      "switchFailed": "L’espace n’a pas pu s’ouvrir. Réessayez.",
+      "invalidInput": "Vérifiez les champs signalés.",
+      "createFailed": "L’espace n’a pas été créé. Réessayez.",
+      "joinFailed": "Vous n’avez pas pu rejoindre cet espace. Réessayez.",
+      "connectFailed": "La boîte n’a pas été connectée. Réessayez.",
+      "mailProviderNotReady": "Relay ne peut pas ouvrir ce type de boîte pour le moment. Réessayez plus tard.",
+      "mailServerUnreachable": "Le serveur de messagerie ne répond pas. Réessayez dans quelques minutes.",
+      "tooManyAttempts": "Trop de tentatives. Attendez 15 minutes, puis réessayez."
     },
     "allFolders": "Afficher les {count} dossiers",
     "fewerFolders": "Afficher moins de dossiers",
@@ -757,6 +764,102 @@
         "accessLost": "Accès à la boîte perdu"
       },
       "hint": "Relay travaille en arrière-plan. Vous pouvez continuer à lire vos e-mails."
+    },
+    "validation": {
+      "workspaceNameRequired": "Donnez un nom à l’espace.",
+      "workspaceNameTooLong": "Utilisez {workspaceNameMax} caractères au maximum.",
+      "addressInvalid": "Utilisez au moins {addressMin} lettres ou chiffres. Les tirets sont permis entre eux.",
+      "addressTaken": "Cette adresse est prise. Choisissez-en une autre.",
+      "logoInvalid": "Choisissez un avatar ou importez une autre image.",
+      "codeIncomplete": "Saisissez les {codeLength} chiffres.",
+      "codeInvalid": "Ce code ne correspond à aucune invitation pour votre adresse.",
+      "codeLocked": "Trop de codes erronés. Demandez une nouvelle invitation à votre équipe.",
+      "mailAddressInvalid": "Saisissez une adresse e-mail complète.",
+      "mailProviderRequired": "Choisissez l’entreprise qui distribue ces e-mails.",
+      "mailboxAlreadyConnected": "Quelqu’un a déjà connecté cette boîte dans cet espace. Utilisez une autre adresse.",
+      "mailboxNameTooLong": "Utilisez {mailboxNameMax} caractères au maximum.",
+      "mailServerInvalid": "Saisissez un nom de serveur, comme imap.exemple.com.",
+      "mailServerUnreachable": "Ce serveur ne répond pas. Vérifiez son nom et son port.",
+      "mailServerInsecure": "Ce serveur n’a pas pu prouver son identité, votre mot de passe n’a donc pas été envoyé. Vérifiez son nom.",
+      "mailUsernameInvalid": "Saisissez un identifiant valide.",
+      "mailPasswordRequired": "Saisissez le mot de passe de cette boîte.",
+      "mailLoginRejected": "Le serveur a refusé ce mot de passe. Beaucoup de fournisseurs exigent ici un mot de passe d’application."
+    },
+    "setup": {
+      "open": "Ajouter un espace ou une boîte",
+      "close": "Fermer",
+      "cancel": "Annuler",
+      "create": {
+        "title": "Nouvel espace",
+        "summary": "Donnez à une équipe son propre espace",
+        "nameLabel": "Nom de l’espace",
+        "namePlaceholder": "Nom de l’espace",
+        "addressLabel": "Adresse :",
+        "addressPlaceholder": "votre-entreprise",
+        "connectNext": "Connecter une boîte ensuite",
+        "submit": "Créer l’espace",
+        "pending": "Création"
+      },
+      "join": {
+        "title": "Rejoindre un espace",
+        "summary": "Utilisez le code de votre invitation",
+        "codeLabel": "Saisissez votre code d’invitation",
+        "hint": "Il se trouve dans l’e-mail que votre équipe a envoyé à {email}.",
+        "submit": "Rejoindre l’espace",
+        "pending": "Entrée en cours"
+      },
+      "connect": {
+        "title": "Connecter une boîte",
+        "summary": "Gmail, Outlook, Yahoo ou un serveur IMAP",
+        "addressLabel": "Adresse e-mail",
+        "addressPlaceholder": "vous@exemple.com",
+        "nameLabel": "Nom de la boîte",
+        "namePlaceholder": "Ajoutez un nom, comme Travail (facultatif)",
+        "providerLabel": "Fournisseur",
+        "rangeLabel": "E-mails à copier",
+        "ranges": {
+          "everything": {
+            "label": "Tous les e-mails",
+            "description": "D’abord les 90 derniers jours, puis les anciens"
+          },
+          "recent": {
+            "label": "90 derniers jours",
+            "description": "Les anciens restent chez votre fournisseur"
+          }
+        },
+        "status": {
+          "idle": "Écrivez une adresse et Relay trouve son fournisseur.",
+          "waiting": "Vous pouvez déjà connecter {provider}. Relay ne peut pas encore copier ses e-mails et commencera de lui-même dès que possible."
+        },
+        "passwordLabel": {
+          "yahoo": "Mot de passe d’application",
+          "imap": "Mot de passe"
+        },
+        "serverPlaceholder": "imap.{domain}",
+        "serverHint": "Laissez vide et Relay le cherche.",
+        "readOnly": "Relay peut seulement lire cette boîte.",
+        "sealed": "Votre mot de passe est conservé chiffré.",
+        "submit": "Connecter la boîte",
+        "pending": "Connexion"
+      },
+      "notices": {
+        "created": {
+          "title": "Votre espace est prêt",
+          "description": "Vous y êtes."
+        },
+        "joined": {
+          "title": "Vous avez rejoint l’espace",
+          "description": "Vous y êtes."
+        },
+        "copying": {
+          "title": "Boîte connectée",
+          "description": "Vos e-mails récents arrivent et s’afficheront ici d’eux-mêmes."
+        },
+        "saved": {
+          "title": "Boîte connectée",
+          "description": "Relay copiera ses e-mails dès que ce fournisseur sera pris en charge."
+        }
+      }
     }
   },
   "inbox": {
@@ -785,7 +888,7 @@
       "doneHint": "Relay vérifie aussi tout seul toutes les 30 secondes environ."
     },
     "noMailboxTitle": "Aucune boîte dans cet espace",
-    "noMailboxDescription": "Choisissez un autre espace pour lire son courrier.",
+    "noMailboxDescription": "Connectez une boîte pour lire ses e-mails ici.",
     "sections": {
       "inbox": {
         "title": "Boîte de réception",
@@ -954,7 +1057,8 @@
         "attachment": ".pdf"
       },
       "summary": "{field} {operator} « {value} »"
-    }
+    },
+    "connectMailbox": "Connecter une boîte"
   },
   "emails": {
     "shared": {

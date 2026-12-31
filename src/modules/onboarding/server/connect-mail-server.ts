@@ -1,40 +1,23 @@
 import "server-only"
 import { errorCode } from "@/lib/error-code"
-import {
-  canSealSecrets,
-  connectMailbox,
-  takeConnectionAttempt,
-  type MailboxActor,
-} from "@/modules/accounts/server"
+import type { MailboxActor } from "@/modules/accounts/server"
 import type {
   OnboardingActionResult,
   OnboardingFieldErrors,
 } from "@/modules/onboarding/@types"
 import {
-  ACCESS_METHODS,
-  DEFAULT_IMAP_PORT,
-  YAHOO_IMAP_HOST,
-} from "@/modules/onboarding/constants/mail-access"
-import {
   ONBOARDING_ERROR_MESSAGES,
   ONBOARDING_VALIDATION_MESSAGES,
 } from "@/modules/onboarding/constants/steps"
 import type { ConnectMailServerValues } from "@/modules/onboarding/validators/connect-mail-server"
-import { verifyImapLogin } from "@/server/providers/imap"
+import { connectWithPassword } from "./connect-with-password"
 import { linkMailbox } from "./mailbox-link"
 import type { MailChoice } from "./require-mail-choice"
 
-function resolveLogin(choice: MailChoice, values: ConnectMailServerValues) {
-  if (choice.provider !== "yahoo") {
-    return { ...values, port: Number(values.port) }
-  }
-  return {
-    host: YAHOO_IMAP_HOST,
-    port: Number(DEFAULT_IMAP_PORT),
-    username: choice.address,
-    password: values.password.replace(/\s/g, ""),
-  }
-}
+type Refusal = Exclude<
+  Awaited<ReturnType<typeof connectWithPassword>>["status"],
+  "connected"
+>
 
 function invalidFields(
   fieldErrors: OnboardingFieldErrors
@@ -46,14 +29,29 @@ function invalidFields(
   }
 }
 
-function describeFailure(
+function describeRefusal(
   choice: MailChoice,
-  status: "rejected" | "unreachable" | "insecure"
+  status: Refusal
 ): OnboardingActionResult {
-  if (status === "rejected") {
-    return invalidFields({
-      password: [ONBOARDING_VALIDATION_MESSAGES.mailLoginRejected],
-    })
+  switch (status) {
+    case "unsupported":
+      return { ok: false, message: ONBOARDING_ERROR_MESSAGES.generic }
+    case "not-ready":
+      return {
+        ok: false,
+        message: ONBOARDING_ERROR_MESSAGES.mailProviderNotReady,
+      }
+    case "too-many-attempts":
+      return { ok: false, message: ONBOARDING_ERROR_MESSAGES.tooManyAttempts }
+    case "already-connected":
+      return {
+        ok: false,
+        message: ONBOARDING_ERROR_MESSAGES.mailboxAlreadyConnected,
+      }
+    case "rejected":
+      return invalidFields({
+        password: [ONBOARDING_VALIDATION_MESSAGES.mailLoginRejected],
+      })
   }
   if (choice.provider === "yahoo") {
     return {
@@ -75,38 +73,10 @@ export async function connectMailServer(
   choice: MailChoice,
   values: ConnectMailServerValues
 ): Promise<OnboardingActionResult> {
-  if (ACCESS_METHODS[choice.provider] !== "password") {
-    return { ok: false, message: ONBOARDING_ERROR_MESSAGES.generic }
-  }
-
-  if (!canSealSecrets()) {
-    return {
-      ok: false,
-      message: ONBOARDING_ERROR_MESSAGES.mailProviderNotReady,
-    }
-  }
-
   try {
-    if (!(await takeConnectionAttempt(actor.userId))) {
-      return { ok: false, message: ONBOARDING_ERROR_MESSAGES.tooManyAttempts }
-    }
-
-    const login = resolveLogin(choice, values)
-    const verified = await verifyImapLogin(login)
-    if (verified.status !== "accepted") {
-      return describeFailure(choice, verified.status)
-    }
-
-    const connected = await connectMailbox(actor, {
-      ...choice,
-      secret: { kind: "password", ...login },
-      scopes: [],
-    })
-    if (connected.status === "already-connected") {
-      return {
-        ok: false,
-        message: ONBOARDING_ERROR_MESSAGES.mailboxAlreadyConnected,
-      }
+    const connected = await connectWithPassword(actor, choice, values)
+    if (connected.status !== "connected") {
+      return describeRefusal(choice, connected.status)
     }
     await linkMailbox(actor.userId, connected.mailboxId)
     return { ok: true, data: undefined }

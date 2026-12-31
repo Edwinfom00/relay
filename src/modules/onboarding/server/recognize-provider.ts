@@ -3,7 +3,7 @@ import {
   MAIL_PROVIDERS,
   type MailProvider,
 } from "@/components/shared/mail-provider-icon"
-import type { ProviderRecognition } from "@/modules/onboarding/@types"
+import type { ProviderRecognition } from "@/lib/mail-recognition"
 import {
   MAIL_HOST_SUFFIXES,
   PERSONAL_MAIL_DOMAINS,

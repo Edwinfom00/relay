@@ -2,6 +2,7 @@ import "server-only"
 import { db } from "@/db"
 import { CodedError, errorCode } from "@/lib/error-code"
 import {
+  announceMail,
   claimSyncRun,
   completeSyncRun,
   loseMailAccess,
@@ -134,6 +135,7 @@ async function copyRecent(context: SyncContext): Promise<SyncStep> {
       readyAt: run.readyAt ?? (isReady ? new Date() : null),
     })
     await storeMessages(tx, run, batch)
+    if (isReady && !run.readyAt) await announceMail(tx, run.mailboxId)
   })
   return { status: "advanced", pauseMs: isReady ? RECENT_PAUSE_MS : 0 }
 }

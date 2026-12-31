@@ -1,4 +1,3 @@
-import type { MailProvider } from "../../../components/shared/mail-provider-icon"
 import type {
   ONBOARDING_ERROR_MESSAGES,
   ONBOARDING_STEPS,
@@ -26,11 +25,6 @@ export type OnboardingActionResult<TData = undefined> =
       message: OnboardingErrorMessageKey
       fieldErrors?: OnboardingFieldErrors
     }
-
-export type ProviderRecognition =
-  | { status: "found"; provider: MailProvider }
-  | { status: "no-mail" }
-  | { status: "unknown" }
 
 export type DialCity = {
   timeZone: string

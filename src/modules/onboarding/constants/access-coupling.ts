@@ -1,4 +1,4 @@
-import type { AccessMethod } from "@/modules/onboarding/constants/mail-access"
+import type { AccessMethod } from "@/lib/mail-access"
 
 export const COUPLING_TEETH = 6
 

@@ -12,6 +12,7 @@ export {
 export { listJoinedWorkspaces } from "./joined-workspaces"
 export {
   checkWorkspaceAddress,
+  createOrganization,
   getFirstOrganization,
   saveFirstOrganization,
 } from "./organization-workspace"

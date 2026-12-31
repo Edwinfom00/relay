@@ -1,7 +1,7 @@
 import { CheckIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Spinner } from "@/components/ui/spinner"
-import type { useWorkspaceAddress } from "@/modules/onboarding/hooks/use-workspace-address"
+import type { useWorkspaceAddress } from "@/hooks/use-workspace-address"
 
 type CreateHintProps = {
   address: string

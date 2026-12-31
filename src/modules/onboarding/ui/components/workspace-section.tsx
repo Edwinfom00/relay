@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl"
 import type { MascotMood } from "@/components/shared/envelope-mascot"
+import { useWorkspaceAddress } from "@/hooks/use-workspace-address"
 import { INVITATION_CODE_LENGTH } from "@/lib/invitation-code"
 import { PLATE_GAZE_RANGE } from "@/modules/onboarding/constants/workspace-wall"
 import { useChooseWorkspace } from "@/modules/onboarding/hooks/use-choose-workspace"
-import { useWorkspaceAddress } from "@/modules/onboarding/hooks/use-workspace-address"
+import { checkWorkspaceAddressAction } from "@/modules/onboarding/server/actions"
 import { CreateHint } from "@/modules/onboarding/ui/components/create-hint"
 import { MascotPlate } from "@/modules/onboarding/ui/components/mascot-plate"
 import { StampDesigner } from "@/modules/onboarding/ui/components/stamp-designer"
@@ -36,7 +37,12 @@ export function WorkspaceSection({
   const workspace = useChooseWorkspace(defaultValues)
   const { choice, organizationName, address, invitationCode, isPending, form } =
     workspace
-  const availability = useWorkspaceAddress(address, choice === "create")
+  const availability = useWorkspaceAddress({
+    address,
+    isActive: choice === "create",
+    scope: "first",
+    check: checkWorkspaceAddressAction,
+  })
   const { errors } = form.formState
   const hasError = !!workspace.formError || !!errors.invitationCode
 

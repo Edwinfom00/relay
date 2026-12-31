@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl"
-import type { PasswordMailProvider } from "@/modules/onboarding/constants/mail-access"
+import type { PasswordMailProvider } from "@/lib/mail-access"
 import type { useConnectMailServer } from "@/modules/onboarding/hooks/use-connect-mail-server"
 import { useOnboardingMessage } from "@/modules/onboarding/hooks/use-onboarding-message"
 import { AccessActions } from "@/modules/onboarding/ui/components/access-actions"

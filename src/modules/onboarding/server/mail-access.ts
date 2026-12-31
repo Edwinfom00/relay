@@ -6,7 +6,7 @@ import {
   DEFAULT_IMAP_PORT,
   IMAP_PORTS,
   YAHOO_IMAP_HOST,
-} from "@/modules/onboarding/constants/mail-access"
+} from "@/lib/mail-access"
 import type { ConnectMailServerValues } from "@/modules/onboarding/validators/connect-mail-server"
 import { lookUpImapServer } from "@/server/providers/mail-routing"
 import type { MailChoice } from "./require-mail-choice"

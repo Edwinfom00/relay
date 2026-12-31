@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl"
 import {
   YAHOO_SECURITY_URL,
   type PasswordMailProvider,
-} from "@/modules/onboarding/constants/mail-access"
+} from "@/lib/mail-access"
 
 type PasswordHintProps = {
   provider: PasswordMailProvider

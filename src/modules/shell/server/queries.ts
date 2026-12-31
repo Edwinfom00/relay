@@ -15,6 +15,7 @@ import type { Shell } from "@/modules/shell/@types"
 import { SETUP_ROUTE, SIDEBAR_COOKIE } from "@/modules/shell/constants"
 import { PERSONAL_WORKSPACE_TYPE } from "@/modules/workspaces/constants"
 import { listJoinedWorkspaces } from "@/modules/workspaces/server"
+import { SYNCED_PROVIDERS } from "@/server/providers/mailbox-source"
 
 export async function getSidebarDefaultOpen() {
   const cookieStore = await cookies()
@@ -60,5 +61,6 @@ export async function getShell(): Promise<Shell> {
     counts,
     sync: sync ?? null,
     lastMailChange,
+    copiedProviders: SYNCED_PROVIDERS,
   }
 }

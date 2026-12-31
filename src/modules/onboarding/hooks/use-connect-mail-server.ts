@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 import { useApplyFieldErrors } from "@/hooks/use-apply-field-errors"
 import type { OnboardingErrorMessageKey } from "@/modules/onboarding/@types"
-import type { ImapPort } from "@/modules/onboarding/constants/mail-access"
+import type { ImapPort } from "@/lib/mail-access"
 import { connectMailServerAction } from "@/modules/onboarding/server/actions"
 import {
   connectMailServerSchema,

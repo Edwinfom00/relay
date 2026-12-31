@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl"
-import type { OAuthMailProvider } from "@/modules/onboarding/constants/mail-access"
+import type { OAuthMailProvider } from "@/lib/mail-access"
 import type { useRequestAccess } from "@/modules/onboarding/hooks/use-request-access"
 import { AccessActions } from "@/modules/onboarding/ui/components/access-actions"
 import { SentenceAddress } from "@/modules/onboarding/ui/components/sentence-address"

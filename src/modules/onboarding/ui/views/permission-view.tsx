@@ -2,7 +2,7 @@ import { getMailbox } from "@/modules/accounts/server"
 import {
   ACCESS_ISSUE_PARAM,
   ACCESS_ISSUES,
-} from "@/modules/onboarding/constants/mail-access"
+} from "@/lib/mail-access"
 import {
   hasGoogleSignIn,
   suggestMailServer,

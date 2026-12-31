@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl"
-import { IMAP_PORTS } from "@/modules/onboarding/constants/mail-access"
+import { IMAP_PORTS } from "@/lib/mail-access"
 import type { useConnectMailServer } from "@/modules/onboarding/hooks/use-connect-mail-server"
 import { OnboardingFieldError } from "@/modules/onboarding/ui/components/onboarding-field-error"
 import { SentenceChoice } from "@/modules/onboarding/ui/components/sentence-choice"

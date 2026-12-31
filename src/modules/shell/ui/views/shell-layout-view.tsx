@@ -11,6 +11,7 @@ import {
 import { AppSidebar } from "@/modules/shell/ui/components/app-sidebar"
 import { MobileBar } from "@/modules/shell/ui/components/mobile-bar"
 import { NewMailListener } from "@/modules/shell/ui/components/new-mail-listener"
+import { WorkspaceSetup } from "@/modules/shell/ui/components/workspace-setup"
 
 type ShellLayoutViewProps = {
   children: React.ReactNode
@@ -43,6 +44,12 @@ export async function ShellLayoutView({ children }: ShellLayoutViewProps) {
         <MobileBar />
         {children}
       </SidebarInset>
+      <WorkspaceSetup
+        workspaces={shell.workspaces}
+        activeWorkspaceId={shell.activeWorkspaceId}
+        copiedProviders={shell.copiedProviders}
+        email={shell.user.email}
+      />
     </SidebarProvider>
   )
 }

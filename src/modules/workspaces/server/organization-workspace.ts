@@ -72,13 +72,13 @@ export async function getFirstOrganization(userId: string) {
   return workspace
 }
 
-async function createFirstOrganization(
+async function insertOrganization(
   userId: string,
+  workspaceId: string,
   details: OrganizationDetails
 ) {
   await db.transaction(async (tx) => {
     const createdAt = new Date()
-    const workspaceId = firstOrganizationId(userId)
     const created = await tx
       .insert(organization)
       .values({
@@ -109,7 +109,9 @@ export async function saveFirstOrganization(
 
   try {
     const existing = await getFirstOrganization(userId)
-    if (!existing) await createFirstOrganization(userId, details)
+    if (!existing) {
+      await insertOrganization(userId, firstOrganizationId(userId), details)
+    }
 
     const workspace = existing ?? (await getFirstOrganization(userId))
     if (!workspace) throw new Error("The organization could not be created")
@@ -127,7 +129,26 @@ export async function saveFirstOrganization(
   }
 }
 
-export async function checkWorkspaceAddress(userId: string, address: string) {
+export async function createOrganization(
+  userId: string,
+  details: OrganizationDetails
+): Promise<SaveOrganizationResult> {
+  if (isReservedAddress(details.slug)) return { status: "address-taken" }
+
+  const workspaceId = generateId()
+  try {
+    await insertOrganization(userId, workspaceId, details)
+    return { status: "saved", workspaceId }
+  } catch (error) {
+    if (isUniqueViolation(error)) return { status: "address-taken" }
+    throw error
+  }
+}
+
+export async function checkWorkspaceAddress(
+  address: string,
+  firstOwnerId?: string
+) {
   const base = addressFromName(
     address.slice(0, WORKSPACE_ADDRESS_MAX_LENGTH - SUGGESTION_SUFFIX_LENGTH)
   )
@@ -136,7 +157,9 @@ export async function checkWorkspaceAddress(userId: string, address: string) {
     .from(organization)
     .where(
       and(
-        ne(organization.id, firstOrganizationId(userId)),
+        firstOwnerId
+          ? ne(organization.id, firstOrganizationId(firstOwnerId))
+          : undefined,
         or(eq(organization.slug, address), like(organization.slug, `${base}-%`))
       )
     )

@@ -8,13 +8,13 @@ import { z } from "zod"
 import { auth } from "@/lib/auth"
 import { errorCode } from "@/lib/error-code"
 import { mailDomain } from "@/lib/mail-domain"
+import type { ProviderRecognition } from "@/lib/mail-recognition"
 import { requireVerifiedSession } from "@/lib/session"
 import { isWorkspaceAddress } from "@/lib/workspace-address"
 import { dispatchFirstSync, requestFirstSync } from "@/modules/accounts/server"
 import type {
   ImportState,
   OnboardingActionResult,
-  ProviderRecognition,
 } from "@/modules/onboarding/@types"
 import { OPENABLE_STATUSES } from "@/lib/sorting-line"
 import {
@@ -148,7 +148,7 @@ export async function checkWorkspaceAddressAction(input: unknown) {
   if (typeof input !== "string" || !isWorkspaceAddress(input)) {
     return { isAvailable: false, suggestion: undefined }
   }
-  return checkWorkspaceAddress(user.id, input)
+  return checkWorkspaceAddress(input, user.id)
 }
 
 export async function recognizeProviderAction(

@@ -5,8 +5,48 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 import { auth } from "@/lib/auth"
 import type { AuthActionResult } from "@/modules/auth/@types"
-import { AUTH_ERROR_MESSAGES, AUTH_ROUTES } from "@/modules/auth/constants"
+import {
+  AUTH_API_PATHS,
+  AUTH_ERROR_MESSAGES,
+  AUTH_ROUTES,
+} from "@/modules/auth/constants"
+import { signInSchema } from "@/modules/auth/validators/sign-in"
+import { signUpSchema } from "@/modules/auth/validators/sign-up"
 import { socialSignInSchema } from "@/modules/auth/validators/social-sign-in"
+import { postToAuth } from "./auth-request"
+import {
+  responseFailure,
+  unexpectedFailure,
+  validationFailure,
+} from "./errors"
+
+export async function signInAction(input: unknown): Promise<AuthActionResult> {
+  const parsed = signInSchema.safeParse(input)
+  if (!parsed.success) return validationFailure(parsed.error)
+
+  try {
+    const response = await postToAuth(AUTH_API_PATHS.signInEmail, parsed.data)
+    if (!response.ok) return await responseFailure(response)
+  } catch (error) {
+    return unexpectedFailure(error)
+  }
+
+  redirect(AUTH_ROUTES.afterSignIn)
+}
+
+export async function signUpAction(input: unknown): Promise<AuthActionResult> {
+  const parsed = signUpSchema.safeParse(input)
+  if (!parsed.success) return validationFailure(parsed.error)
+
+  try {
+    const response = await postToAuth(AUTH_API_PATHS.signUpEmail, parsed.data)
+    if (!response.ok) return await responseFailure(response)
+  } catch (error) {
+    return unexpectedFailure(error)
+  }
+
+  redirect(AUTH_ROUTES.afterSignIn)
+}
 
 export async function socialSignInAction(
   input: unknown

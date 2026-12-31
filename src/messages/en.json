@@ -8,6 +8,18 @@
     "error": {
       "title": "Something went wrong",
       "retry": "Try again"
+    },
+    "loading": "Loading",
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password",
+      "strength": {
+        "label": "Password strength:",
+        "weak": "Weak",
+        "fair": "Fair",
+        "good": "Good",
+        "strong": "Strong"
+      }
     }
   },
   "site": {
@@ -42,10 +54,94 @@
     }
   },
   "auth": {
+    "showcase": {
+      "title": "Many inboxes in, one clear line out",
+      "description": "Relay gathers the email accounts you already have and sorts what comes in.",
+      "promise": "AI sorts and drafts. You decide what happens next.",
+      "sources": {
+        "gmail": "Gmail",
+        "outlook": "Outlook",
+        "yahoo": "Yahoo",
+        "imap": "IMAP"
+      },
+      "labels": {
+        "reply": "Needs a reply",
+        "invoice": "Invoice",
+        "later": "Read later",
+        "followUp": "Follow up"
+      }
+    },
+    "shared": {
+      "nameLabel": "Name",
+      "namePlaceholder": "Ada Martin",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "socialDivider": "or use your email",
+      "providers": {
+        "google": "Continue with Google",
+        "github": "Continue with GitHub"
+      },
+      "home": "Relay home"
+    },
+    "signIn": {
+      "metaTitle": "Sign in",
+      "title": "Welcome back",
+      "description": "Sign in to open your workspace.",
+      "submit": "Sign in",
+      "pending": "Signing in",
+      "footerPrompt": "New to Relay?",
+      "footerAction": "Create an account"
+    },
+    "signUp": {
+      "metaTitle": "Create an account",
+      "title": "Create your account",
+      "description": "Your mailboxes stay where they are.",
+      "passwordHint": "At least {passwordMin} characters.",
+      "submit": "Create account",
+      "pending": "Creating account",
+      "footerPrompt": "Already have an account?",
+      "footerAction": "Sign in"
+    },
+    "redirect": {
+      "metaTitle": "Opening your workspace",
+      "title": "Opening your workspace",
+      "description": "This only takes a moment."
+    },
+    "failure": {
+      "title": "This page didn't load",
+      "description": "Check your connection, then try again.",
+      "retry": "Try again",
+      "signIn": "Go to sign in"
+    },
     "errors": {
       "providerInvalid": "Choose Google or GitHub to continue.",
       "socialSignInFailed": "We couldn't start the sign-in. Try again.",
-      "signOutFailed": "We couldn't sign you out. Try again."
+      "signOutFailed": "We couldn't sign you out. Try again.",
+      "socialCallbackFailed": "The sign-in wasn't completed. Try again or use your email.",
+      "accountNotLinked": "An account with this email already exists. Sign in with the method you used first.",
+      "invalidInput": "Check the highlighted fields.",
+      "invalidCredentials": "The email or password is incorrect.",
+      "emailTaken": "This email already has an account. Sign in instead.",
+      "rateLimited": "Too many attempts. Wait a moment, then try again.",
+      "generic": "We couldn't complete the request. Try again."
+    },
+    "validation": {
+      "nameRequired": "Enter your name.",
+      "nameTooLong": "Use {nameMax} characters or fewer.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort": "Use at least {passwordMin} characters.",
+      "passwordTooLong": "Use {passwordMax} characters or fewer."
     }
+  },
+  "onboarding": {
+    "metaTitle": "Welcome",
+    "title": "Welcome, {name}",
+    "description": "Your personal workspace is ready.",
+    "nextTitle": "Next: connect a mailbox",
+    "nextDescription": "This step isn't available yet. You'll be able to add your first email account here.",
+    "signedInAs": "Signed in as {email}",
+    "signOut": "Sign out"
   }
 }

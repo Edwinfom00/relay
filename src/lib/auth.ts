@@ -5,12 +5,16 @@ import { nextCookies } from "better-auth/next-js"
 import { organization } from "better-auth/plugins/organization"
 import { db } from "@/db"
 import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from "@/modules/auth/constants"
+import {
   DEFAULT_WORKSPACE_TYPE,
   PERSONAL_WORKSPACE_TYPE,
   WORKSPACE_ERROR_MESSAGES,
   WORKSPACE_OWNER_ROLE,
 } from "@/modules/workspaces/constants"
-import { ensurePersonalWorkspace } from "@/modules/workspaces/server"
+import { activatePersonalWorkspace } from "@/modules/workspaces/server"
 
 const ONE_DAY_IN_SECONDS = 60 * 60 * 24
 
@@ -27,6 +31,11 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", transaction: true }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: PASSWORD_MIN_LENGTH,
+    maxPasswordLength: PASSWORD_MAX_LENGTH,
+  },
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -51,12 +60,9 @@ export const auth = betterAuth({
   databaseHooks: {
     session: {
       create: {
-        before: async (session) => ({
-          data: {
-            ...session,
-            activeOrganizationId: await ensurePersonalWorkspace(session.userId),
-          },
-        }),
+        after: async (session) => {
+          await activatePersonalWorkspace(session.id, session.userId)
+        },
       },
     },
   },

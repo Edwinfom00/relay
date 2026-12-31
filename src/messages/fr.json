@@ -8,6 +8,18 @@
     "error": {
       "title": "Une erreur est survenue",
       "retry": "Réessayer"
+    },
+    "loading": "Chargement",
+    "password": {
+      "show": "Afficher le mot de passe",
+      "hide": "Masquer le mot de passe",
+      "strength": {
+        "label": "Sécurité du mot de passe :",
+        "weak": "Faible",
+        "fair": "Moyen",
+        "good": "Bon",
+        "strong": "Fort"
+      }
     }
   },
   "site": {
@@ -42,10 +54,94 @@
     }
   },
   "auth": {
+    "showcase": {
+      "title": "Plusieurs boîtes mail, une seule ligne claire",
+      "description": "Relay réunit les comptes e-mail que vous avez déjà et trie ce qui arrive.",
+      "promise": "L’IA trie et rédige. Vous décidez de la suite.",
+      "sources": {
+        "gmail": "Gmail",
+        "outlook": "Outlook",
+        "yahoo": "Yahoo",
+        "imap": "IMAP"
+      },
+      "labels": {
+        "reply": "À répondre",
+        "invoice": "Facture",
+        "later": "À lire",
+        "followUp": "À relancer"
+      }
+    },
+    "shared": {
+      "nameLabel": "Nom",
+      "namePlaceholder": "Ada Martin",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "vous@exemple.com",
+      "passwordLabel": "Mot de passe",
+      "socialDivider": "ou avec votre e-mail",
+      "providers": {
+        "google": "Continuer avec Google",
+        "github": "Continuer avec GitHub"
+      },
+      "home": "Accueil Relay"
+    },
+    "signIn": {
+      "metaTitle": "Connexion",
+      "title": "Bon retour",
+      "description": "Connectez-vous pour ouvrir votre espace.",
+      "submit": "Se connecter",
+      "pending": "Connexion en cours",
+      "footerPrompt": "Nouveau sur Relay ?",
+      "footerAction": "Créer un compte"
+    },
+    "signUp": {
+      "metaTitle": "Créer un compte",
+      "title": "Créez votre compte",
+      "description": "Vos boîtes mail restent où elles sont.",
+      "passwordHint": "Au moins {passwordMin} caractères.",
+      "submit": "Créer un compte",
+      "pending": "Création du compte",
+      "footerPrompt": "Vous avez déjà un compte ?",
+      "footerAction": "Se connecter"
+    },
+    "redirect": {
+      "metaTitle": "Ouverture de votre espace",
+      "title": "Ouverture de votre espace",
+      "description": "Cela ne prend qu’un instant."
+    },
+    "failure": {
+      "title": "Cette page ne s’est pas chargée",
+      "description": "Vérifiez votre connexion, puis réessayez.",
+      "retry": "Réessayer",
+      "signIn": "Aller à la connexion"
+    },
     "errors": {
       "providerInvalid": "Choisissez Google ou GitHub pour continuer.",
       "socialSignInFailed": "Impossible de lancer la connexion. Réessayez.",
-      "signOutFailed": "Impossible de vous déconnecter. Réessayez."
+      "signOutFailed": "Impossible de vous déconnecter. Réessayez.",
+      "socialCallbackFailed": "La connexion n’a pas abouti. Réessayez ou utilisez votre e-mail.",
+      "accountNotLinked": "Un compte existe déjà avec cet e-mail. Connectez-vous avec la méthode utilisée la première fois.",
+      "invalidInput": "Vérifiez les champs signalés.",
+      "invalidCredentials": "L’e-mail ou le mot de passe est incorrect.",
+      "emailTaken": "Cet e-mail a déjà un compte. Connectez-vous.",
+      "rateLimited": "Trop de tentatives. Patientez un instant, puis réessayez.",
+      "generic": "La demande n’a pas abouti. Réessayez."
+    },
+    "validation": {
+      "nameRequired": "Saisissez votre nom.",
+      "nameTooLong": "Utilisez {nameMax} caractères au maximum.",
+      "emailInvalid": "Saisissez une adresse e-mail valide.",
+      "passwordRequired": "Saisissez votre mot de passe.",
+      "passwordTooShort": "Utilisez au moins {passwordMin} caractères.",
+      "passwordTooLong": "Utilisez {passwordMax} caractères au maximum."
     }
+  },
+  "onboarding": {
+    "metaTitle": "Bienvenue",
+    "title": "Bienvenue, {name}",
+    "description": "Votre espace personnel est prêt.",
+    "nextTitle": "Ensuite : connecter une boîte mail",
+    "nextDescription": "Cette étape n’est pas encore disponible. Vous pourrez ajouter ici votre premier compte e-mail.",
+    "signedInAs": "Connecté avec {email}",
+    "signOut": "Se déconnecter"
   }
 }

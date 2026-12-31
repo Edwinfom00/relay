@@ -2,7 +2,7 @@ import "server-only"
 import { generateId } from "better-auth"
 import { and, eq } from "drizzle-orm"
 import { db } from "@/db"
-import { member, organization, user } from "@/db/auth-schema"
+import { member, organization, session, user } from "@/db/auth-schema"
 import {
   PERSONAL_WORKSPACE_TYPE,
   WORKSPACE_OWNER_ROLE,
@@ -61,11 +61,22 @@ async function createPersonalWorkspace(userId: string) {
   })
 }
 
-export async function ensurePersonalWorkspace(userId: string) {
+async function ensurePersonalWorkspace(userId: string) {
   const workspaceId =
     (await findPersonalWorkspaceId(userId)) ??
     (await createPersonalWorkspace(userId)) ??
     (await findPersonalWorkspaceId(userId))
   if (!workspaceId) throw new Error("Personal workspace could not be created")
   return workspaceId
+}
+
+export async function activatePersonalWorkspace(
+  sessionId: string,
+  userId: string
+) {
+  const workspaceId = await ensurePersonalWorkspace(userId)
+  await db
+    .update(session)
+    .set({ activeOrganizationId: workspaceId })
+    .where(eq(session.id, sessionId))
 }

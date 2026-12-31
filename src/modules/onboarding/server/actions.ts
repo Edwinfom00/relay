@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { getLocale } from "next-intl/server"
 import { z } from "zod"
 import { auth } from "@/lib/auth"
+import { errorCode } from "@/lib/error-code"
 import { mailDomain } from "@/lib/mail-domain"
 import { requireVerifiedSession } from "@/lib/session"
 import { isWorkspaceAddress } from "@/lib/workspace-address"
@@ -23,6 +24,7 @@ import {
 } from "@/modules/onboarding/validators/choose-provider"
 import { chooseWorkspaceSchema } from "@/modules/onboarding/validators/choose-workspace"
 import { completeProfileSchema } from "@/modules/onboarding/validators/complete-profile"
+import { connectMailServerSchema } from "@/modules/onboarding/validators/connect-mail-server"
 import { savePreferences } from "@/modules/preferences/server"
 import {
   activateWorkspace,
@@ -30,9 +32,13 @@ import {
   ensurePersonalWorkspace,
   saveFirstOrganization,
 } from "@/modules/workspaces/server"
+import { connectMailServer } from "./connect-mail-server"
 import { joinWorkspace, type WorkspaceTarget } from "./join-workspace"
-import { completeStep, saveMailChoice } from "./progress"
+import { prepareAuthorization } from "./mail-authorization"
+import { releaseMailbox, releaseMailboxOutside } from "./mailbox-link"
+import { completeStep, getMailChoice, saveMailChoice } from "./progress"
 import { recognizeProvider } from "./recognize-provider"
+import { requireMailChoice } from "./require-mail-choice"
 import { requireStep } from "./require-step"
 
 function validationFailure(error: z.ZodError): OnboardingActionResult {
@@ -111,6 +117,10 @@ export async function chooseWorkspaceAction(
       }
     }
     await activateWorkspace(session.id, user.id, target.workspaceId)
+    await releaseMailboxOutside({
+      userId: user.id,
+      workspaceId: target.workspaceId,
+    })
     await completeStep(user.id, "workspace")
   } catch (error) {
     console.error("[onboarding] Workspace could not be saved", error)
@@ -145,12 +155,46 @@ export async function chooseProviderAction(
   if (!parsed.success) return validationFailure(parsed.error)
 
   try {
+    const previous = await getMailChoice(user.id)
+    const isSameChoice =
+      previous?.mailAddress === parsed.data.mailAddress &&
+      previous.mailProvider === parsed.data.mailProvider
+    if (!isSameChoice) await releaseMailbox(user.id)
     await saveMailChoice(user.id, parsed.data)
     await completeStep(user.id, "provider")
   } catch (error) {
-    console.error("[onboarding] Mail provider could not be saved", error)
+    console.error(
+      "[onboarding] Mail provider could not be saved",
+      errorCode(error)
+    )
     return { ok: false, message: ONBOARDING_ERROR_MESSAGES.generic }
   }
 
-  redirect(ONBOARDING_ROUTES.index)
+  redirect(ONBOARDING_ROUTES.permission)
+}
+
+export async function requestAccessAction(): Promise<OnboardingActionResult> {
+  const { choice } = await requireMailChoice()
+  const authorizationUrl = await prepareAuthorization(choice)
+  if (!authorizationUrl) {
+    return {
+      ok: false,
+      message: ONBOARDING_ERROR_MESSAGES.mailProviderNotReady,
+    }
+  }
+
+  redirect(authorizationUrl)
+}
+
+export async function connectMailServerAction(
+  input: unknown
+): Promise<OnboardingActionResult> {
+  const { actor, choice } = await requireMailChoice()
+  const parsed = connectMailServerSchema.safeParse(input)
+  if (!parsed.success) return validationFailure(parsed.error)
+
+  const result = await connectMailServer(actor, choice, parsed.data)
+  if (!result.ok) return result
+
+  redirect(ONBOARDING_ROUTES.permission)
 }

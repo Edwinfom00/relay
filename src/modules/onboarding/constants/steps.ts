@@ -14,17 +14,23 @@ export const ONBOARDING_ROUTES = {
   profile: "/onboarding/profile",
   workspace: "/onboarding/workspace",
   provider: "/onboarding/provider",
+  permission: "/onboarding/permission",
 } as const
 
 export const STEP_ROUTES: Partial<Record<OnboardingStep, string>> = {
   profile: ONBOARDING_ROUTES.profile,
   workspace: ONBOARDING_ROUTES.workspace,
   provider: ONBOARDING_ROUTES.provider,
+  permission: ONBOARDING_ROUTES.permission,
 }
 
 export const ONBOARDING_ERROR_MESSAGES = {
   invalidInput: "errors.invalidInput",
   generic: "errors.generic",
+  mailProviderNotReady: "errors.mailProviderNotReady",
+  mailboxAlreadyConnected: "errors.mailboxAlreadyConnected",
+  mailServerUnreachable: "errors.mailServerUnreachable",
+  tooManyAttempts: "errors.tooManyAttempts",
 } as const
 
 export const ONBOARDING_VALIDATION_MESSAGES = {
@@ -38,7 +44,12 @@ export const ONBOARDING_VALIDATION_MESSAGES = {
   logoInvalid: "validation.logoInvalid",
   mailAddressInvalid: "validation.mailAddressInvalid",
   mailProviderRequired: "validation.mailProviderRequired",
-  mailProviderUnavailable: "validation.mailProviderUnavailable",
+  mailServerInvalid: "validation.mailServerInvalid",
+  mailServerUnreachable: "validation.mailServerUnreachable",
+  mailServerInsecure: "validation.mailServerInsecure",
+  mailUsernameRequired: "validation.mailUsernameRequired",
+  mailPasswordRequired: "validation.mailPasswordRequired",
+  mailLoginRejected: "validation.mailLoginRejected",
   invitationCodeIncomplete: "validation.invitationCodeIncomplete",
   invitationCodeInvalid: "validation.invitationCodeInvalid",
   invitationCodeLocked: "validation.invitationCodeLocked",

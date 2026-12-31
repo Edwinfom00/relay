@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl"
 import type { MailProvider } from "@/components/shared/mail-provider-icon"
 import { cn } from "@/lib/utils"
-import { AVAILABLE_MAIL_PROVIDERS } from "@/modules/onboarding/constants/mail-providers"
 import {
   DEGREES_PER_SLOT,
   ORBIT_CENTER_Y,
@@ -65,6 +64,7 @@ export function ProviderOrbit({
   onSelect,
 }: ProviderOrbitProps) {
   const t = useTranslations("onboarding.provider")
+  const providerName = useTranslations("common.mailProviders")
   const wheel = useProviderWheel({ selected, isSearching, disabled, onSelect })
   const { position, isDragging, isSpinning, shownProvider } = wheel
   const wheelAngle = -position * DEGREES_PER_SLOT
@@ -124,14 +124,20 @@ export function ProviderOrbit({
                   isSelected={
                     provider === shownProvider && Math.abs(distance) <= 0.5
                   }
-                  isAvailable={AVAILABLE_MAIL_PROVIDERS.includes(provider)}
                   disabled={disabled}
                   onSelect={() => onSelect(provider)}
                 />
               )
             })}
           </div>
-          <ProviderPlanet provider={shownProvider} isSearching={isSearching} />
+          <ProviderPlanet
+            title={
+              shownProvider
+                ? providerName(shownProvider)
+                : t(isSearching ? "planet.searching" : "planet.idle")
+            }
+            caption={shownProvider ? t("planet.ready") : undefined}
+          />
         </div>
       </div>
     </div>

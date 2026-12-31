@@ -295,7 +295,7 @@
     "guideTitle": "What happens next",
     "continue": "Continue",
     "stepDone": "(done)",
-    "nextStepSoon": "Your mail provider is saved. Giving Relay access comes next, and it is not available yet.",
+    "nextStepSoon": "Your mailbox is connected. Choosing what to bring in comes next, and it is not available yet.",
     "edit": "Edit",
     "editStep": "Edit: {step}",
     "progress": "Step {current} of {total}",
@@ -418,8 +418,6 @@
       "addressBefore": "My mail lives at",
       "addressLabel": "Email address to connect",
       "addressPlaceholder": "you@example.com",
-      "available": "Ready",
-      "soon": "Soon",
       "status": {
         "idle": "Write the address you want to read in Relay.",
         "checking": "Finding out who delivers it",
@@ -430,7 +428,6 @@
           "imap": "{domain} uses its own mail server."
         },
         "picked": "You picked {provider}.",
-        "unavailable": "Relay cannot open it yet. For now, use a Gmail or Google Workspace address.",
         "noMail": "{domain} does not receive mail. Check the spelling.",
         "unknown": "We could not find out who delivers it. Pick a provider below."
       },
@@ -439,17 +436,103 @@
       "back": "Back",
       "addressAfter": ".",
       "choicesLabel": "Mail provider",
-      "choice": "{provider}, {availability}",
       "planet": {
         "idle": "Pick one above",
         "searching": "Looking it up",
-        "ready": "Ready to connect",
-        "soon": "Coming soon"
+        "ready": "Ready to connect"
+      }
+    },
+    "permission": {
+      "metaTitle": "Give access",
+      "title": "Two halves. You decide when they meet.",
+      "sentenceBefore": "Let Relay read",
+      "sentenceAfter": ".",
+      "googleSignIn": "Signing in with Google did not give Relay your mail, so Google asks you again.",
+      "approve": {
+        "gmail": "Continue to Google",
+        "outlook": "Continue to Microsoft"
+      },
+      "leaving": "Opening",
+      "serverBefore": "My server is",
+      "serverAfter": ".",
+      "serverLabel": "IMAP server",
+      "serverPlaceholder": "imap.example.com",
+      "passwordBefore": {
+        "yahoo": "My app password is",
+        "imap": "My password is"
+      },
+      "passwordAfter": ".",
+      "passwordLabel": "Password for {address}",
+      "passwordPlaceholder": {
+        "yahoo": "16 letters",
+        "imap": "your password"
+      },
+      "yahooHint": "Yahoo needs an app password, not your usual one.",
+      "yahooLink": "Create one at Yahoo",
+      "imapHint": "If your provider offers app passwords, use one here.",
+      "details": "Port {port}, signing in as {username}.",
+      "changeDetails": "Change",
+      "portBefore": "It listens on port",
+      "portLabel": "Port",
+      "afterPorts": {
+        "993": " or ",
+        "143": "."
+      },
+      "usernameBefore": "I sign in as",
+      "usernameAfter": ".",
+      "usernameLabel": "Username",
+      "usernamePlaceholder": "username",
+      "submit": "Connect",
+      "pending": "Checking",
+      "back": "Back",
+      "issues": {
+        "cancelled": "You closed the request before approving it. Nothing was shared. Try again when you are ready.",
+        "adminApproval": "Your organization must approve Relay first. Ask your {provider} administrator to allow it, then try again.",
+        "missingScope": "The box that lets Relay read your mail was not ticked. Try again and tick it, since Relay cannot show mail without it.",
+        "noMailbox": "This account has no mailbox at {provider}. Try again with another account.",
+        "alreadyConnected": "Someone in this workspace already connected this mailbox. Use another address.",
+        "failed": "The request to {provider} did not finish. Nothing was saved. Try again."
+      },
+      "connected": {
+        "title": "They fit.",
+        "sentenceAfter": "is connected.",
+        "hint": "Relay can read this mailbox. Nothing has been copied yet.",
+        "otherAccount": "You approved this account instead of {address}. To use the other one, change the address.",
+        "change": "Change address",
+        "submit": "Continue"
+      },
+      "stays": {
+        "gmail": "Stays at Google",
+        "outlook": "Stays at Microsoft",
+        "yahoo": "Stays at Yahoo",
+        "imap": "Stays on your server"
+      },
+      "staying": {
+        "originals": "The original of every message",
+        "password": "Your password, which Relay never sees",
+        "changes": "Sending, moving and deleting"
+      },
+      "comes": "Comes to Relay",
+      "coming": {
+        "messages": "Messages, folders and attachments, to read",
+        "readOnly": "A read-only key that you can take back",
+        "sealed": "Your password, encrypted and never shown again",
+        "copy": "A copy that is deleted when you disconnect"
+      },
+      "coupling": {
+        "apart": "Waiting for you",
+        "checking": "Checking the fit",
+        "refused": "Not connected",
+        "joined": "Connected"
       }
     },
     "errors": {
       "invalidInput": "Check the highlighted fields.",
-      "generic": "Your details were not saved. Try again."
+      "generic": "Your details were not saved. Try again.",
+      "mailProviderNotReady": "Relay cannot open this kind of mailbox at the moment. Your choice is saved, so you can come back later.",
+      "mailboxAlreadyConnected": "Someone in this workspace already connected this mailbox. Use another address.",
+      "mailServerUnreachable": "The mail server does not answer. Try again in a few minutes.",
+      "tooManyAttempts": "Too many attempts. Wait 15 minutes, then try again."
     },
     "validation": {
       "nameRequired": "Enter your name.",
@@ -465,7 +548,12 @@
       "logoInvalid": "Choose an avatar or upload another image.",
       "mailAddressInvalid": "Enter a complete email address.",
       "mailProviderRequired": "Pick the company that delivers this mail.",
-      "mailProviderUnavailable": "Only Gmail and Google Workspace can be connected for now."
+      "mailServerInvalid": "Enter a server name, such as imap.example.com.",
+      "mailServerUnreachable": "This server does not answer. Check its name and port.",
+      "mailServerInsecure": "This server could not prove its identity, so your password was not sent. Check its name.",
+      "mailUsernameRequired": "Enter the username for this mailbox.",
+      "mailPasswordRequired": "Enter the password for this mailbox.",
+      "mailLoginRejected": "The server refused this password. Many providers need an app password here."
     },
     "showcase": {
       "title": "Your own box in the mailroom",

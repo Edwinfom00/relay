@@ -1,6 +1,6 @@
 # Relay: onboarding
 
-Status: plan accepted, 2026-12-31. The welcome screen and steps 1 to 3 are built.
+Status: plan accepted, 2026-12-31. The welcome screen and steps 1 to 4 are built.
 
 Related: [product.md](product.md) for scope, [architecture.md](architecture.md) for synchronization rules, [decisions.md](decisions.md) for choices (referenced as D1, D2, and so on).
 
@@ -20,9 +20,11 @@ Each step must either collect something Relay needs or explain something the use
 | `/onboarding` | Welcome screen with the six steps, their progress and a Continue button |
 | Step 1, `/onboarding/profile` | Built |
 | Step 2, `/onboarding/workspace` | Built |
-| Step 3, `/onboarding/provider` | Built. The welcome screen says that giving access is not available yet afterwards |
+| Step 3, `/onboarding/provider` | Built for Gmail, Outlook, Yahoo and other IMAP servers |
+| Step 4, `/onboarding/permission` | Built. The welcome screen says that importing is not available yet afterwards |
+| Mailboxes, permissions and encrypted credentials | Built in the `accounts` module |
 | Organization workspaces | Created or joined in step 2. Accepting an invitation works, but there is no screen for sending one yet |
-| Steps 4 to 6, mailbox tables, Gmail connection, Trigger.dev, inbox | Not started |
+| Steps 5 and 6, Trigger.dev, inbox | Not started |
 
 ## The steps
 
@@ -31,7 +33,7 @@ Each step must either collect something Relay needs or explain something the use
 | 1 | Profile | Confirms name, language and timezone | Profile preferences |
 | 2 | Workspace | Works alone, creates an organization or joins one with a code | Active workspace |
 | 3 | Provider | Writes the address to connect | Address and provider |
-| 4 | Permission | Reads what Relay will access, then approves at Google | Mailbox and encrypted credential |
+| 4 | Permission | Reads what Relay will access, then approves at the provider or enters an app password | Mailbox and encrypted credential |
 | 5 | Import | Names the mailbox and confirms what is copied | Import settings and a first sync request |
 | 6 | Synchronization | Watches progress, then opens the inbox | Sync progress and onboarding completion |
 
@@ -53,21 +55,28 @@ Each step must either collect something Relay needs or explain something the use
 
 ### 3. Provider
 
-- Gmail is available first. Outlook, Yahoo and other servers stay visible as "Coming soon" (D4).
+- Gmail, Outlook, Yahoo and other IMAP servers can all be chosen (D23).
 - The user writes an address and Relay recognizes the provider. Known domains such as `gmail.com` are matched directly, and other domains through their public mail (MX) records, so Google Workspace and Microsoft 365 addresses are recognized too.
 - The user can correct the result by picking a provider, because some companies route mail through a filtering service that hides it.
-- Only the domain is looked up, never the full address. Step 4 must still confirm the account that Google returns.
+- Only the domain is looked up, never the full address. Step 4 confirms the account that the provider returns.
 - Signing in with Google does not connect Gmail. Users who signed in that way need one sentence explaining why they are asked again.
 
 ### 4. Permission
 
-Before leaving for Google, the screen says in plain words:
+Before asking for access, the screen says in plain words:
 
 - what Relay reads and why
 - that mail stays with the provider
 - that disconnecting deletes Relay's copy (D9)
 
-The user then approves at Google and returns to Relay. Every possible return has its own state:
+Access works in two ways:
+
+- **Gmail and Outlook** use OAuth with read-only permissions. The account that was approved is the one connected, even if it differs from the address written in step 3, and the screen says so.
+- **Yahoo and other servers** use a password, ideally an app password. Relay signs in over IMAP to check it, then stores it encrypted. The server name is prefilled from the domain's DNS records. Only ports 993 and 143 with encryption are accepted, private networks are blocked, and each user gets 10 tries per 15 minutes.
+
+Changing the address, provider or workspace afterwards disconnects the mailbox and returns to this step.
+
+After approval at Google or Microsoft, every possible return has its own state:
 
 | Return | What the user sees |
 | --- | --- |
@@ -75,7 +84,8 @@ The user then approves at Google and returns to Relay. Every possible return has
 | Cancelled | Step 4 again, with a retry button |
 | Permission box left unticked | Which permission is missing and why it is needed |
 | Blocked by a company administrator | "Waiting for administrator approval", with what to ask for |
-| Mailbox already connected in this workspace | The existing mailbox, with no duplicate created |
+| Mailbox already connected by the same user | The existing mailbox with renewed access, with no duplicate created |
+| Mailbox already connected by someone else in the workspace | A request to use another address |
 
 ### 5. Import
 

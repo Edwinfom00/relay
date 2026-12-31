@@ -16,7 +16,6 @@ type ProviderNodeProps = {
   motion?: React.CSSProperties
   isPrimary: boolean
   isSelected: boolean
-  isAvailable: boolean
   disabled: boolean
   onSelect: () => void
 }
@@ -28,11 +27,9 @@ export function ProviderNode({
   motion,
   isPrimary,
   isSelected,
-  isAvailable,
   disabled,
   onSelect,
 }: ProviderNodeProps) {
-  const t = useTranslations("onboarding.provider")
   const name = useTranslations("common.mailProviders")(provider)
 
   return (
@@ -53,10 +50,7 @@ export function ProviderNode({
           aria-hidden={!isPrimary}
           tabIndex={isPrimary ? undefined : -1}
           aria-pressed={isSelected}
-          aria-label={t("choice", {
-            provider: name,
-            availability: isAvailable ? t("available") : t("soon"),
-          })}
+          aria-label={name}
           disabled={disabled}
           onClick={onSelect}
           className={cn(

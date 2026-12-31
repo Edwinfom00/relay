@@ -22,6 +22,7 @@ For open items, the recommendation is a proposal. For accepted items, it is the 
 | D20 | Can a user skip connecting a mailbox? | No. Progress is saved, so they can leave and return | Relay has nothing to show without a mailbox | Accepted 2026-12-31 |
 | D21 | Does the first onboarding offer organization workspaces? | Yes, creation only. Invitations come later in settings | Mailboxes belong to a workspace, and moving one later is harder than choosing first | Accepted 2026-12-31 |
 | D22 | How does an invited person join a workspace? | With an 8-digit code sent to the invited address. It works only for that address, expires after 48 hours and locks after 10 wrong tries | Only a keyed hash is stored, and accepting an invitation without the code is disabled | Accepted 2026-12-31 |
+| D23 | Can Outlook, Yahoo and IMAP mailboxes connect during onboarding? | Yes, all four connect in step 4. D4 still sets the order in which synchronization ships | Connecting is small next to synchronization, and onboarding must not turn people away | Accepted 2026-12-31 |
 
 ## Can wait
 

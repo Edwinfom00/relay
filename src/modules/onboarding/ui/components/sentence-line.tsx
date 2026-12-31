@@ -37,7 +37,9 @@ export function SentenceLine({
           isCentered && "items-center gap-y-2"
         )}
       >
-        <span aria-hidden="true">{before}</span>
+        <span aria-hidden="true" className="text-center">
+          {before}
+        </span>
         {isFlowing ? (
           <> {children}</>
         ) : (

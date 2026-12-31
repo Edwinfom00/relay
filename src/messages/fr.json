@@ -295,7 +295,7 @@
     "guideTitle": "La suite",
     "continue": "Continuer",
     "stepDone": "(terminé)",
-    "nextStepSoon": "Votre messagerie est enregistrée. L’accès à vos e-mails vient ensuite, mais n’est pas encore disponible.",
+    "nextStepSoon": "Votre boîte est connectée. Choisir quoi importer vient ensuite, mais n’est pas encore disponible.",
     "edit": "Modifier",
     "editStep": "Modifier : {step}",
     "progress": "Étape {current} sur {total}",
@@ -418,8 +418,6 @@
       "addressBefore": "Mon courrier arrive à",
       "addressLabel": "Adresse e-mail à connecter",
       "addressPlaceholder": "vous@exemple.com",
-      "available": "Prêt",
-      "soon": "Bientôt",
       "status": {
         "idle": "Écrivez l’adresse que vous voulez lire dans Relay.",
         "checking": "Recherche du fournisseur",
@@ -430,7 +428,6 @@
           "imap": "{domain} utilise son propre serveur de messagerie."
         },
         "picked": "Vous avez choisi {provider}.",
-        "unavailable": "Relay ne peut pas encore l’ouvrir. Pour l’instant, utilisez une adresse Gmail ou Google Workspace.",
         "noMail": "{domain} ne reçoit pas d’e-mails. Vérifiez l’orthographe.",
         "unknown": "Fournisseur introuvable. Choisissez-le ci-dessous."
       },
@@ -439,17 +436,103 @@
       "back": "Retour",
       "addressAfter": ".",
       "choicesLabel": "Fournisseur de messagerie",
-      "choice": "{provider}, {availability}",
       "planet": {
         "idle": "Choisissez ci-dessus",
         "searching": "Recherche en cours",
-        "ready": "Prêt à connecter",
-        "soon": "Bientôt disponible"
+        "ready": "Prêt à connecter"
+      }
+    },
+    "permission": {
+      "metaTitle": "Donnez l’accès",
+      "title": "Deux moitiés. Vous décidez quand elles se rejoignent.",
+      "sentenceBefore": "Relay peut lire",
+      "sentenceAfter": ".",
+      "googleSignIn": "Vous connecter avec Google n’a pas donné vos e-mails à Relay, Google vous le demande donc à nouveau.",
+      "approve": {
+        "gmail": "Continuer vers Google",
+        "outlook": "Continuer vers Microsoft"
+      },
+      "leaving": "Ouverture",
+      "serverBefore": "Mon serveur est",
+      "serverAfter": ".",
+      "serverLabel": "Serveur IMAP",
+      "serverPlaceholder": "imap.exemple.com",
+      "passwordBefore": {
+        "yahoo": "Mon mot de passe d’application est",
+        "imap": "Mon mot de passe est"
+      },
+      "passwordAfter": ".",
+      "passwordLabel": "Mot de passe pour {address}",
+      "passwordPlaceholder": {
+        "yahoo": "16 lettres",
+        "imap": "votre mot de passe"
+      },
+      "yahooHint": "Yahoo exige un mot de passe d’application, pas celui de tous les jours.",
+      "yahooLink": "En créer un chez Yahoo",
+      "imapHint": "Si votre fournisseur propose des mots de passe d’application, utilisez-en un ici.",
+      "details": "Port {port}, identifiant {username}.",
+      "changeDetails": "Modifier",
+      "portBefore": "Il écoute sur le port",
+      "portLabel": "Port",
+      "afterPorts": {
+        "993": " ou ",
+        "143": "."
+      },
+      "usernameBefore": "Mon identifiant est",
+      "usernameAfter": ".",
+      "usernameLabel": "Identifiant",
+      "usernamePlaceholder": "identifiant",
+      "submit": "Connecter",
+      "pending": "Vérification",
+      "back": "Retour",
+      "issues": {
+        "cancelled": "Vous avez fermé la demande avant de l’approuver. Rien n’a été partagé. Réessayez quand vous voulez.",
+        "adminApproval": "Votre organisation doit d’abord approuver Relay. Demandez à votre administrateur {provider} de l’autoriser, puis réessayez.",
+        "missingScope": "La case qui permet à Relay de lire vos e-mails n’a pas été cochée. Réessayez en la cochant, car Relay ne peut rien afficher sans elle.",
+        "noMailbox": "Ce compte n’a pas de boîte chez {provider}. Réessayez avec un autre compte.",
+        "alreadyConnected": "Quelqu’un a déjà connecté cette boîte dans cet espace. Utilisez une autre adresse.",
+        "failed": "La demande à {provider} n’a pas abouti. Rien n’a été enregistré. Réessayez."
+      },
+      "connected": {
+        "title": "Elles s’emboîtent.",
+        "sentenceAfter": "est connectée.",
+        "hint": "Relay peut lire cette boîte. Rien n’a encore été copié.",
+        "otherAccount": "Vous avez approuvé ce compte au lieu de {address}. Pour utiliser l’autre, changez l’adresse.",
+        "change": "Changer d’adresse",
+        "submit": "Continuer"
+      },
+      "stays": {
+        "gmail": "Reste chez Google",
+        "outlook": "Reste chez Microsoft",
+        "yahoo": "Reste chez Yahoo",
+        "imap": "Reste sur votre serveur"
+      },
+      "staying": {
+        "originals": "L’original de chaque message",
+        "password": "Votre mot de passe, que Relay ne voit jamais",
+        "changes": "L’envoi, le déplacement et la suppression"
+      },
+      "comes": "Arrive dans Relay",
+      "coming": {
+        "messages": "Messages, dossiers et pièces jointes, à lire",
+        "readOnly": "Une clé en lecture seule, que vous pouvez reprendre",
+        "sealed": "Votre mot de passe, chiffré et jamais réaffiché",
+        "copy": "Une copie supprimée dès que vous déconnectez"
+      },
+      "coupling": {
+        "apart": "En attente de vous",
+        "checking": "Vérification",
+        "refused": "Non connecté",
+        "joined": "Connecté"
       }
     },
     "errors": {
       "invalidInput": "Vérifiez les champs signalés.",
-      "generic": "Vos informations n’ont pas été enregistrées. Réessayez."
+      "generic": "Vos informations n’ont pas été enregistrées. Réessayez.",
+      "mailProviderNotReady": "Relay ne peut pas ouvrir ce type de boîte pour le moment. Votre choix est enregistré, vous pouvez revenir plus tard.",
+      "mailboxAlreadyConnected": "Quelqu’un a déjà connecté cette boîte dans cet espace. Utilisez une autre adresse.",
+      "mailServerUnreachable": "Le serveur de messagerie ne répond pas. Réessayez dans quelques minutes.",
+      "tooManyAttempts": "Trop de tentatives. Attendez 15 minutes, puis réessayez."
     },
     "validation": {
       "nameRequired": "Saisissez votre nom.",
@@ -465,7 +548,12 @@
       "logoInvalid": "Choisissez un avatar ou importez une autre image.",
       "mailAddressInvalid": "Saisissez une adresse e-mail complète.",
       "mailProviderRequired": "Choisissez l’entreprise qui distribue ce courrier.",
-      "mailProviderUnavailable": "Seuls Gmail et Google Workspace peuvent être connectés pour l’instant."
+      "mailServerInvalid": "Saisissez un nom de serveur, comme imap.exemple.com.",
+      "mailServerUnreachable": "Ce serveur ne répond pas. Vérifiez son nom et son port.",
+      "mailServerInsecure": "Ce serveur n’a pas pu prouver son identité, votre mot de passe n’a donc pas été envoyé. Vérifiez son nom.",
+      "mailUsernameRequired": "Saisissez l’identifiant de cette boîte.",
+      "mailPasswordRequired": "Saisissez le mot de passe de cette boîte.",
+      "mailLoginRejected": "Le serveur a refusé ce mot de passe. Beaucoup de fournisseurs exigent ici un mot de passe d’application."
     },
     "showcase": {
       "title": "Votre casier dans la salle du courrier",

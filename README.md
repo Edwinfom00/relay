@@ -23,6 +23,15 @@ npm run dev
 
 Fill in `.env` before running the migration. The OAuth callback URLs are `/api/auth/callback/google` and `/api/auth/callback/github` on the app's address.
 
+### Connecting mailboxes
+
+Step 4 of onboarding connects a mailbox, separately from sign-in.
+
+- **Encryption key**: `MAILBOX_ENCRYPTION_KEYS` is required for every provider. Generate a key with `openssl rand -base64 32` and write it as `1:<key>`. To rotate, put the new key first and keep the old one: `2:<new key>,1:<old key>`. Losing a key means the mailboxes sealed with it must be reconnected.
+- **Gmail**: uses the same Google client as sign-in. Enable the Gmail API, add the `gmail.readonly` scope to the consent screen and add the callback URL `/api/mailboxes/callback/gmail`.
+- **Outlook**: register an app in Microsoft Entra for organizational and personal accounts, with the delegated Microsoft Graph permissions `Mail.Read`, `User.Read` and `offline_access`, and the web callback URL `/api/mailboxes/callback/outlook`. Set `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIENT_SECRET`.
+- **Yahoo and other servers**: need no setup. Users enter an app password, which is checked over IMAP before it is stored. The server must allow outgoing connections on ports 993 and 143.
+
 Emails are sent through Resend from `<sender>@EMAIL_DOMAIN`. The sender depends on the email and comes from the `MailSender` enum in `src/server/providers/mail/senders.ts`: `securityRelay` for codes, passwords and sign-in alerts, `welcome` for the welcome email and `invitations` for workspace invitations. The domain must be verified in Resend. Without `RESEND_API_KEY` and `EMAIL_DOMAIN`, emails are skipped and a warning is logged.
 
 `npm run email:dev` previews the email templates at [http://localhost:3003](http://localhost:3003). Keep the app running too, since the emails load their images from it.

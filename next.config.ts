@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   output: "standalone",
+  serverExternalPackages: ["imapflow"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -1,10 +1,17 @@
 "use client"
 
+import { Fragment } from "react"
 import { useTranslations } from "next-intl"
 import { Controller } from "react-hook-form"
 import { FormMessage } from "@/components/shared/form-message"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "@/components/ui/input-otp"
+import { cn } from "@/lib/utils"
 import { VERIFICATION_CODE_LENGTH } from "@/modules/auth/constants"
 import { useAuthMessage } from "@/modules/auth/hooks/use-auth-message"
 import type { useVerifyEmail } from "@/modules/auth/hooks/use-verify-email"
@@ -15,10 +22,10 @@ type VerifyEmailFormProps = ReturnType<typeof useVerifyEmail>
 
 const DIGITS_PATTERN = "^\\d+$"
 
-const SLOTS = Array.from(
-  { length: VERIFICATION_CODE_LENGTH },
-  (_, index) => index
-)
+const SLOT_GROUPS = [
+  [0, 1, 2],
+  [3, 4, 5],
+]
 
 function keepDigits(text: string) {
   return text.replace(/\D/g, "")
@@ -67,17 +74,28 @@ export function VerifyEmailForm({
               disabled={isLocked}
               aria-invalid={isInvalid}
               aria-describedby="verify-email-code-error"
+              containerClassName="w-full gap-2 sm:gap-3"
             >
-              <InputOTPGroup className="w-full gap-2 rounded-md has-aria-invalid:ring-0">
-                {SLOTS.map((index) => (
-                  <InputOTPSlot
-                    key={index}
-                    index={index}
-                    aria-invalid={isInvalid}
-                    className="h-14 w-auto flex-1 rounded-md border text-2xl font-medium tabular-nums first:rounded-l-md last:rounded-r-md"
-                  />
-                ))}
-              </InputOTPGroup>
+              {SLOT_GROUPS.map((slots, groupIndex) => (
+                <Fragment key={groupIndex}>
+                  {groupIndex > 0 && (
+                    <InputOTPSeparator className="text-muted-foreground" />
+                  )}
+                  <InputOTPGroup className="flex-1 gap-2 rounded-md has-aria-invalid:ring-0">
+                    {slots.map((index) => (
+                      <InputOTPSlot
+                        key={index}
+                        index={index}
+                        aria-invalid={isInvalid}
+                        className={cn(
+                          "aspect-square size-auto min-w-0 flex-1 rounded-md border text-2xl font-semibold tabular-nums first:rounded-l-md last:rounded-r-md",
+                          field.value[index] && "border-foreground"
+                        )}
+                      />
+                    ))}
+                  </InputOTPGroup>
+                </Fragment>
+              ))}
             </InputOTP>
           )}
         />

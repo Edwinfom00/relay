@@ -49,7 +49,7 @@ export const VERIFICATION_CODE_EXPIRES_IN_SECONDS = 60 * 10
 
 export const RESEND_COOLDOWN_SECONDS = 30
 
-export const VERIFIED_PAUSE_MS = 1600
+export const VERIFIED_PAUSE_MS = 2200
 
 export const NAME_MAX_LENGTH = 100
 

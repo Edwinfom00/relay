@@ -257,10 +257,10 @@
     },
     "verifyEmailShowcase": {
       "title": "Six chiffres et vous y êtes",
-      "description": "Confirmer votre e-mail protège votre espace.",
+      "description": "Il est dans la lettre que nous venons d’envoyer.",
       "promise": "Cette adresse ne sert qu’à votre compte.",
-      "postmark": "Confirmé",
-      "addressPlaceholder": "Votre adresse e-mail"
+      "addressPlaceholder": "Votre adresse e-mail",
+      "letterTitle": "Votre code Relay"
     },
     "forgotPasswordShowcase": {
       "title": "Une nouvelle clé par courrier",

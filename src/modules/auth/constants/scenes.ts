@@ -7,9 +7,9 @@ export const EMPTY_AUTH_SCENE: AuthScene = {
   isComplete: false,
 }
 
-export const CODE_ROLLER_REST_DIGITS = [4, 8, 2, 9, 1, 5]
+export const CODE_LETTER_SLOT = { y: 100, size: 54 } as const
 
-export const CODE_ROLLER_DIGITS = [9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
+export const CODE_LETTER_SLOT_POSITIONS = [83, 143, 203, 303, 363, 423]
 
 export const KEY_NOTCH_DEPTHS = [22, 14, 28, 18, 30, 12, 24, 16]
 

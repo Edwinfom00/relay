@@ -257,10 +257,10 @@
     },
     "verifyEmailShowcase": {
       "title": "Six digits, then you're in",
-      "description": "Confirming your email keeps your workspace yours.",
+      "description": "It's in the letter we just sent you.",
       "promise": "We only use this address for your account.",
-      "postmark": "Confirmed",
-      "addressPlaceholder": "Your email address"
+      "addressPlaceholder": "Your email address",
+      "letterTitle": "Your Relay code"
     },
     "forgotPasswordShowcase": {
       "title": "We'll post you a new key",

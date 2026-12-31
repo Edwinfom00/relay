@@ -14,7 +14,7 @@ import { AuthTextButton } from "@/modules/auth/ui/components/auth-text-button"
 import { VerifyEmailForm } from "@/modules/auth/ui/components/verify-email-form"
 
 type VerifyEmailSectionProps = {
-  email: string
+  maskedEmail: string
   hasActiveCode: boolean
 }
 
@@ -24,7 +24,7 @@ function resolveMood(verification: ReturnType<typeof useVerifyEmail>) {
 }
 
 export function VerifyEmailSection({
-  email,
+  maskedEmail,
   hasActiveCode,
 }: VerifyEmailSectionProps) {
   const t = useTranslations("auth.verifyEmail")
@@ -38,7 +38,7 @@ export function VerifyEmailSection({
   const mood: MascotMood = resolveMood(verification)
 
   usePublishAuthScene({
-    address: email,
+    address: maskedEmail,
     code,
     isComplete: verification.isVerified,
   })
@@ -52,7 +52,7 @@ export function VerifyEmailSection({
       <AuthStepFrame
         title={t("title")}
         description={t.rich("requestDescription", {
-          email,
+          email: maskedEmail,
           strong: emphasizedEmail,
         })}
         mood="idle"
@@ -81,7 +81,7 @@ export function VerifyEmailSection({
       description={
         verification.isVerified
           ? t("verifiedDescription")
-          : t.rich("description", { email, strong: emphasizedEmail })
+          : t.rich("description", { email: maskedEmail, strong: emphasizedEmail })
       }
       mood={mood}
       footer={

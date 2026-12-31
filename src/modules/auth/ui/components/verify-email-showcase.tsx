@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl"
 import { ShowcasePanel } from "@/components/shared/showcase-panel"
-import { CodeStampScene } from "@/modules/auth/ui/components/code-stamp-scene"
+import { CodeLetterScene } from "@/modules/auth/ui/components/code-letter-scene"
 
 export function VerifyEmailShowcase() {
   const t = useTranslations("auth.verifyEmailShowcase")
@@ -11,7 +11,7 @@ export function VerifyEmailShowcase() {
       description={t("description")}
       promise={t("promise")}
     >
-      <CodeStampScene />
+      <CodeLetterScene />
     </ShowcasePanel>
   )
 }

@@ -14,7 +14,7 @@ import ResetPasswordEmail from "@/modules/emails/ui/views/reset-password-email"
 import VerificationCodeEmail from "@/modules/emails/ui/views/verification-code-email"
 import WelcomeEmail from "@/modules/emails/ui/views/welcome-email"
 import WorkspaceInvitationEmail from "@/modules/emails/ui/views/workspace-invitation-email"
-import { sendMail } from "@/server/providers/mail"
+import { MailSender, sendMail } from "@/server/providers/mail"
 import { safeName } from "./safe-name"
 
 type Deliverable<TProps> = TProps & { idempotencyKey?: string }
@@ -30,6 +30,7 @@ export async function sendWelcomeEmail({
   const t = createEmailTranslator(props.locale)
   const name = safeName(props.name, emailLocalPart(props.email))
   await sendMail({
+    sender: MailSender.Welcome,
     to: props.email,
     subject: t("welcome.subject"),
     react: <WelcomeEmail {...props} name={name} />,
@@ -43,6 +44,7 @@ export async function sendVerificationCodeEmail({
 }: Deliverable<VerificationCodeEmailProps>) {
   const t = createEmailTranslator(props.locale)
   await sendMail({
+    sender: MailSender.Security,
     to: props.email,
     subject: t("verificationCode.subject", { code: props.code }),
     react: <VerificationCodeEmail {...props} />,
@@ -56,6 +58,7 @@ export async function sendResetPasswordEmail({
 }: Deliverable<ResetPasswordEmailProps>) {
   const t = createEmailTranslator(props.locale)
   await sendMail({
+    sender: MailSender.Security,
     to: props.email,
     subject: t("resetPassword.subject"),
     react: <ResetPasswordEmail {...props} />,
@@ -69,6 +72,7 @@ export async function sendPasswordChangedEmail({
 }: Deliverable<PasswordChangedEmailProps>) {
   const t = createEmailTranslator(props.locale)
   await sendMail({
+    sender: MailSender.Security,
     to: props.email,
     subject: t("passwordChanged.subject"),
     react: <PasswordChangedEmail {...props} />,
@@ -82,6 +86,7 @@ export async function sendNewSignInEmail({
 }: Deliverable<NewSignInEmailProps>) {
   const t = createEmailTranslator(props.locale)
   await sendMail({
+    sender: MailSender.Security,
     to: props.email,
     subject: t("newSignIn.subject"),
     react: <NewSignInEmail {...props} />,
@@ -103,6 +108,7 @@ export async function sendWorkspaceInvitationEmail({
     t("workspaceInvitation.unnamedWorkspace")
   )
   await sendMail({
+    sender: MailSender.Invitations,
     to: props.email,
     subject: t("workspaceInvitation.subject", { inviterName }),
     react: (

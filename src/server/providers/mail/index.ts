@@ -1,8 +1,12 @@
 import "server-only"
 import { Resend } from "resend"
 import { readMailConfig } from "./config"
+import { formatSender, type MailSender } from "./senders"
+
+export { MailSender } from "./senders"
 
 type MailMessage = {
+  sender: MailSender
   to: string
   subject: string
   react: React.ReactElement
@@ -10,6 +14,7 @@ type MailMessage = {
 }
 
 export async function sendMail({
+  sender,
   to,
   subject,
   react,
@@ -24,7 +29,7 @@ export async function sendMail({
   }
 
   const { error } = await new Resend(config.apiKey).emails.send(
-    { from: config.from, to, subject, react },
+    { from: formatSender(sender, config.domain), to, subject, react },
     { idempotencyKey }
   )
   if (error) throw new Error(`Resend rejected the email: ${error.message}`)

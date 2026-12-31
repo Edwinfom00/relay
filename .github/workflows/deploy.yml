@@ -64,14 +64,24 @@ jobs:
           tags: |
             type=raw,value=latest
             type=sha,format=long
-      - uses: docker/build-push-action@v7
-        with:
+      - name: Build and push
+        id: push
+        continue-on-error: true
+        uses: docker/build-push-action@v7
+        with: &image-build
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Wait before retrying the push
+        if: steps.push.outcome == 'failure'
+        run: sleep 60
+      - name: Retry build and push
+        if: steps.push.outcome == 'failure'
+        uses: docker/build-push-action@v7
+        with: *image-build
 
   migrate:
     name: Database migration

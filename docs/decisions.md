@@ -11,13 +11,13 @@ For open items, the recommendation is a proposal. For accepted items, it is the 
 | D1 | Who is the first user? | Independent professionals with several mailboxes. Organization mailboxes are supported too | Sets priorities, pricing and what M1 can leave out | Accepted 2026-12-31 |
 | D2 | Who can see a connected mailbox? | Workspace members who hold a permission on that mailbox | Shapes every table and permission check. Costly to change | Accepted 2026-12-31 |
 | D3 | Which AI providers are used? | Four or five, behind a provider-neutral layer. The selection is deferred | Each one must meet the requirements in the architecture before real mail reaches it | Approach accepted 2026-12-31, selection open |
-| D4 | In what order do providers ship? | Gmail, then Outlook, then IMAP and Yahoo | Building all three at once delays any usable product | Open |
+| D4 | In what order do providers ship? | Gmail, then Outlook, then IMAP and Yahoo | Building all three at once delays any usable product | Accepted 2026-12-31 |
 | D5 | Where does shared server code live? | `src/server/` for infrastructure, and one public `server/index.ts` per module that needs it | Lets the web app, API, MCP server and jobs share services. Recorded in `AGENTS.md` | Accepted 2026-12-31 |
-| D6 | How much history is copied? | Last 90 days in full, then older metadata in the background | A full copy of 50,000 Gmail messages takes over 8 hours at best | Open |
-| D7 | Is a client data cache added? | Yes, TanStack Query for the inbox and threads | Needed for instant actions. It is not in the current stack | Open |
-| D8 | Are message bodies encrypted by the application? | No. Credentials only, with storage encryption for bodies | Encrypting bodies would prevent PostgreSQL full-text search | Open |
-| D9 | What happens to data on disconnect? | Delete Relay's copy promptly, with a published limit for backups | Needed for the privacy policy and Google's review | Open |
-| D17 | Who can grant access to a mailbox? | The person who connected it. For company-owned mailboxes, a workspace administrator too, with the grant visible to the mailbox user | Decides whether an administrator can open an employee's mail. Has privacy and employment-law implications | Open |
+| D6 | How much history is copied? | Last 90 days in full, then older metadata in the background | A full copy of 50,000 Gmail messages takes over 8 hours at best | Accepted 2026-12-31 |
+| D7 | Is a client data cache added? | Yes, TanStack Query for the inbox and threads | Needed for instant actions. It is not in the current stack | Accepted 2026-12-31 |
+| D8 | Are message bodies encrypted by the application? | No. Credentials only, with storage encryption for bodies | Encrypting bodies would prevent PostgreSQL full-text search | Accepted 2026-12-31 |
+| D9 | What happens to data on disconnect? | Delete Relay's copy promptly, with a published limit for backups | Needed for the privacy policy and Google's review | Accepted 2026-12-31 |
+| D17 | Who can grant access to a mailbox? | The person who connected it. For company-owned mailboxes, a workspace administrator too, with the grant visible to the mailbox user | Decides whether an administrator can open an employee's mail. Has privacy and employment-law implications | Accepted 2026-12-31 |
 
 ## Can wait
 

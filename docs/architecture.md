@@ -59,7 +59,8 @@ Two framework points to settle early:
 - A workspace can be personal or represent an organization with several members.
 - A **mailbox connection** belongs to a workspace and records who connected it. Members read it only if they hold a permission on that mailbox (D2).
 - Permissions are granted per mailbox and per action: read, organize, draft, send and manage. Reading a mailbox does not imply sending from it.
-- Being a member, or even an administrator, does not grant access silently. Every grant is explicit and audited. Who may create a grant is still open (D17).
+- Being a member, or even an administrator, does not grant access silently. Every grant is explicit and audited.
+- The person who connected a mailbox can grant access to it. For company-owned mailboxes, a workspace administrator can too, and the mailbox user always sees that access was given (D17).
 - Every tenant-owned table has `workspace_id`. Mail tables also have `mailbox_id`.
 
 Isolation has two layers. Services filter by actor, and PostgreSQL row-level security rejects anything the services miss. Row-level security needs the tenant set inside each transaction and an application role that does not own the tables, so the database driver must support interactive transactions (**verify** with Neon's drivers).
@@ -230,7 +231,7 @@ Full-text search needs readable text in the database, so message bodies cannot a
 
 ## Interface
 
-Server components suit the shell and first load. A keyboard-driven inbox also needs instant updates, rollback and list virtualization, which calls for a client cache. TanStack Query is the proposed addition (D7).
+Server components suit the shell and first load. A keyboard-driven inbox also needs instant updates, rollback and list virtualization, which calls for a client cache. TanStack Query provides it (D7).
 
 In M1, new mail appears through refetching on focus and a short poll. Live updates can replace that later without changing the services.
 

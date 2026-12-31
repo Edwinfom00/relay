@@ -4,6 +4,41 @@
       "label": "Langue",
       "en": "English",
       "fr": "Français"
+    },
+    "error": {
+      "title": "Une erreur est survenue",
+      "retry": "Réessayer"
+    }
+  },
+  "site": {
+    "metadata": {
+      "title": "Relay : toutes vos boîtes mail, un seul espace",
+      "description": "Relay est un espace de travail e-mail qui s’ajoute à vos boîtes mail existantes. L’IA trie, retrouve, résume et rédige, et vous gardez la main."
+    },
+    "status": "En développement",
+    "hero": {
+      "title": "Toutes vos boîtes mail,",
+      "titleMuted": "un seul espace serein",
+      "lead": "Relay s’ajoute aux comptes e-mail que vous avez déjà. L’IA trie, retrouve, résume et rédige. Vous décidez de la suite."
+    },
+    "principles": {
+      "eyebrow": "Comment fonctionne Relay",
+      "title": "L’IA propose,",
+      "titleMuted": "vous décidez",
+      "items": {
+        "mailbox": {
+          "title": "Votre boîte mail reste exacte",
+          "description": "Gmail, Outlook et vos autres fournisseurs restent la référence. Relay ne modifie jamais vos e-mails à votre insu."
+        },
+        "approval": {
+          "title": "Le dernier mot vous revient",
+          "description": "Les actions difficiles à annuler attendent votre accord, sauf si vous autorisez une automatisation précise."
+        },
+        "history": {
+          "title": "Chaque action de l’IA est visible",
+          "description": "Voyez ce qui a changé et pourquoi, et annulez-le lorsque c’est possible."
+        }
+      }
     }
   }
 }

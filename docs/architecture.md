@@ -6,7 +6,7 @@ Related: [product.md](product.md) for scope, [decisions.md](decisions.md) for op
 
 ## Starting point
 
-The repository is a fresh Next.js 16 app with shadcn components on Base UI, two hooks and a syntax highlighter. `src/app` still contains the default starter page. There is no database, authentication, provider, job or AI code, so no existing design constrains these choices.
+The repository is a fresh Next.js 16 app with shadcn components on Base UI, two hooks and a syntax highlighter. `src/app` serves a short introduction page from `src/modules/site`. There is no database, authentication, provider, job or AI code, so no existing design constrains these choices.
 
 ## Shape of the system
 

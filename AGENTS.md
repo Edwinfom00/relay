@@ -203,6 +203,8 @@ type <Module>ActionResult<TData = undefined> =
 
 - Current stack: Next.js 16 (App Router, `cacheComponents` and `partialPrefetching` enabled), React 19, Tailwind CSS 4, shadcn `base-nova` style on Base UI, Recharts through `src/components/ui/chart.tsx`, date-fns for dates, Sonner for toasts, next-themes, TanStack Query (client cache for the inbox and threads, client in `src/lib/query-client.ts`), next-intl.
 - Interface languages are English and French, without locale URLs. The locale comes from the `NEXT_LOCALE` cookie, then the browser language, then English. Setup lives in `src/lib/i18n`, translations in `src/messages/en.json` and `src/messages/fr.json`, which always hold the same keys.
+- Typography has two separate voices, defined in `src/app/globals.css`. The product (dashboard) is the default: Inter with the `app-*` utilities (`app-title`, `app-heading`, `app-body`, `app-item`, `app-meta`, `app-label`). Public pages wrap their view in `SiteSurface` from `src/components/shared` and use the `site-*` utilities (Marcellus headings, Inter Tight text). Never mix the two on one surface.
+- Colors: `primary` is black (white in dark mode), `secondary` is sky blue, `accent` is lavender, `canvas` is the pale frame around public pages.
 - Not added yet: Drizzle, drizzle-zod, Zod, React Hook Form, Better Auth. When one of them is needed, add it exactly as the rules above describe, together with the shared pieces they rely on (`src/components/shared/error-boundary.tsx`, `FormMessage`, `useApplyFieldErrors`).
 - Better Auth skills are installed in `.claude/skills/`. Load the relevant one before writing or changing auth code: `create-auth`, `better-auth-best-practices`, `better-auth-security-best-practices`.
 

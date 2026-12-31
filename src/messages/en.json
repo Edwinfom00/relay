@@ -4,6 +4,41 @@
       "label": "Language",
       "en": "English",
       "fr": "Français"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "retry": "Try again"
+    }
+  },
+  "site": {
+    "metadata": {
+      "title": "Relay: all your mailboxes, one workspace",
+      "description": "Relay is an email workspace on top of the mailboxes you already have. AI sorts, finds, summarizes and drafts, and you stay in charge."
+    },
+    "status": "In development",
+    "hero": {
+      "title": "All your mailboxes,",
+      "titleMuted": "one calm workspace",
+      "lead": "Relay sits on top of the email accounts you already have. AI sorts, finds, summarizes and drafts. You decide what happens next."
+    },
+    "principles": {
+      "eyebrow": "How Relay works",
+      "title": "AI proposes,",
+      "titleMuted": "you decide",
+      "items": {
+        "mailbox": {
+          "title": "Your mailbox stays correct",
+          "description": "Gmail, Outlook and your other providers remain the source of truth. Relay never silently changes your mail."
+        },
+        "approval": {
+          "title": "The final call is yours",
+          "description": "Actions that are hard to undo wait for your approval, unless you allow a specific automation."
+        },
+        "history": {
+          "title": "Every AI action is visible",
+          "description": "See what changed and why, and undo it wherever that is possible."
+        }
+      }
     }
   }
 }

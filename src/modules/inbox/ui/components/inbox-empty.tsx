@@ -2,6 +2,7 @@ import { MailboxIcon, MailOpenIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -12,12 +13,14 @@ type InboxEmptyProps = {
   title: string
   description: string
   hasMailbox: boolean
+  children?: React.ReactNode
 }
 
 export function InboxEmpty({
   title,
   description,
   hasMailbox,
+  children,
 }: InboxEmptyProps) {
   const t = useTranslations("inbox")
 
@@ -32,6 +35,7 @@ export function InboxEmpty({
           {hasMailbox ? description : t("noMailboxDescription")}
         </EmptyDescription>
       </EmptyHeader>
+      {children && <EmptyContent>{children}</EmptyContent>}
     </Empty>
   )
 }

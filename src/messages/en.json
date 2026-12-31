@@ -807,7 +807,128 @@
       "emptyTitle": "Nothing in this folder",
       "emptyDescription": "Mail you put in this folder in your mailbox appears here."
     },
-    "mailboxTitle": "Mailbox"
+    "mailboxTitle": "Mailbox",
+    "messages": "{count, plural, one {# message} other {# messages}}",
+    "unknownSender": "Unknown sender",
+    "limit": "These are the {count} most recent conversations. Search to find older mail.",
+    "search": {
+      "label": "Search this list",
+      "placeholder": "Search",
+      "clear": "Clear search"
+    },
+    "categoriesLabel": "Categories",
+    "categories": {
+      "all": "All mail",
+      "primary": "Primary",
+      "important": "Important",
+      "social": "Social",
+      "updates": "Updates",
+      "promotions": "Promotions"
+    },
+    "groups": {
+      "starred": "Starred",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "week": "Last 7 days",
+      "earlier": "Earlier"
+    },
+    "marks": {
+      "unread": "Unread",
+      "read": "Read",
+      "starred": "Starred",
+      "important": "Important",
+      "attachments": "Attachments",
+      "toMe": "Sent to me",
+      "replied": "Replied",
+      "unanswered": "Not replied"
+    },
+    "periods": {
+      "any": "Any time",
+      "today": "Today",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "quarter": "Last 90 days",
+      "custom": "Choose dates"
+    },
+    "filters": {
+      "open": "Filter mail",
+      "openActive": "Filter mail, {count, plural, one {# filter active} other {# filters active}}",
+      "title": "Filter mail",
+      "description": "Combine options to find exactly the mail you need.",
+      "marks": "Show",
+      "period": "Received",
+      "mailbox": "Mailbox",
+      "everyMailbox": "All mailboxes",
+      "clear": "Clear filters",
+      "cancel": "Cancel",
+      "apply": "Show mail",
+      "remove": "Remove filter: {filter}",
+      "emptyTitle": "No mail matches",
+      "emptyDescription": "Try another search, or clear the filters.",
+      "pickDates": "Choose the first and last day"
+    },
+    "selection": {
+      "start": "Select",
+      "stop": "Stop selecting",
+      "all": "Select all conversations",
+      "count": "{count, plural, =0 {None selected} other {# selected}}",
+      "actions": {
+        "read": "Mark as read",
+        "archive": "Archive",
+        "delete": "Delete"
+      },
+      "notReady": "{action}: not ready yet",
+      "notReadyDescription": "For now, do this from your mail provider."
+    },
+    "reading": {
+      "label": "Conversation",
+      "close": "Close conversation",
+      "previous": "Previous conversation",
+      "next": "Next conversation",
+      "soon": "Coming soon",
+      "soonDescription": "You will be able to read this conversation here. For now, open it in your mail provider.",
+      "emptyTitle": "No conversation open",
+      "emptyDescription": "Choose one from the list."
+    },
+    "errors": {
+      "ruleTooLong": "Use 100 characters or fewer.",
+      "datesMissing": "Choose at least one day."
+    },
+    "rules": {
+      "title": "Custom filters",
+      "hint": "Add your own conditions",
+      "match": "How conditions combine",
+      "matches": {
+        "all": "Match all conditions",
+        "any": "Match any condition"
+      },
+      "add": "Add a condition",
+      "remove": "Remove condition",
+      "field": "Part of the email",
+      "operator": "Comparison",
+      "value": "Text to look for",
+      "fields": {
+        "from": "From",
+        "to": "Recipient",
+        "subject": "Subject",
+        "text": "Message text",
+        "attachment": "File name"
+      },
+      "operators": {
+        "contains": "contains",
+        "excludes": "does not contain",
+        "is": "is exactly",
+        "startsWith": "starts with"
+      },
+      "examples": {
+        "from": "Name or email address",
+        "to": "Name or email address",
+        "subject": "Invoice",
+        "text": "Any word or phrase",
+        "attachment": ".pdf"
+      },
+      "summary": "{field} {operator} “{value}”"
+    }
   },
   "emails": {
     "shared": {

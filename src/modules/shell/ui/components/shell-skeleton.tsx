@@ -20,7 +20,7 @@ export function ShellSkeleton({ isOpen }: ShellSkeletonProps) {
       <span className="sr-only">{t("loading")}</span>
       <div
         className={cn(
-          "hidden shrink-0 flex-col gap-3 border-r bg-sidebar p-3 md:flex",
+          "hidden shrink-0 flex-col gap-3 bg-sidebar p-3 md:flex",
           !isOpen && "items-center"
         )}
         style={{ width: isOpen ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_ICON }}

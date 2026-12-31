@@ -1,4 +1,5 @@
 import "server-only"
 export { advanceFirstSync } from "./first-sync"
 export { listCustomFolders } from "./folders"
+export { type ThreadFilters } from "./thread-filters"
 export { countThreads, listThreads, type ThreadScope } from "./threads"

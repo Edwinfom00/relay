@@ -14,7 +14,7 @@ export const SIDEBAR_COOKIE = "sidebar_state"
 
 export const SIDEBAR_WIDTH = "16.5rem"
 
-export const SIDEBAR_WIDTH_ICON = "calc(3.75rem + 1px)"
+export const SIDEBAR_WIDTH_ICON = "3.75rem"
 
 export const VISIBLE_STAMPS_MAX = 4
 

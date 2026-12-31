@@ -10,11 +10,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") }
 }
 
-export default function Page() {
+export default function Page({ searchParams }: PageProps<"/archive">) {
   return (
     <ErrorBoundary>
       <Suspense fallback={<InboxSkeleton />}>
-        <InboxView section="archive" />
+        <InboxView section="archive" searchParams={searchParams} />
       </Suspense>
     </ErrorBoundary>
   )

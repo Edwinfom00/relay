@@ -807,7 +807,128 @@
       "emptyTitle": "Rien dans ce dossier",
       "emptyDescription": "Les e-mails que vous classez dans ce dossier apparaissent ici."
     },
-    "mailboxTitle": "Boîte"
+    "mailboxTitle": "Boîte",
+    "messages": "{count, plural, one {# message} other {# messages}}",
+    "unknownSender": "Expéditeur inconnu",
+    "limit": "Voici les {count} conversations les plus récentes. Faites une recherche pour trouver les plus anciennes.",
+    "search": {
+      "label": "Rechercher dans cette liste",
+      "placeholder": "Rechercher",
+      "clear": "Effacer la recherche"
+    },
+    "categoriesLabel": "Catégories",
+    "categories": {
+      "all": "Tout",
+      "primary": "Principale",
+      "important": "Important",
+      "social": "Réseaux sociaux",
+      "updates": "Notifications",
+      "promotions": "Promotions"
+    },
+    "groups": {
+      "starred": "Favoris",
+      "today": "Aujourd’hui",
+      "yesterday": "Hier",
+      "week": "7 derniers jours",
+      "earlier": "Plus anciens"
+    },
+    "marks": {
+      "unread": "Non lus",
+      "read": "Lus",
+      "starred": "Favoris",
+      "important": "Importants",
+      "attachments": "Pièces jointes",
+      "toMe": "Envoyés à moi",
+      "replied": "Avec réponse",
+      "unanswered": "Sans réponse"
+    },
+    "periods": {
+      "any": "Toutes les dates",
+      "today": "Aujourd’hui",
+      "week": "7 derniers jours",
+      "month": "30 derniers jours",
+      "quarter": "90 derniers jours",
+      "custom": "Choisir des dates"
+    },
+    "filters": {
+      "open": "Filtrer les e-mails",
+      "openActive": "Filtrer les e-mails, {count, plural, one {# filtre actif} other {# filtres actifs}}",
+      "title": "Filtrer les e-mails",
+      "description": "Combinez les options pour trouver exactement les e-mails utiles.",
+      "marks": "Afficher",
+      "period": "Reçus",
+      "mailbox": "Boîte",
+      "everyMailbox": "Toutes les boîtes",
+      "clear": "Effacer les filtres",
+      "cancel": "Annuler",
+      "apply": "Afficher",
+      "remove": "Retirer le filtre : {filter}",
+      "emptyTitle": "Aucun e-mail trouvé",
+      "emptyDescription": "Essayez une autre recherche ou effacez les filtres.",
+      "pickDates": "Choisissez le premier et le dernier jour"
+    },
+    "selection": {
+      "start": "Sélectionner",
+      "stop": "Arrêter la sélection",
+      "all": "Sélectionner toutes les conversations",
+      "count": "{count, plural, =0 {Aucune sélection} one {# sélectionnée} other {# sélectionnées}}",
+      "actions": {
+        "read": "Marquer comme lu",
+        "archive": "Archiver",
+        "delete": "Supprimer"
+      },
+      "notReady": "{action} : pas encore disponible",
+      "notReadyDescription": "Pour l’instant, faites-le depuis votre messagerie."
+    },
+    "reading": {
+      "label": "Conversation",
+      "close": "Fermer la conversation",
+      "previous": "Conversation précédente",
+      "next": "Conversation suivante",
+      "soon": "Bientôt disponible",
+      "soonDescription": "Vous pourrez lire cette conversation ici. Pour l’instant, ouvrez-la dans votre messagerie.",
+      "emptyTitle": "Aucune conversation ouverte",
+      "emptyDescription": "Choisissez-en une dans la liste."
+    },
+    "errors": {
+      "ruleTooLong": "Utilisez 100 caractères maximum.",
+      "datesMissing": "Choisissez au moins un jour."
+    },
+    "rules": {
+      "title": "Filtres personnalisés",
+      "hint": "Ajoutez vos propres conditions",
+      "match": "Combinaison des conditions",
+      "matches": {
+        "all": "Toutes les conditions",
+        "any": "Au moins une condition"
+      },
+      "add": "Ajouter une condition",
+      "remove": "Retirer la condition",
+      "field": "Partie de l’e-mail",
+      "operator": "Comparaison",
+      "value": "Texte à chercher",
+      "fields": {
+        "from": "Expéditeur",
+        "to": "Destinataire",
+        "subject": "Objet",
+        "text": "Texte du message",
+        "attachment": "Nom du fichier"
+      },
+      "operators": {
+        "contains": "contient",
+        "excludes": "ne contient pas",
+        "is": "est exactement",
+        "startsWith": "commence par"
+      },
+      "examples": {
+        "from": "Nom ou adresse e-mail",
+        "to": "Nom ou adresse e-mail",
+        "subject": "Facture",
+        "text": "Un mot ou une phrase",
+        "attachment": ".pdf"
+      },
+      "summary": "{field} {operator} « {value} »"
+    }
   },
   "emails": {
     "shared": {

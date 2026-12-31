@@ -1,1 +1,78 @@
+import { MAIL_CATEGORIES } from "@/lib/mail-categories"
+import type { ThreadMark, ThreadPeriod } from "@/modules/inbox/@types"
+
 export const INBOX_THREADS_MAX = 50
+
+export const DEFAULT_TIME_ZONE = "UTC"
+
+export const SEARCH_MAX_LENGTH = 100
+
+export const SEARCH_DELAY_MS = 300
+
+export const ROW_ENTRANCE_STEP_MS = 25
+
+export const ROW_ENTRANCE_ROWS_MAX = 14
+
+export const RECENT_DAYS = 7
+
+export const INBOX_CATEGORIES = ["all", ...MAIL_CATEGORIES] as const
+
+export const THREAD_MARKS = [
+  "unread",
+  "read",
+  "starred",
+  "important",
+  "attachments",
+  "toMe",
+  "replied",
+  "unanswered",
+] as const
+
+export const OPPOSITE_MARKS: Partial<Record<ThreadMark, ThreadMark>> = {
+  unread: "read",
+  read: "unread",
+  replied: "unanswered",
+  unanswered: "replied",
+}
+
+export const THREAD_PERIODS = [
+  "any",
+  "today",
+  "week",
+  "month",
+  "quarter",
+  "custom",
+] as const
+
+export const PERIOD_DAYS: Record<
+  Exclude<ThreadPeriod, "any" | "custom">,
+  number
+> = {
+  today: 0,
+  week: 7,
+  month: 30,
+  quarter: 90,
+}
+
+export const DAY_FORMAT = "yyyy-MM-dd"
+
+export const RULES_MAX = 6
+
+export const RULE_VALUE_MAX_LENGTH = 100
+
+export const RULE_MATCHES = ["all", "any"] as const
+
+export const THREAD_GROUPS = [
+  "starred",
+  "today",
+  "yesterday",
+  "week",
+  "earlier",
+] as const
+
+export const BULK_ACTIONS = ["read", "archive", "delete"] as const
+
+export const INBOX_ERROR_MESSAGES = {
+  ruleTooLong: "errors.ruleTooLong",
+  datesMissing: "errors.datesMissing",
+} as const

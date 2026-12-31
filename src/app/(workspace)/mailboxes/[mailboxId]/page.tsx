@@ -10,11 +10,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("mailboxTitle") }
 }
 
-export default function Page({ params }: PageProps<"/mailboxes/[mailboxId]">) {
+export default function Page({
+  params,
+  searchParams,
+}: PageProps<"/mailboxes/[mailboxId]">) {
   return (
     <ErrorBoundary>
       <Suspense fallback={<InboxSkeleton />}>
-        <MailboxView params={params} />
+        <MailboxView params={params} searchParams={searchParams} />
       </Suspense>
     </ErrorBoundary>
   )

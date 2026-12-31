@@ -19,7 +19,7 @@ type AppSidebarProps = {
 
 export function AppSidebar({ shell, signOutAction }: AppSidebarProps) {
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" className="border-r-0!">
       <SidebarHeader className="gap-3 p-3">
         <WorkspaceSwitcher
           workspaces={shell.workspaces}

@@ -10,11 +10,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("folder.title") }
 }
 
-export default function Page({ params }: PageProps<"/folders/[folderId]">) {
+export default function Page({
+  params,
+  searchParams,
+}: PageProps<"/folders/[folderId]">) {
   return (
     <ErrorBoundary>
       <Suspense fallback={<InboxSkeleton />}>
-        <FolderView params={params} />
+        <FolderView params={params} searchParams={searchParams} />
       </Suspense>
     </ErrorBoundary>
   )

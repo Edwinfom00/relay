@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server"
 import { LocaleSwitcher } from "@/components/shared/locale-switcher"
+import { Logo } from "@/components/shared/logo"
 import { SiteSurface } from "@/components/shared/site-surface"
 import { Badge } from "@/components/ui/badge"
 import { PRINCIPLES } from "../../constants"
@@ -13,7 +14,7 @@ export async function HomeView() {
       <main className="flex flex-1 flex-col bg-background">
         <div className="bg-linear-to-b from-secondary via-accent to-background">
           <header className="flex items-center justify-between border-b border-foreground/10 px-5 py-3 sm:px-8">
-            <span className="font-heading text-2xl tracking-tight">Relay</span>
+            <Logo />
             <LocaleSwitcher className="text-foreground" />
           </header>
           <section className="mx-auto flex max-w-5xl flex-col items-center gap-8 px-5 py-24 text-center sm:py-36">

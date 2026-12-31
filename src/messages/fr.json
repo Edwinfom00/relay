@@ -6,8 +6,12 @@
       "fr": "Français"
     },
     "error": {
-      "title": "Une erreur est survenue",
-      "retry": "Réessayer"
+      "ring": "COURRIER RETARDÉ • VEUILLEZ RÉESSAYER • ",
+      "title": "Cette page est restée au tri.",
+      "description": "Elle n’a pas pu se charger. Réessayez, ou revenez dans quelques minutes.",
+      "reference": "Référence : {digest}",
+      "retry": "Réessayer",
+      "home": "Aller à l’accueil"
     },
     "loading": "Chargement",
     "password": {
@@ -61,6 +65,14 @@
           "description": "Voyez ce qui a changé et pourquoi, et annulez-le lorsque c’est possible."
         }
       }
+    },
+    "notFound": {
+      "metaTitle": "Page introuvable",
+      "ring": "ADRESSE INCONNUE • RETOUR À L’ENVOYEUR • ",
+      "title": "Personne n’habite à cette adresse.",
+      "description": "La page a peut-être été déplacée, ou le lien contient une erreur.",
+      "home": "Aller à l’accueil",
+      "back": "Revenir en arrière"
     }
   },
   "auth": {

@@ -6,8 +6,12 @@
       "fr": "Français"
     },
     "error": {
-      "title": "Something went wrong",
-      "retry": "Try again"
+      "ring": "DELIVERY DELAYED • PLEASE TRY AGAIN • ",
+      "title": "This page got stuck in the post.",
+      "description": "It could not load. Try again, or come back in a few minutes.",
+      "reference": "Reference: {digest}",
+      "retry": "Try again",
+      "home": "Go to the home page"
     },
     "loading": "Loading",
     "password": {
@@ -61,6 +65,14 @@
           "description": "See what changed and why, and undo it wherever that is possible."
         }
       }
+    },
+    "notFound": {
+      "metaTitle": "Page not found",
+      "ring": "NO SUCH ADDRESS • RETURN TO SENDER • ",
+      "title": "Nobody lives at this address.",
+      "description": "The page may have moved, or the link has a typo.",
+      "home": "Go to the home page",
+      "back": "Go back"
     }
   },
   "auth": {

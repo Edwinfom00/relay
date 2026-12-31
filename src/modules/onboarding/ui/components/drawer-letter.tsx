@@ -1,31 +1,47 @@
+import type { MailProvider } from "@/components/shared/mail-provider-icon"
 import { cn } from "@/lib/utils"
-import { LETTER_STEP_MS } from "@/modules/onboarding/constants/mail-drawer"
+import {
+  LETTER_STEP_MS,
+  type DrawerEnvelopeKind,
+} from "@/modules/onboarding/constants/mail-drawer"
+import { DrawerEnvelope } from "@/modules/onboarding/ui/components/drawer-envelope"
 
 type DrawerLetterProps = {
+  kind: DrawerEnvelopeKind
+  provider: MailProvider
   position: number
   tilt: number
-  sinkPercent: number
-  isComplete: boolean
+  offsetPercent: number
+  isWideOnly: boolean
   isSunk?: boolean
   isRiffling: boolean
 }
 
+const SUNK_PERCENT = 130
+
 export function DrawerLetter({
+  kind,
+  provider,
   position,
   tilt,
-  sinkPercent,
-  isComplete,
+  offsetPercent,
+  isWideOnly,
   isSunk = false,
   isRiffling,
 }: DrawerLetterProps) {
   const delayMs = position * LETTER_STEP_MS
 
   return (
-    <span className="group/letter pointer-events-none relative h-full min-w-0 flex-1">
+    <span
+      className={cn(
+        "relative h-full min-w-0 flex-1",
+        isWideOnly && "max-sm:hidden"
+      )}
+    >
       <span
-        className="absolute bottom-0 left-0 w-[clamp(9.5rem,21vw,20rem)] transition-[translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        className="absolute bottom-0 left-0 w-[clamp(6.5rem,min(17vw,39svh-7rem),20rem)] transition-[translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         style={{
-          translate: `0 ${isSunk ? 130 : sinkPercent}%`,
+          translate: `0 ${isSunk ? SUNK_PERCENT : offsetPercent}%`,
           transitionDelay: `${delayMs}ms`,
         }}
       >
@@ -40,30 +56,10 @@ export function DrawerLetter({
         >
           <svg
             viewBox="0 0 300 200"
-            className="pointer-events-auto block w-full transition-[translate] duration-300 ease-out hover:-translate-y-5 motion-reduce:transition-none"
+            className="pointer-events-auto block w-full transition-[translate] duration-300 ease-out hover:-translate-y-4 motion-reduce:transition-none"
             style={{ rotate: `${tilt}deg` }}
           >
-            <rect
-              x="1.5"
-              y="1.5"
-              width="297"
-              height="197"
-              rx="8"
-              strokeWidth="3"
-              className={
-                isComplete
-                  ? "fill-secondary stroke-background"
-                  : "fill-background stroke-foreground/45"
-              }
-            />
-            <path
-              d="M8 8L141 104Q150 110 159 104L292 8"
-              strokeWidth="3"
-              className={cn(
-                "fill-none",
-                isComplete ? "stroke-background" : "stroke-foreground/45"
-              )}
-            />
+            <DrawerEnvelope kind={kind} provider={provider} />
           </svg>
         </span>
       </span>

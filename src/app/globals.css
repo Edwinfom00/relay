@@ -73,6 +73,7 @@
   --animate-letter-cross: letter-cross 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   --animate-letter-file: letter-file 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-letter-riffle: letter-riffle 1.8s ease-in-out infinite;
+  --animate-belt-advance: belt-advance 10s linear infinite;
   --animate-dial-rise: dial-rise 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-mascot-blink: mascot-blink 5s linear infinite;
   --animate-mascot-shake: mascot-shake 0.45s ease-in-out;
@@ -257,6 +258,12 @@
     }
     20% {
       transform: translateY(-18%);
+    }
+  }
+
+  @keyframes belt-advance {
+    to {
+      transform: translateX(calc(var(--letter) * 2.4));
     }
   }
 

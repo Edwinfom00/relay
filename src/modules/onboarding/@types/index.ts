@@ -1,4 +1,5 @@
 import type { MailProvider } from "../../../components/shared/mail-provider-icon"
+import type { IMPORT_STATUSES } from "../constants/sorting-line"
 import type {
   ONBOARDING_ERROR_MESSAGES,
   ONBOARDING_STEPS,
@@ -37,18 +38,13 @@ export type DialCity = {
   offsetHours: number
 }
 
-export type ImportStatus =
-  | "waiting"
-  | "starting"
-  | "copying"
-  | "finishing"
-  | "completed"
-  | "failed"
-  | "accessLost"
+export type ImportStatus = (typeof IMPORT_STATUSES)[number]
 
 export type ImportState = {
   status: ImportStatus
   provider: MailProvider
+  address: string
+  name: string
   copiedMessages: number
   totalMessages: number
   isLocked: boolean

@@ -1,0 +1,1 @@
+ALTER TABLE "onboarding_progress" ADD COLUMN "completed_at" timestamp;

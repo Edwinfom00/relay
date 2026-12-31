@@ -32,7 +32,7 @@ export async function OnboardingView() {
         currentStep={currentStep}
         isLocked={!!importState?.isLocked}
       />
-      <ContinueLink currentStep={currentStep} importState={importState} />
+      <ContinueLink currentStep={currentStep} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-0 text-sm wrap-anywhere text-muted-foreground">
           {t("signedInAs", { email: user.email })}

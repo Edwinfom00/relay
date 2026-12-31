@@ -3,6 +3,7 @@ import { cache } from "react"
 import { requireVerifiedSession } from "@/lib/session"
 import { getFirstSync } from "@/modules/accounts/server"
 import type { ImportState, ImportStatus } from "@/modules/onboarding/@types"
+import { UNLOCKED_STATUSES } from "@/modules/onboarding/constants/sorting-line"
 import { getActiveWorkspace } from "@/modules/workspaces/server"
 import { getMailChoice } from "./progress"
 
@@ -12,9 +13,14 @@ function readStatus(sync: FirstSync): ImportStatus {
   if (sync.mailboxStatus === "access-lost") return "accessLost"
   if (sync.status === "failed") return "failed"
   if (!sync.isSupported) return "waiting"
-  if (sync.status === "completed") return "completed"
+  if (sync.status === "completed") {
+    return sync.copiedMessages === 0 && !sync.importsOlderMail
+      ? "empty"
+      : "completed"
+  }
   if (sync.phase === "prepare") return "starting"
-  return sync.phase === "recent" ? "copying" : "finishing"
+  if (sync.phase === "recent") return sync.readyAt ? "ready" : "copying"
+  return "finishing"
 }
 
 export const getImportState = cache(
@@ -36,9 +42,11 @@ export const getImportState = cache(
     return {
       status,
       provider: sync.provider,
+      address: sync.address,
+      name: sync.name ?? sync.address,
       copiedMessages: sync.copiedMessages,
       totalMessages: sync.totalMessages ?? 0,
-      isLocked: status !== "failed" && status !== "accessLost",
+      isLocked: !UNLOCKED_STATUSES.includes(status),
     }
   }
 )

@@ -565,16 +565,55 @@
         "recentIncluded": "Messages complets, les plus récents d’abord"
       }
     },
-    "importStatus": {
-      "waiting": "Vos choix sont enregistrés. Relay ne peut pas encore copier les e-mails de {provider}, et démarrera de lui-même dès que possible.",
-      "starting": "Relay se prépare à copier vos e-mails. Vous pouvez fermer cette page.",
-      "copying": "{copied, number} messages copiés sur {total, number} pour les 90 derniers jours. Vous pouvez fermer cette page. La boîte de réception n’est pas encore disponible.",
-      "finishing": "Vos 90 derniers jours sont dans Relay, et le reste suit en arrière-plan. La boîte de réception n’est pas encore disponible.",
-      "completed": "Vos e-mails sont dans Relay. La boîte de réception n’est pas encore disponible.",
-      "failed": "La copie s’est arrêtée avant la fin. Ce qui a été copié est conservé. Relancez-la pour continuer.",
-      "accessLost": "{provider} ne laisse plus Relay lire cette boîte. Approuvez-la à nouveau pour continuer.",
-      "retry": "Relancer",
-      "reconnect": "Reconnecter"
+    "synchronization": {
+      "metaTitle": "Regardez vos e-mails arriver",
+      "headline": {
+        "waiting": "Vos choix sont <key>enregistrés</key>.",
+        "starting": "Vos e-mails se mettent <key>en file</key>.",
+        "copying": "Vos derniers e-mails sont <key>en route</key>.",
+        "ready": "Vos derniers e-mails sont <key>arrivés</key>.",
+        "finishing": "Vos 90 derniers jours sont <key>là</key>.",
+        "completed": "Tout est <key>arrivé</key>.",
+        "empty": "Rien à trier. Votre boîte est <key>prête</key>.",
+        "failed": "Le tri s’est <key>arrêté</key>.",
+        "accessLost": "Relay <key>n’a plus accès</key> à cette boîte."
+      },
+      "hint": {
+        "waiting": "Relay ne peut pas encore copier les e-mails de {provider}. La copie démarrera d’elle-même dès que possible.",
+        "starting": "Relay s’occupe de la suite. Vous pouvez fermer cette page.",
+        "copying": "La boîte s’ouvre dès que les premiers messages sont là. Vous pouvez fermer cette page.",
+        "ready": "Vous pouvez l’ouvrir. Le reste continue d’arriver en arrière-plan.",
+        "finishing": "Les autres e-mails suivent en arrière-plan.",
+        "completed": "Tous les e-mails demandés sont dans Relay.",
+        "empty": "Cette boîte n’a aucun e-mail des 90 derniers jours. C’est normal.",
+        "failed": "Ce qui a été copié est conservé. Relancez pour importer le reste.",
+        "accessLost": "Approuvez à nouveau la boîte et Relay continuera."
+      },
+      "preparing": "Préparation de la boîte",
+      "openInbox": "Ouvrir la boîte",
+      "opening": "Ouverture",
+      "restart": "Relancer",
+      "restarting": "Lancement",
+      "reconnect": "Reconnecter",
+      "changeMailbox": "Connecter une autre boîte",
+      "line": {
+        "progressLabel": "Messages copiés des 90 derniers jours",
+        "from": "Depuis {provider}",
+        "into": "Vers Relay",
+        "count": "{copied, number} sur environ {total, number} messages",
+        "uncounted": "Aucun message compté pour l’instant",
+        "machine": {
+          "waiting": "En attente",
+          "starting": "Démarrage",
+          "copying": "Tri",
+          "ready": "Tri",
+          "finishing": "Fin du tri",
+          "completed": "Terminé",
+          "empty": "Terminé",
+          "failed": "Arrêté",
+          "accessLost": "Sans accès"
+        }
+      }
     },
     "errors": {
       "invalidInput": "Vérifiez les champs signalés.",
@@ -582,7 +621,9 @@
       "mailProviderNotReady": "Relay ne peut pas ouvrir ce type de boîte pour le moment. Votre choix est enregistré, vous pouvez revenir plus tard.",
       "mailboxAlreadyConnected": "Quelqu’un a déjà connecté cette boîte dans cet espace. Utilisez une autre adresse.",
       "mailServerUnreachable": "Le serveur de messagerie ne répond pas. Réessayez dans quelques minutes.",
-      "tooManyAttempts": "Trop de tentatives. Attendez 15 minutes, puis réessayez."
+      "tooManyAttempts": "Trop de tentatives. Attendez 15 minutes, puis réessayez.",
+      "importNotRestarted": "La copie n’a pas été relancée. Réessayez.",
+      "inboxNotReady": "Votre boîte n’est pas encore prête. Patientez un instant, puis réessayez."
     },
     "validation": {
       "nameRequired": "Saisissez votre nom.",
@@ -613,6 +654,13 @@
       "promise": "Vos e-mails restent chez votre fournisseur. Relay s’ajoute par-dessus.",
       "ownBox": "Votre espace"
     }
+  },
+  "inbox": {
+    "title": "Boîte de réception",
+    "unread": "Non lu",
+    "noSubject": "(sans objet)",
+    "emptyTitle": "Rien dans votre boîte",
+    "emptyDescription": "Les e-mails copiés par Relay apparaissent ici."
   },
   "emails": {
     "shared": {

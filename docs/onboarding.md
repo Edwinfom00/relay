@@ -1,6 +1,6 @@
 # Relay: onboarding
 
-Status: plan accepted, 2026-12-31. The welcome screen and steps 1 to 5 are built.
+Status: plan accepted, 2026-12-31. The welcome screen and all six steps are built.
 
 Related: [product.md](product.md) for scope, [architecture.md](architecture.md) for synchronization rules, [decisions.md](decisions.md) for choices (referenced as D1, D2, and so on).
 
@@ -16,19 +16,21 @@ Each step must either collect something Relay needs or explain something the use
 | --- | --- |
 | Sign-up, sign-in, email verification | Built |
 | Personal workspace | Built, created automatically when a session starts |
-| `/continue` | Built, but always sends the user to `/onboarding` |
+| `/continue` | Built. Opens `/inbox` once onboarding is complete, and `/onboarding` before that |
 | `/onboarding` | Welcome screen with the six steps, their progress and a Continue button |
 | Step 1, `/onboarding/profile` | Built |
 | Step 2, `/onboarding/workspace` | Built |
 | Step 3, `/onboarding/provider` | Built for Gmail, Outlook, Yahoo and other IMAP servers |
 | Step 4, `/onboarding/permission` | Built. Asks again when the provider has withdrawn access |
-| Step 5, `/onboarding/import` | Built for every provider. The welcome screen shows the state of the import afterwards |
+| Step 5, `/onboarding/import` | Built for every provider |
+| Step 6, `/onboarding/synchronization` | Built. Reads the progress every 4 seconds while mail is arriving |
+| Inbox, `/inbox` | Only the message list, read-only, with the 50 latest conversations. Navigation, reading and actions come later |
 | First synchronization | Built for Gmail. Requests from other providers stay pending until their adapter exists |
 | Recovery sweep | Built, every 5 minutes |
 | Mailboxes, permissions and encrypted credentials | Built in the `accounts` module |
 | Organization workspaces | Created or joined in step 2. Accepting an invitation works, but there is no screen for sending one yet |
 | Trigger.dev | Set up, with the `first-sync`, `recover-first-syncs` and `system-check` tasks |
-| Step 6, regular synchronization after the first one, inbox | Not started |
+| Regular synchronization after the first one | Not started |
 
 ## The steps
 
@@ -106,6 +108,8 @@ After approval at Google or Microsoft, every possible return has its own state:
 - "Open inbox" becomes available once the newest messages are ready. The rest continues behind the inbox.
 - Failures say what happened and offer one action: retry, or reconnect if access was revoked.
 - An empty mailbox is a success, not an error.
+- Onboarding is complete when the user opens the inbox. The server checks that the newest messages are ready first.
+- While a provider has no adapter, the user can go back and connect another mailbox.
 
 At 100 full messages per minute, which is Gmail's limit per user, 3,000 messages take at least 30 minutes. Nobody should wait on this screen for the full import.
 
@@ -154,7 +158,7 @@ A conceptual outline, not a schema:
 
 | Entity | Holds |
 | --- | --- |
-| Onboarding progress | User, current step, address and provider to connect. The workspace choice is the last workspace in user preferences. Completion time is added with step 6 |
+| Onboarding progress | User, current step, address and provider to connect. The workspace choice is the last workspace in user preferences. Completion time is set when the inbox is first opened |
 | User preferences | Language, timezone, last workspace |
 | Mailbox | Workspace, who connected it, provider, address, name, status, import settings |
 | Mailbox permission | Mailbox, member, allowed actions. The person connecting receives all of them (D2, D17) |

@@ -12,10 +12,13 @@ import { requireVerifiedSession } from "@/lib/session"
 import { isWorkspaceAddress } from "@/lib/workspace-address"
 import { dispatchFirstSync, requestFirstSync } from "@/modules/accounts/server"
 import type {
+  ImportState,
   OnboardingActionResult,
   ProviderRecognition,
 } from "@/modules/onboarding/@types"
+import { OPENABLE_STATUSES } from "@/modules/onboarding/constants/sorting-line"
 import {
+  INBOX_ROUTE,
   ONBOARDING_ERROR_MESSAGES,
   ONBOARDING_ROUTES,
   ONBOARDING_VALIDATION_MESSAGES,
@@ -36,10 +39,16 @@ import {
   saveFirstOrganization,
 } from "@/modules/workspaces/server"
 import { connectMailServer } from "./connect-mail-server"
+import { getImportState } from "./import-state"
 import { joinWorkspace, type WorkspaceTarget } from "./join-workspace"
 import { prepareAuthorization } from "./mail-authorization"
 import { releaseMailbox, releaseMailboxOutside } from "./mailbox-link"
-import { completeStep, getMailChoice, saveMailChoice } from "./progress"
+import {
+  completeOnboarding,
+  completeStep,
+  getMailChoice,
+  saveMailChoice,
+} from "./progress"
 import { recognizeProvider } from "./recognize-provider"
 import { requireMailChoice } from "./require-mail-choice"
 import { requireConnectedMailbox } from "./require-connected-mailbox"
@@ -222,5 +231,49 @@ export async function startImportAction(
     return { ok: false, message: ONBOARDING_ERROR_MESSAGES.generic }
   }
 
-  redirect(ONBOARDING_ROUTES.index)
+  redirect(ONBOARDING_ROUTES.synchronization)
+}
+
+export async function readImportStateAction(): Promise<ImportState | null> {
+  return (await getImportState()) ?? null
+}
+
+export async function restartImportAction(): Promise<OnboardingActionResult> {
+  const { actor, mailboxId, connected } = await requireConnectedMailbox()
+
+  try {
+    const request = await requestFirstSync(actor, mailboxId, {
+      name: connected.name,
+      importsOlderMail: connected.importsOlderMail,
+    })
+    if (!request) {
+      return {
+        ok: false,
+        message: ONBOARDING_ERROR_MESSAGES.importNotRestarted,
+      }
+    }
+    after(() => dispatchFirstSync(request))
+  } catch (error) {
+    console.error("[onboarding] Import was not restarted", errorCode(error))
+    return { ok: false, message: ONBOARDING_ERROR_MESSAGES.importNotRestarted }
+  }
+
+  return { ok: true, data: undefined }
+}
+
+export async function openInboxAction(): Promise<OnboardingActionResult> {
+  const { user } = await requireStep("synchronization")
+
+  try {
+    const importState = await getImportState()
+    if (!importState || !OPENABLE_STATUSES.includes(importState.status)) {
+      return { ok: false, message: ONBOARDING_ERROR_MESSAGES.inboxNotReady }
+    }
+    await completeOnboarding(user.id)
+  } catch (error) {
+    console.error("[onboarding] Inbox was not opened", errorCode(error))
+    return { ok: false, message: ONBOARDING_ERROR_MESSAGES.inboxNotReady }
+  }
+
+  redirect(INBOX_ROUTE)
 }

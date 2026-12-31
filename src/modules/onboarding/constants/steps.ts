@@ -16,14 +16,18 @@ export const ONBOARDING_ROUTES = {
   provider: "/onboarding/provider",
   permission: "/onboarding/permission",
   import: "/onboarding/import",
+  synchronization: "/onboarding/synchronization",
 } as const
 
-export const STEP_ROUTES: Partial<Record<OnboardingStep, string>> = {
+export const INBOX_ROUTE = "/inbox"
+
+export const STEP_ROUTES: Record<OnboardingStep, string> = {
   profile: ONBOARDING_ROUTES.profile,
   workspace: ONBOARDING_ROUTES.workspace,
   provider: ONBOARDING_ROUTES.provider,
   permission: ONBOARDING_ROUTES.permission,
   import: ONBOARDING_ROUTES.import,
+  synchronization: ONBOARDING_ROUTES.synchronization,
 }
 
 export const ONBOARDING_ERROR_MESSAGES = {
@@ -33,6 +37,8 @@ export const ONBOARDING_ERROR_MESSAGES = {
   mailboxAlreadyConnected: "errors.mailboxAlreadyConnected",
   mailServerUnreachable: "errors.mailServerUnreachable",
   tooManyAttempts: "errors.tooManyAttempts",
+  importNotRestarted: "errors.importNotRestarted",
+  inboxNotReady: "errors.inboxNotReady",
 } as const
 
 export const ONBOARDING_VALIDATION_MESSAGES = {

@@ -18,7 +18,7 @@ import type { MailboxActor } from "./mailboxes"
 import { isActiveSyncRun } from "./sync-runs"
 
 type ImportSettings = {
-  name: string
+  name: string | null
   importsOlderMail: boolean
 }
 
@@ -105,11 +105,15 @@ export async function getFirstSync(
   const [latest] = await db
     .select({
       provider: mailbox.provider,
+      address: mailbox.address,
+      name: mailbox.name,
+      importsOlderMail: mailbox.importsOlderMail,
       mailboxStatus: mailbox.status,
       status: syncRun.status,
       phase: syncRun.phase,
       copiedMessages: syncRun.copiedMessages,
       totalMessages: syncRun.totalMessages,
+      readyAt: syncRun.readyAt,
     })
     .from(syncRun)
     .innerJoin(mailbox, eq(mailbox.id, syncRun.mailboxId))

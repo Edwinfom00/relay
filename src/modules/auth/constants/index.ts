@@ -8,6 +8,7 @@ export const AUTH_ROUTES = {
   resetPassword: "/reset-password",
   afterSignIn: "/continue",
   onboarding: "/onboarding",
+  inbox: "/inbox",
 } as const
 
 export const AUTH_API_PATHS = {

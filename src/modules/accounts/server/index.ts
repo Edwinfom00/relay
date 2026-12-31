@@ -6,6 +6,7 @@ export {
   connectMailbox,
   disconnectMailbox,
   getMailbox,
+  listReadableMailboxes,
   type MailboxActor,
 } from "./mailboxes"
 export {

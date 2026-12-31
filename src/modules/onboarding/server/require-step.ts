@@ -15,9 +15,9 @@ export async function requireStep(step: OnboardingStep) {
   if (ONBOARDING_STEPS.indexOf(currentStep) < ONBOARDING_STEPS.indexOf(step)) {
     redirect(ONBOARDING_ROUTES.index)
   }
-  if (currentStep === "synchronization") {
+  if (currentStep === "synchronization" && step !== "synchronization") {
     const importState = await getImportState()
-    if (importState?.isLocked) redirect(ONBOARDING_ROUTES.index)
+    if (importState?.isLocked) redirect(ONBOARDING_ROUTES.synchronization)
   }
   return session
 }

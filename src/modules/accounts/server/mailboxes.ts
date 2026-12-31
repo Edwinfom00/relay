@@ -101,6 +101,29 @@ export async function getMailbox(
   return connected
 }
 
+export async function listReadableMailboxes({
+  userId,
+  workspaceId,
+}: MailboxActor) {
+  return db
+    .select({
+      id: mailbox.id,
+      address: mailbox.address,
+      name: mailbox.name,
+      provider: mailbox.provider,
+    })
+    .from(mailbox)
+    .innerJoin(mailboxPermission, eq(mailboxPermission.mailboxId, mailbox.id))
+    .where(
+      and(
+        eq(mailbox.workspaceId, workspaceId),
+        eq(mailboxPermission.userId, userId),
+        eq(mailboxPermission.action, "read")
+      )
+    )
+    .orderBy(mailbox.createdAt)
+}
+
 async function revokeMailboxAccess(mailboxId: string, provider: MailProvider) {
   try {
     const [credential] = await db

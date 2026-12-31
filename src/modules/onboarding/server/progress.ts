@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq, inArray } from "drizzle-orm"
+import { and, eq, inArray, isNull } from "drizzle-orm"
 import { db } from "@/db"
 import { onboardingProgress } from "@/db/onboarding-schema"
 import type { OnboardingStep } from "@/modules/onboarding/@types"
@@ -49,6 +49,26 @@ export async function saveMailboxId(userId: string, mailboxId: string) {
     .update(onboardingProgress)
     .set({ mailboxId })
     .where(eq(onboardingProgress.userId, userId))
+}
+
+export async function completeOnboarding(userId: string) {
+  await db
+    .update(onboardingProgress)
+    .set({ completedAt: new Date() })
+    .where(
+      and(
+        eq(onboardingProgress.userId, userId),
+        isNull(onboardingProgress.completedAt)
+      )
+    )
+}
+
+export async function hasCompletedOnboarding(userId: string) {
+  const [progress] = await db
+    .select({ completedAt: onboardingProgress.completedAt })
+    .from(onboardingProgress)
+    .where(eq(onboardingProgress.userId, userId))
+  return !!progress?.completedAt
 }
 
 export async function getMailChoice(userId: string) {

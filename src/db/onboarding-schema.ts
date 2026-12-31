@@ -18,6 +18,7 @@ export const onboardingProgress = pgTable("onboarding_progress", {
   mailboxId: text("mailbox_id").references(() => mailbox.id, {
     onDelete: "set null",
   }),
+  completedAt: timestamp("completed_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

@@ -1,4 +1,5 @@
 import { MailIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 type IconProps = Omit<React.ComponentProps<"svg">, "children" | "viewBox">
 
@@ -39,12 +40,12 @@ function OutlookIcon(props: IconProps) {
   )
 }
 
-function YahooIcon(props: IconProps) {
+function YahooIcon({ className, ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className="fill-[#5f01d1] dark:fill-[#a066ff]"
+      className={cn("fill-[#5f01d1] dark:fill-[#a066ff]", className)}
       {...props}
     >
       <path d="m18.86 1.56l-4.59 10.31h5.13L24 1.56h-5.14M0 6.71l5.15 11.56l-1.85 4.17h4.53l6.86-15.73h-4.5l-2.8 6.73l-2.77-6.73H0m15.62 6.16c-1.67 0-2.91 1.25-2.91 2.71c0 1.42 1.2 2.61 2.79 2.61c1.68 0 2.93-1.23 2.93-2.69c0-1.47-1.2-2.63-2.81-2.63Z" />
@@ -52,11 +53,24 @@ function YahooIcon(props: IconProps) {
   )
 }
 
-function ImapIcon(props: IconProps) {
-  return <MailIcon aria-hidden="true" className="text-foreground" {...props} />
+function ImapIcon({ className, ...props }: IconProps) {
+  return (
+    <MailIcon
+      aria-hidden="true"
+      className={cn("text-foreground", className)}
+      {...props}
+    />
+  )
 }
 
-const MAIL_PROVIDER_ICONS = {
+export const MAIL_PROVIDERS = ["gmail", "outlook", "yahoo", "imap"] as const
+
+export type MailProvider = (typeof MAIL_PROVIDERS)[number]
+
+const MAIL_PROVIDER_ICONS: Record<
+  MailProvider,
+  (props: IconProps) => React.ReactNode
+> = {
   gmail: GmailIcon,
   outlook: OutlookIcon,
   yahoo: YahooIcon,
@@ -64,7 +78,7 @@ const MAIL_PROVIDER_ICONS = {
 }
 
 type MailProviderIconProps = IconProps & {
-  provider: keyof typeof MAIL_PROVIDER_ICONS
+  provider: MailProvider
 }
 
 export function MailProviderIcon({

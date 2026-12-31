@@ -3,11 +3,8 @@ import type {
   AUTH_VALIDATION_MESSAGES,
   SOCIAL_PROVIDERS,
 } from "@/modules/auth/constants"
-import type { MASCOT_MOODS } from "@/modules/auth/constants/mascot"
 
 export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number]
-
-export type MascotMood = (typeof MASCOT_MOODS)[number]
 
 export type AuthErrorMessageKey =
   (typeof AUTH_ERROR_MESSAGES)[keyof typeof AUTH_ERROR_MESSAGES]

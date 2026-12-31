@@ -20,6 +20,16 @@
         "good": "Good",
         "strong": "Strong"
       }
+    },
+    "home": "Relay home",
+    "mailProviders": {
+      "gmail": "Gmail",
+      "outlook": "Outlook",
+      "yahoo": "Yahoo",
+      "imap": "IMAP"
+    },
+    "theme": {
+      "toggle": "Switch between light and dark"
     }
   },
   "site": {
@@ -58,12 +68,6 @@
       "title": "Many inboxes in, one clear line out",
       "description": "Relay gathers the email accounts you already have and sorts what comes in.",
       "promise": "AI sorts and drafts. You decide what happens next.",
-      "sources": {
-        "gmail": "Gmail",
-        "outlook": "Outlook",
-        "yahoo": "Yahoo",
-        "imap": "IMAP"
-      },
       "labels": {
         "reply": "Needs a reply",
         "invoice": "Invoice",
@@ -81,8 +85,7 @@
       "providers": {
         "google": "Continue with Google",
         "github": "Continue with GitHub"
-      },
-      "home": "Relay home"
+      }
     },
     "signIn": {
       "metaTitle": "Sign in",
@@ -133,6 +136,14 @@
       "passwordRequired": "Enter your password.",
       "passwordTooShort": "Use at least {passwordMin} characters.",
       "passwordTooLong": "Use {passwordMax} characters or fewer."
+    },
+    "signUpShowcase": {
+      "title": "A workspace with your name on it",
+      "description": "One place for every mailbox you already have.",
+      "promise": "Disconnect a mailbox and it stays exactly as it was.",
+      "postmark": "Ready to go",
+      "namePlaceholder": "Your name",
+      "emailPlaceholder": "Your email address"
     }
   },
   "onboarding": {
@@ -140,8 +151,15 @@
     "title": "Welcome, {name}",
     "description": "Your personal workspace is ready.",
     "nextTitle": "Next: connect a mailbox",
-    "nextDescription": "This step isn't available yet. You'll be able to add your first email account here.",
+    "nextDescription": "This is where you'll add your first email account.",
     "signedInAs": "Signed in as {email}",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "comingSoon": "Coming soon",
+    "showcase": {
+      "title": "Your own box in the mailroom",
+      "description": "Once a mailbox is connected, its letters arrive here, sorted.",
+      "promise": "Your mail stays with your provider. Relay works on top.",
+      "ownBox": "Your workspace"
+    }
   }
 }

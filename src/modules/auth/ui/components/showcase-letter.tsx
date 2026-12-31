@@ -1,3 +1,5 @@
+import { EnvelopeGlyph } from "@/components/shared/envelope-glyph"
+import type { MailProvider } from "@/components/shared/mail-provider-icon"
 import {
   SHOWCASE_LABEL_VISIBLE_FROM,
   SHOWCASE_LOOP_SECONDS,
@@ -6,7 +8,7 @@ import {
 type ShowcaseLetterProps = {
   label: string
   route: string
-  envelopeClassName: string
+  provider: MailProvider
   restDistance: number
   delaySeconds: number
 }
@@ -14,7 +16,7 @@ type ShowcaseLetterProps = {
 export function ShowcaseLetter({
   label,
   route,
-  envelopeClassName,
+  provider,
   restDistance,
   delaySeconds,
 }: ShowcaseLetterProps) {
@@ -38,21 +40,7 @@ export function ShowcaseLetter({
         className="motion-safe:animate-letter-grow"
         style={{ scale: isLabelledAtRest ? 1 : 0.7, ...timing }}
       >
-        <rect
-          x="-22"
-          y="-15"
-          width="44"
-          height="30"
-          rx="3"
-          className={envelopeClassName}
-        />
-        <path
-          d="M-19 -11L0 4L19 -11"
-          className="fill-none stroke-background"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        <EnvelopeGlyph provider={provider} />
       </g>
       <text
         x="32"

@@ -20,6 +20,16 @@
         "good": "Bon",
         "strong": "Fort"
       }
+    },
+    "home": "Accueil Relay",
+    "mailProviders": {
+      "gmail": "Gmail",
+      "outlook": "Outlook",
+      "yahoo": "Yahoo",
+      "imap": "IMAP"
+    },
+    "theme": {
+      "toggle": "Basculer entre clair et sombre"
     }
   },
   "site": {
@@ -58,12 +68,6 @@
       "title": "Plusieurs boîtes mail, une seule ligne claire",
       "description": "Relay réunit les comptes e-mail que vous avez déjà et trie ce qui arrive.",
       "promise": "L’IA trie et rédige. Vous décidez de la suite.",
-      "sources": {
-        "gmail": "Gmail",
-        "outlook": "Outlook",
-        "yahoo": "Yahoo",
-        "imap": "IMAP"
-      },
       "labels": {
         "reply": "À répondre",
         "invoice": "Facture",
@@ -81,8 +85,7 @@
       "providers": {
         "google": "Continuer avec Google",
         "github": "Continuer avec GitHub"
-      },
-      "home": "Accueil Relay"
+      }
     },
     "signIn": {
       "metaTitle": "Connexion",
@@ -133,6 +136,14 @@
       "passwordRequired": "Saisissez votre mot de passe.",
       "passwordTooShort": "Utilisez au moins {passwordMin} caractères.",
       "passwordTooLong": "Utilisez {passwordMax} caractères au maximum."
+    },
+    "signUpShowcase": {
+      "title": "Un espace de travail à votre nom",
+      "description": "Un seul endroit pour toutes vos boîtes mail.",
+      "promise": "Déconnectez une boîte mail : elle reste telle quelle.",
+      "postmark": "Prêt à partir",
+      "namePlaceholder": "Votre nom",
+      "emailPlaceholder": "Votre adresse e-mail"
     }
   },
   "onboarding": {
@@ -140,8 +151,15 @@
     "title": "Bienvenue, {name}",
     "description": "Votre espace personnel est prêt.",
     "nextTitle": "Ensuite : connecter une boîte mail",
-    "nextDescription": "Cette étape n’est pas encore disponible. Vous pourrez ajouter ici votre premier compte e-mail.",
+    "nextDescription": "C’est ici que vous ajouterez votre premier compte e-mail.",
     "signedInAs": "Connecté avec {email}",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "comingSoon": "Bientôt",
+    "showcase": {
+      "title": "Votre casier dans la salle du courrier",
+      "description": "Une fois votre boîte mail connectée, ses lettres arrivent ici, déjà triées.",
+      "promise": "Vos e-mails restent chez votre fournisseur. Relay s’ajoute par-dessus.",
+      "ownBox": "Votre espace"
+    }
   }
 }

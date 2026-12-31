@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import type { MascotMood } from "@/modules/auth/@types"
+import type { MascotMood } from "@/components/shared/envelope-mascot"
 import {
   MASCOT_GAZE_FULL_LENGTH,
   MASCOT_GAZE_RANGE,

@@ -1,9 +1,11 @@
 "use client"
 
+import {
+  EnvelopeMascot,
+  type MascotMood,
+} from "@/components/shared/envelope-mascot"
 import { FormMessage } from "@/components/shared/form-message"
-import type { MascotMood } from "@/modules/auth/@types"
 import { AuthHeader } from "@/modules/auth/ui/components/auth-header"
-import { EnvelopeMascot } from "@/modules/auth/ui/components/envelope-mascot"
 import { SocialSignInButtons } from "@/modules/auth/ui/components/social-sign-in-buttons"
 
 type AuthFormFrameProps = {

@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl"
 import { AuthHeader } from "@/modules/auth/ui/components/auth-header"
-import { EnvelopeMascot } from "@/modules/auth/ui/components/envelope-mascot"
+import { EnvelopeMascot } from "@/components/shared/envelope-mascot"
 
 export function RedirectState() {
   const t = useTranslations("auth.redirect")

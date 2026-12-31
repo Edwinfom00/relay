@@ -11,9 +11,12 @@ export function FormMessage({ message, className }: FormMessageProps) {
   if (!message) return null
 
   return (
-    <Alert className={cn("rounded-md border-foreground", className)}>
+    <Alert
+      variant="destructive"
+      className={cn("rounded-md border-destructive", className)}
+    >
       <CircleAlertIcon />
-      <AlertDescription className="text-foreground">{message}</AlertDescription>
+      <AlertDescription>{message}</AlertDescription>
     </Alert>
   )
 }

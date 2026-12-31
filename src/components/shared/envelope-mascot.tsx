@@ -1,5 +1,16 @@
-import type { MascotMood } from "@/modules/auth/@types"
+import {
+  LOGO_MARK_PATH,
+  LOGO_WORDMARK_PATH,
+} from "@/components/shared/logo-paths"
 import { cn } from "@/lib/utils"
+
+export type MascotMood =
+  | "idle"
+  | "watching"
+  | "hiding"
+  | "peeking"
+  | "worried"
+  | "sending"
 
 type EnvelopeMascotProps = {
   mood: MascotMood
@@ -48,6 +59,8 @@ const SMILE_PATH = "M54 40Q60 45 66 40"
 
 const FROWN_PATH = "M54 43Q60 38 66 43"
 
+const EMBLEM_TRANSFORM = "translate(31.5 80) scale(0.6)"
+
 const FLAP_PATH = "M10 38H110L63 79Q60 82 57 79Z"
 
 type MascotHandProps = {
@@ -68,25 +81,25 @@ function MascotHand({ center, position }: MascotHandProps) {
     >
       <path
         d={`M${center} 32L${center + outward * 9} 66`}
-        className="stroke-secondary"
+        className="stroke-mascot"
         strokeWidth="13"
         strokeLinecap="round"
       />
-      <circle cx={center} cy="30" r="10.5" className="fill-secondary" />
+      <circle cx={center} cy="30" r="10.5" className="fill-mascot" />
       {FINGER_TIPS.map(({ offset, y }) => (
         <circle
           key={offset}
           cx={center + offset}
           cy={y}
           r="4.6"
-          className="fill-secondary"
+          className="fill-mascot"
         />
       ))}
       <circle
         cx={center - outward * 11}
         cy="31"
         r="4"
-        className="fill-secondary"
+        className="fill-mascot"
       />
     </g>
   )
@@ -111,7 +124,7 @@ export function EnvelopeMascot({
         <path
           d={FLAP_PATH}
           className={cn(
-            "origin-[60px_38px] fill-foreground transition-[scale] duration-200 motion-reduce:transition-none",
+            "origin-[60px_38px] fill-mascot-shade transition-[scale] duration-200 motion-reduce:transition-none",
             isSealed ? "scale-y-0" : "-scale-y-100 delay-150"
           )}
         />
@@ -121,7 +134,7 @@ export function EnvelopeMascot({
           width="104"
           height="66"
           rx="5"
-          className="fill-foreground"
+          className="fill-mascot-shade"
         />
         <g
           className={cn(
@@ -137,7 +150,7 @@ export function EnvelopeMascot({
             height="58"
             rx="3"
             strokeWidth="2.5"
-            className="fill-background stroke-foreground"
+            className="fill-mascot-paper stroke-mascot-ink"
           />
           <g className="origin-[60px_28px] motion-safe:animate-mascot-blink">
             {EYE_CENTERS.map((center) => (
@@ -146,14 +159,14 @@ export function EnvelopeMascot({
                 cx={center}
                 cy="28"
                 r="5"
-                className="fill-foreground transition-transform duration-150 motion-reduce:transition-none"
+                className="fill-mascot-ink transition-transform duration-150 motion-reduce:transition-none"
                 style={{ transform: `translate(${gaze}px, ${eyeDrop}px)` }}
               />
             ))}
           </g>
           <path
             d={mood === "worried" ? FROWN_PATH : SMILE_PATH}
-            className="fill-none stroke-foreground"
+            className="fill-none stroke-mascot-ink"
             strokeWidth="2.5"
             strokeLinecap="round"
           />
@@ -167,12 +180,16 @@ export function EnvelopeMascot({
         ))}
         <path
           d="M8 40Q8 37 11 39L57 68Q60 70 63 68L109 39Q112 37 112 40V99A5 5 0 0 1 107 104H13A5 5 0 0 1 8 99Z"
-          className="fill-secondary"
+          className="fill-mascot"
         />
+        <g transform={EMBLEM_TRANSFORM} className="fill-white">
+          <path d={LOGO_MARK_PATH} />
+          <path d={LOGO_WORDMARK_PATH} />
+        </g>
         <path
           d={FLAP_PATH}
           className={cn(
-            "origin-[60px_38px] fill-foreground transition-[scale] duration-200 motion-reduce:transition-none",
+            "origin-[60px_38px] fill-mascot-shade transition-[scale] duration-200 motion-reduce:transition-none",
             isSealed ? "scale-y-100 delay-200" : "scale-y-0"
           )}
         />
@@ -182,10 +199,10 @@ export function EnvelopeMascot({
             isSealed ? "scale-100 delay-350" : "scale-0"
           )}
         >
-          <circle cx="60" cy="56" r="10" className="fill-background" />
+          <circle cx="60" cy="56" r="10" className="fill-mascot-paper" />
           <path
             d="M60 50.5A3.2 3.2 0 0 1 61.6 56.4L62.6 61H57.4L58.4 56.4A3.2 3.2 0 0 1 60 50.5Z"
-            className="fill-foreground"
+            className="fill-mascot-ink"
           />
         </g>
       </g>

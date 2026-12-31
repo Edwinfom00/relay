@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { AUTH_ROUTES } from "@/modules/auth/constants"
 import { AuthHeader } from "@/modules/auth/ui/components/auth-header"
-import { EnvelopeMascot } from "@/modules/auth/ui/components/envelope-mascot"
+import { EnvelopeMascot } from "@/components/shared/envelope-mascot"
 
 type AuthErrorStateProps = {
   retry?: () => void

@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server"
-import { LocaleSwitcher } from "@/components/shared/locale-switcher"
+import { DisplayControls } from "@/components/shared/display-controls"
 import { Logo } from "@/components/shared/logo"
 import { SiteSurface } from "@/components/shared/site-surface"
 import { Badge } from "@/components/ui/badge"
@@ -14,7 +14,7 @@ export async function HomeView() {
       <main className="flex flex-1 flex-col bg-background">
         <header className="flex items-center justify-between border-b px-5 py-3 sm:px-8">
           <Logo />
-          <LocaleSwitcher className="text-foreground" />
+          <DisplayControls />
         </header>
         <section className="mx-auto flex max-w-5xl flex-col items-center gap-8 px-5 py-24 text-center sm:py-36">
           <Badge variant="secondary" className="rounded-md">{t("status")}</Badge>

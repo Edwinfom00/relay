@@ -1,7 +1,8 @@
-import { MailPlusIcon } from "lucide-react"
 import { getTranslations } from "next-intl/server"
+import { EnvelopeMascot } from "@/components/shared/envelope-mascot"
 import { requireSession } from "@/lib/session"
 import { signOutAction } from "@/modules/auth/server"
+import { MailboxList } from "@/modules/onboarding/ui/components/mailbox-list"
 import { SignOutButton } from "@/modules/onboarding/ui/components/sign-out-button"
 
 export async function OnboardingView() {
@@ -11,22 +12,19 @@ export async function OnboardingView() {
   ])
 
   return (
-    <div className="flex flex-col gap-6 motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in">
-      <div className="flex flex-col gap-1">
-        <h1 className="app-title">{t("title", { name: user.name })}</h1>
-        <p className="app-body text-muted-foreground">{t("description")}</p>
-      </div>
-      <section className="flex gap-3 border-y py-5">
-        <MailPlusIcon className="size-5 shrink-0 text-secondary" />
-        <div className="flex flex-col gap-1">
-          <h2 className="app-heading">{t("nextTitle")}</h2>
-          <p className="app-body text-muted-foreground">
-            {t("nextDescription")}
-          </p>
+    <div className="flex flex-col gap-8 motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in motion-safe:slide-in-from-bottom-3">
+      <div className="flex flex-col items-start gap-4">
+        <EnvelopeMascot mood="idle" className="lg:hidden" />
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1 className="site-form-title wrap-anywhere">
+            {t("title", { name: user.name })}
+          </h1>
+          <p className="site-body text-muted-foreground">{t("description")}</p>
         </div>
-      </section>
+      </div>
+      <MailboxList />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="app-meta min-w-0 wrap-break-word text-muted-foreground">
+        <p className="min-w-0 text-sm wrap-anywhere text-muted-foreground">
           {t("signedInAs", { email: user.email })}
         </p>
         <SignOutButton signOut={signOutAction} />

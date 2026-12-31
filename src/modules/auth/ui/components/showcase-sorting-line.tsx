@@ -18,7 +18,7 @@ const SOURCE_ICON_SIZE = 20
 const LETTER_INTERVAL_SECONDS = SHOWCASE_LOOP_SECONDS / SHOWCASE_LETTERS.length
 
 export function ShowcaseSortingLine() {
-  const t = useTranslations("auth.showcase")
+  const t = useTranslations()
 
   return (
     <svg
@@ -38,9 +38,9 @@ export function ShowcaseSortingLine() {
       {SHOWCASE_LETTERS.map(({ label, sourceIndex, restDistance }, index) => (
         <ShowcaseLetter
           key={label}
-          label={t(`labels.${label}`)}
+          label={t(`auth.showcase.labels.${label}`)}
           route={SHOWCASE_SOURCES[sourceIndex].route}
-          envelopeClassName={SHOWCASE_SOURCES[sourceIndex].envelopeClassName}
+          provider={SHOWCASE_SOURCES[sourceIndex].id}
           restDistance={restDistance}
           delaySeconds={index * LETTER_INTERVAL_SECONDS}
         />
@@ -67,7 +67,7 @@ export function ShowcaseSortingLine() {
             dominantBaseline="central"
             className="fill-foreground text-[17px] font-medium tracking-tight"
           >
-            {t(`sources.${id}`)}
+            {t(`common.mailProviders.${id}`)}
           </text>
         </g>
       ))}

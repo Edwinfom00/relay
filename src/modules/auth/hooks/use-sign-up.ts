@@ -11,13 +11,15 @@ import {
   type SignUpValues,
 } from "@/modules/auth/validators/sign-up"
 
-export function useSignUp() {
+type SignUpDefaults = Pick<SignUpValues, "name" | "email">
+
+export function useSignUp({ name, email }: SignUpDefaults) {
   const [isPending, startTransition] = useTransition()
   const [formError, setFormError] = useState<AuthErrorMessageKey | null>(null)
 
   const form = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { name: "", email: "", password: "" },
+    defaultValues: { name, email, password: "" },
     mode: "onTouched",
   })
   const applyFieldErrors = useApplyFieldErrors(form.setError)

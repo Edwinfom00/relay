@@ -13,28 +13,24 @@ export const SHOWCASE_LOOP_SECONDS = 10
 export const SHOWCASE_SOURCES = [
   {
     id: "gmail",
-    envelopeClassName: "fill-[#ea4335]",
     y: 149,
     band: "M-20 149H178L255 211.75H325",
     route: "M40 149H178L255 211.75H344.5L428 280H780",
   },
   {
     id: "outlook",
-    envelopeClassName: "fill-[#0072c6]",
     y: 211.75,
     band: "M-20 211.75H325",
     route: "M40 211.75H344.5L428 280H780",
   },
   {
     id: "yahoo",
-    envelopeClassName: "fill-[#5f01d1] dark:fill-[#a066ff]",
     y: 348.25,
     band: "M-20 348.25H325",
     route: "M40 348.25H344.5L428 280H780",
   },
   {
     id: "imap",
-    envelopeClassName: "fill-foreground",
     y: 411,
     band: "M-20 411H178L255 348.25H325",
     route: "M40 411H178L255 348.25H344.5L428 280H780",

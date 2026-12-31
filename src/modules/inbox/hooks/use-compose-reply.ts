@@ -34,6 +34,7 @@ export function useComposeReply({
 }: UseComposeReplyOptions) {
   const t = useTranslations("inbox")
   const isForward = mode === "forward"
+  const schema = isForward ? composeReplySchema : writtenReplySchema
   const appliedModeRef = useRef(mode)
   const [addressedMode, setAddressedMode] = useState(mode)
   const [files, setFiles] = useState<File[]>([])
@@ -42,9 +43,10 @@ export function useComposeReply({
   )
   const [showsCopies, setShowsCopies] = useState(false)
   const [isPreviewing, setIsPreviewing] = useState(false)
+  const [isFormatting, setIsFormatting] = useState(true)
 
   const form = useForm<ComposeReplyValues>({
-    resolver: zodResolver(isForward ? composeReplySchema : writtenReplySchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       ...replyRecipients(mode, mail),
       bcc: [],
@@ -83,7 +85,7 @@ export function useComposeReply({
     setValue("text", text, { shouldValidate: form.formState.isSubmitted })
   }
 
-  const { editor, insertImages } = useRichTextEditor({
+  const { editor, insertImages, insertText } = useRichTextEditor({
     id: `reply-${mail.id}`,
     label: t("reply.body"),
     placeholder: t("reply.placeholder"),
@@ -124,6 +126,8 @@ export function useComposeReply({
     values,
     editor,
     insertImages,
+    insertText,
+    isReady: schema.safeParse(values).success,
     files,
     forwardedFiles,
     draftStatus,
@@ -131,11 +135,13 @@ export function useComposeReply({
       if (!(await discard())) toast.error(t("errors.draftNotDiscarded"))
     },
     isPreviewing,
+    isFormatting,
     hasCopies: showsCopies || values.cc.length > 0 || values.bcc.length > 0,
     previewHtml: `${values.html}${quote}`,
     isPreviewDesigned: !!quote && !!content?.isDesigned,
     showCopies: () => setShowsCopies(true),
     togglePreview: () => setIsPreviewing(!isPreviewing),
+    toggleFormatting: () => setIsFormatting(!isFormatting),
     changeRecipients: (field: RecipientField, addresses: string[]) =>
       setValue(field, addresses, {
         shouldDirty: true,

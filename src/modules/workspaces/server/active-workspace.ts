@@ -20,6 +20,7 @@ async function findJoinedWorkspace(userId: string, workspaceId: string) {
     .select({
       id: organization.id,
       name: organization.name,
+      logo: organization.logo,
       type: organization.type,
     })
     .from(organization)

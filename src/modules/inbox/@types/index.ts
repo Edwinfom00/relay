@@ -129,7 +129,13 @@ export type ConversationMail = {
   files: MailFile[]
 }
 
+export type WorkspaceStamp = {
+  name: string
+  logo: string | null
+}
+
 export type Conversation = {
+  workspace: WorkspaceStamp
   periodLabel: string
   address: string
   webUrl: string | null

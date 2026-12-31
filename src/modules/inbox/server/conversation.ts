@@ -1,11 +1,16 @@
 import "server-only"
 import { getFormatter, getTranslations } from "next-intl/server"
 import type { StoredMail } from "@/modules/email/server"
-import type { Conversation, MailContact } from "@/modules/inbox/@types"
+import type {
+  Conversation,
+  MailContact,
+  WorkspaceStamp,
+} from "@/modules/inbox/@types"
 import { logoOf } from "./sender-logos"
 
 export async function toConversation(
   newestFirst: StoredMail[],
+  workspace: WorkspaceStamp,
   timeZone?: string
 ): Promise<Conversation> {
   const [format, t] = await Promise.all([
@@ -78,6 +83,7 @@ export async function toConversation(
   }
 
   return {
+    workspace,
     periodLabel: format.dateTimeRange(oldest.receivedAt, newest.receivedAt, {
       day: "numeric",
       month: "long",

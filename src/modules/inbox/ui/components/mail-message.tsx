@@ -1,46 +1,40 @@
 "use client"
 
 import { useState } from "react"
-import { ForwardIcon, PaperclipIcon, ReplyIcon } from "lucide-react"
+import { PaperclipIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import type { MailContact, ReplyMode } from "@/modules/inbox/@types"
+import type { ReplyMode } from "@/modules/inbox/@types"
 import type { ConversationEntry } from "@/modules/inbox/hooks/use-conversation"
 import { FileList } from "./file-list"
 import { MailBody } from "./mail-body"
 import { MailDetails } from "./mail-details"
 import { MailMenu } from "./mail-menu"
-import { ReactionPicker } from "./reaction-picker"
-import { ReplyComposer } from "./reply-composer"
+import { ReplyActions } from "./reply-actions"
 import { SenderAvatar } from "./sender-avatar"
 
 type MailMessageProps = {
   entry: ConversationEntry
   isFirst: boolean
   showsSubject: boolean
-  address: string
-  people: MailContact[]
+  showsActions: boolean
   onOpenChange: (opens: boolean) => void
   onReply: (mode: ReplyMode) => void
-  onDiscardReply: () => void
 }
 
 export function MailMessage({
   entry,
   isFirst,
   showsSubject,
-  address,
-  people,
+  showsActions,
   onOpenChange,
   onReply,
-  onDiscardReply,
 }: MailMessageProps) {
   const t = useTranslations("inbox")
   const format = useFormatter()
   const [showsPlainText, setShowsPlainText] = useState(false)
-  const { mail, content, files, isOpen, replyMode } = entry
+  const { mail, content, files, isOpen } = entry
   const { sender } = mail
   const names = [...mail.to, ...mail.cc].map(({ name, isOwn }) =>
     isOwn ? t("reading.you") : name
@@ -135,40 +129,7 @@ export function MailMessage({
           {files.length > 0 && (
             <FileList files={files} label={t("marks.attachments")} />
           )}
-          {replyMode ? (
-            <ReplyComposer
-              entry={entry}
-              mode={replyMode}
-              address={address}
-              people={people}
-              onModeChange={onReply}
-              onDiscard={onDiscardReply}
-            />
-          ) : (
-            <div className="flex items-center gap-2 pt-1">
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-md"
-                onClick={() => onReply("reply")}
-              >
-                <ReplyIcon data-icon="inline-start" />
-                {t("reply.modes.reply")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-md"
-                onClick={() => onReply("forward")}
-              >
-                <ForwardIcon data-icon="inline-start" />
-                {t("reply.modes.forward")}
-              </Button>
-              <span className="ml-auto">
-                <ReactionPicker />
-              </span>
-            </div>
-          )}
+          {showsActions && <ReplyActions onReply={onReply} />}
         </div>
       )}
     </article>

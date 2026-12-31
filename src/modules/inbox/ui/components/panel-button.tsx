@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { Kbd } from "@/components/ui/kbd"
 import {
   Tooltip,
   TooltipContent,
@@ -13,10 +14,12 @@ type PanelButtonProps = Omit<
   "aria-label"
 > & {
   label: string
+  shortcut?: string
 }
 
 export function PanelButton({
   label,
+  shortcut,
   className,
   children,
   ...props
@@ -39,7 +42,10 @@ export function PanelButton({
       >
         {children}
       </TooltipTrigger>
-      <TooltipContent side="bottom">{label}</TooltipContent>
+      <TooltipContent side="bottom">
+        {label}
+        {shortcut && <Kbd>{shortcut}</Kbd>}
+      </TooltipContent>
     </Tooltip>
   )
 }

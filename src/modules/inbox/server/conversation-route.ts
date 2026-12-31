@@ -14,6 +14,7 @@ export async function handleConversationRequest(request: Request) {
   try {
     const reader = await findReader()
     if (!reader) return refuse(401)
+    if (!reader.workspace) return refuse(404)
 
     const mails = await listConversation(
       reader.mailboxes.map(({ id }) => id),
@@ -21,9 +22,10 @@ export async function handleConversationRequest(request: Request) {
       reader.userId
     )
     if (mails.length === 0) return refuse(404)
-    return Response.json(await toConversation(mails, reader.timeZone), {
-      headers: PRIVATE_HEADERS,
-    })
+    return Response.json(
+      await toConversation(mails, reader.workspace, reader.timeZone),
+      { headers: PRIVATE_HEADERS }
+    )
   } catch (error) {
     console.error("[inbox] Conversation was not read", errorCode(error))
     return refuse(500)

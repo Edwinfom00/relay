@@ -42,3 +42,32 @@ export const REPLY_BODY_MAX_LENGTH = 100_000
 export const DRAFT_SAVE_DELAY_MS = 800
 
 export const REACTIONS = ["👍", "❤️", "🎉", "😂", "😮", "🙏"] as const
+
+export const READING_KEYS = {
+  next: "j",
+  previous: "k",
+  reply: "r",
+  replyAll: "a",
+  forward: "f",
+  react: "e",
+  toggleAll: "o",
+  close: "escape",
+} as const
+
+export const SHORTCUT_NAMES = [
+  "next",
+  "previous",
+  "reply",
+  "replyAll",
+  "forward",
+  "react",
+  "toggleAll",
+  "close",
+] as const
+
+export const COMPOSER_KEYS = {
+  format: "t",
+  emoji: "j",
+  attach: "a",
+  preview: "p",
+} as const

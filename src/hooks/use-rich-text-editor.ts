@@ -86,7 +86,7 @@ export function useRichTextEditor({
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": label,
-        class: "rich-text min-h-32 px-4 py-3 outline-none",
+        class: "rich-text min-h-28 px-5 py-3 outline-none",
       },
       handlePaste: (_, event) => {
         const images = pickImages(event.clipboardData?.files)
@@ -115,6 +115,8 @@ export function useRichTextEditor({
 
   return {
     editor,
+    insertText: (text: string) =>
+      editor?.chain().focus().insertContent({ type: "text", text }).run(),
     insertImages: (files: FileList | null) => {
       if (editor) void insertImages(editor, pickImages(files))
     },

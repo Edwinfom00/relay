@@ -5,6 +5,7 @@ import { useQueries, useQuery } from "@tanstack/react-query"
 import { useLocale } from "next-intl"
 import type {
   Conversation,
+  ConversationMail,
   MailContent,
   ReplyMode,
   ThreadItem,
@@ -38,6 +39,9 @@ export function useConversation({ id, bundled }: ThreadItem) {
     : [id]
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
   const [replies, setReplies] = useState<Record<string, ReplyMode | null>>({})
+  const [requestedId, setRequestedId] = useState<string>()
+  const [isReplyFolded, setIsReplyFolded] = useState(true)
+  const [replyRequests, setReplyRequests] = useState(0)
 
   const query = useQuery({
     queryKey: ["inbox", "conversation", locale, ...mailIds],
@@ -59,6 +63,14 @@ export function useConversation({ id, bundled }: ThreadItem) {
         newestFirst.some((mail) => mail.id === mailId && !!mail.draft))
     )
   }
+
+  function replyModeOf(mail: ConversationMail) {
+    return replies[mail.id] === undefined ? mail.draft?.mode : replies[mail.id]
+  }
+
+  const answeredIds = mails.filter(replyModeOf).map((mail) => mail.id)
+  const activeReplyId =
+    answeredIds.find((mailId) => mailId === requestedId) ?? answeredIds.at(-1)
 
   const contents = useQueries({
     queries: mails.map((mail) => ({
@@ -85,10 +97,18 @@ export function useConversation({ id, bundled }: ThreadItem) {
   function startReply(mailId: string, mode: ReplyMode) {
     setOpen(mailId, true)
     setReplies((current) => ({ ...current, [mailId]: mode }))
+    openReply(mailId)
+  }
+
+  function openReply(mailId?: string) {
+    setRequestedId(mailId)
+    setIsReplyFolded(false)
+    setReplyRequests((count) => count + 1)
   }
 
   function discardReply(mailId: string) {
     setReplies((current) => ({ ...current, [mailId]: null }))
+    setIsReplyFolded(true)
   }
 
   return {
@@ -105,17 +125,18 @@ export function useConversation({ id, bundled }: ThreadItem) {
         retryContent: () => void content?.refetch(),
         files: content?.data?.files ?? mail.files,
         isOpen: isOpen(mail.id),
-        replyMode:
-          replies[mail.id] === undefined
-            ? mail.draft?.mode
-            : replies[mail.id],
-        isReplyRequested: !!replies[mail.id],
+        replyMode: replyModeOf(mail),
       }
     }),
     newest: newestFirst.find((mail) => !mail.isDraft) ?? newestFirst[0],
     setOpen,
     setEveryOpen,
+    activeReplyId,
+    isReplyExpanded: !isReplyFolded,
+    replyRequests,
     startReply,
+    foldReply: () => setIsReplyFolded(true),
+    resumeReply: () => openReply(activeReplyId),
     discardReply,
   }
 }

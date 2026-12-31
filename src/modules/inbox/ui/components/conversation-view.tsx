@@ -5,13 +5,16 @@ import { useFormatter, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useShortcuts } from "@/hooks/use-shortcuts"
 import type { ThreadItem } from "@/modules/inbox/@types"
+import { READING_KEYS } from "@/modules/inbox/constants/reading"
 import { useConversation } from "@/modules/inbox/hooks/use-conversation"
 import { CategoryMenu } from "./category-menu"
 import { ConversationActions } from "./conversation-actions"
 import { ConversationFiles } from "./conversation-files"
 import { MailMessage } from "./mail-message"
 import { PeopleList } from "./people-list"
+import { ReplyZone } from "./reply-zone"
 
 type ConversationViewProps = {
   thread: ThreadItem
@@ -27,7 +30,22 @@ export function ConversationView({
   const t = useTranslations("inbox")
   const format = useFormatter()
   const state = useConversation(thread)
-  const { conversation, mails, hasFailed, retry } = state
+  const { conversation, mails, hasFailed, retry, newest, activeReplyId } = state
+  const pinnedId = activeReplyId ?? newest?.id
+  const canStart = !!newest && !activeReplyId
+  useShortcuts({
+    [READING_KEYS.reply]: activeReplyId
+      ? state.resumeReply
+      : newest && (() => state.startReply(newest.id, "reply")),
+    [READING_KEYS.replyAll]: canStart
+      ? () => state.startReply(newest.id, "replyAll")
+      : undefined,
+    [READING_KEYS.forward]: canStart
+      ? () => state.startReply(newest.id, "forward")
+      : undefined,
+    [READING_KEYS.toggleAll]: () =>
+      state.setEveryOpen(!mails.every((entry) => entry.isOpen)),
+  })
   const files = mails.flatMap((entry) => entry.files)
   const isBundle = thread.bundled.length > 0
 
@@ -110,11 +128,9 @@ export function ConversationView({
                 entry={entry}
                 isFirst={isBundle || index === 0}
                 showsSubject={isBundle}
-                address={conversation.address}
-                people={conversation.people}
+                showsActions={entry.mail.id !== pinnedId}
                 onOpenChange={(opens) => state.setOpen(entry.mail.id, opens)}
                 onReply={(mode) => state.startReply(entry.mail.id, mode)}
-                onDiscardReply={() => state.discardReply(entry.mail.id)}
               />
             ))}
           </div>
@@ -123,6 +139,9 @@ export function ConversationView({
           <p className="app-meta border-t p-5 text-center text-balance text-muted-foreground">
             {t("reading.bundleLimit", { count: mails.length })}
           </p>
+        )}
+        {conversation && (
+          <ReplyZone state={state} conversation={conversation} />
         )}
       </div>
     </>

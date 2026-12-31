@@ -1,17 +1,27 @@
 "use client"
 
-import { useEffect, useRef } from "react"
-import type { MailContact, ReplyMode } from "@/modules/inbox/@types"
+import { useEffect } from "react"
+import type {
+  MailContact,
+  ReplyMode,
+  WorkspaceStamp,
+} from "@/modules/inbox/@types"
 import { useComposeReply } from "@/modules/inbox/hooks/use-compose-reply"
 import type { ConversationEntry } from "@/modules/inbox/hooks/use-conversation"
 import { ComposeReplyForm } from "./compose-reply-form"
+import { FoldedReply } from "./folded-reply"
 
 type ReplyComposerProps = {
   entry: ConversationEntry
   mode: ReplyMode
   address: string
+  workspace: WorkspaceStamp
   people: MailContact[]
+  isExpanded: boolean
+  requests: number
   onModeChange: (mode: ReplyMode) => void
+  onFold: () => void
+  onResume: () => void
   onDiscard: () => void
 }
 
@@ -19,39 +29,54 @@ export function ReplyComposer({
   entry,
   mode,
   address,
+  workspace,
   people,
+  isExpanded,
+  requests,
   onModeChange,
+  onFold,
+  onResume,
   onDiscard,
 }: ReplyComposerProps) {
-  const reply = useComposeReply({ entry, mode })
-  const composerRef = useRef<HTMLDivElement>(null)
-  const { editor, discard } = reply
-  const { isReplyRequested } = entry
+  const { discard, ...reply } = useComposeReply({ entry, mode })
+  const { editor } = reply
 
   useEffect(() => {
-    if (!editor || !isReplyRequested) return
+    if (!editor || !isExpanded) return
     editor.commands.focus(undefined, { scrollIntoView: false })
-    composerRef.current?.scrollIntoView({ block: "nearest" })
-  }, [editor, isReplyRequested])
+  }, [editor, isExpanded, requests])
 
   return (
-    <div
-      ref={composerRef}
-      className="scroll-my-4 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:slide-in-from-bottom-2"
-    >
-      <ComposeReplyForm
-        {...reply}
-        id={`composer-${entry.mail.id}`}
-        mode={mode}
-        address={address}
-        answered={entry.mail.sender}
-        people={people}
-        onModeChange={onModeChange}
-        onDiscard={() => {
-          void discard()
-          onDiscard()
-        }}
-      />
-    </div>
+    <>
+      {!isExpanded && (
+        <FoldedReply
+          mode={mode}
+          workspace={workspace}
+          subject={reply.values.subject}
+          draftStatus={reply.draftStatus}
+          onResume={onResume}
+        />
+      )}
+      <div
+        hidden={!isExpanded}
+        className="motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+      >
+        <ComposeReplyForm
+          {...reply}
+          id={`composer-${entry.mail.id}`}
+          mode={mode}
+          address={address}
+          workspace={workspace}
+          answered={entry.mail.sender}
+          people={people}
+          onModeChange={onModeChange}
+          onFold={onFold}
+          onDiscard={() => {
+            void discard()
+            onDiscard()
+          }}
+        />
+      </div>
+    </>
   )
 }

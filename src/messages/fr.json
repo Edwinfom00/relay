@@ -87,6 +87,26 @@
       "applyLink": "Ajouter le lien",
       "removeLink": "Retirer le lien",
       "image": "Insérer une image"
+    },
+    "emoji": {
+      "search": "Rechercher un emoji",
+      "results": "Résultats",
+      "empty": "Aucun emoji trouvé",
+      "loading": "Chargement des emojis",
+      "failed": "Les emojis n’ont pas pu être chargés.",
+      "retry": "Réessayer",
+      "sectionsLabel": "Catégories d’emojis",
+      "sections": {
+        "recent": "Utilisés récemment",
+        "smileys": "Émoticônes",
+        "people": "Personnes et gestes",
+        "nature": "Animaux et nature",
+        "food": "Nourriture et boissons",
+        "travel": "Voyages et lieux",
+        "activities": "Activités",
+        "objects": "Objets",
+        "symbols": "Symboles"
+      }
     }
   },
   "site": {
@@ -1098,6 +1118,18 @@
         "reportSpam": "Signaler comme spam",
         "react": "Ajouter une réaction",
         "sort": "Changer de catégorie"
+      },
+      "moreReactions": "Plus d’emojis",
+      "shortcutsLabel": "Raccourcis clavier",
+      "shortcuts": {
+        "next": "Suivante",
+        "previous": "Précédente",
+        "reply": "Répondre",
+        "replyAll": "Répondre à tous",
+        "forward": "Transférer",
+        "react": "Réagir",
+        "toggleAll": "Tout ouvrir ou fermer",
+        "close": "Fermer"
       }
     },
     "errors": {
@@ -1183,7 +1215,13 @@
         "failed": "Brouillon non enregistré",
         "tooLarge": "Trop volumineux pour être enregistré",
         "filesNotSaved": "Les fichiers joints ne sont pas conservés dans le brouillon."
-      }
+      },
+      "format": "Mise en forme",
+      "emoji": "Insérer un emoji",
+      "shortcut": "Ctrl ↵",
+      "fold": "Réduire la réponse",
+      "resume": "Reprendre la réponse : {subject}",
+      "dockShortcut": "Alt {key}"
     }
   },
   "emails": {

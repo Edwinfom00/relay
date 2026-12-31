@@ -87,6 +87,26 @@
       "applyLink": "Add link",
       "removeLink": "Remove link",
       "image": "Insert an image"
+    },
+    "emoji": {
+      "search": "Search emoji",
+      "results": "Results",
+      "empty": "No emoji found",
+      "loading": "Loading emoji",
+      "failed": "Emoji could not be loaded.",
+      "retry": "Try again",
+      "sectionsLabel": "Emoji categories",
+      "sections": {
+        "recent": "Recently used",
+        "smileys": "Smileys",
+        "people": "People and gestures",
+        "nature": "Animals and nature",
+        "food": "Food and drink",
+        "travel": "Travel and places",
+        "activities": "Activities",
+        "objects": "Objects",
+        "symbols": "Symbols"
+      }
     }
   },
   "site": {
@@ -1098,6 +1118,18 @@
         "reportSpam": "Report spam",
         "react": "Add a reaction",
         "sort": "Change category"
+      },
+      "moreReactions": "More emoji",
+      "shortcutsLabel": "Keyboard shortcuts",
+      "shortcuts": {
+        "next": "Next",
+        "previous": "Previous",
+        "reply": "Reply",
+        "replyAll": "Reply all",
+        "forward": "Forward",
+        "react": "React",
+        "toggleAll": "Open or close all",
+        "close": "Close"
       }
     },
     "errors": {
@@ -1183,7 +1215,13 @@
         "failed": "Draft not saved",
         "tooLarge": "Too large to save as a draft",
         "filesNotSaved": "Files you attach are not kept in the draft."
-      }
+      },
+      "format": "Text formatting",
+      "emoji": "Insert an emoji",
+      "shortcut": "Ctrl ↵",
+      "fold": "Fold the reply",
+      "resume": "Continue the reply: {subject}",
+      "dockShortcut": "Alt {key}"
     }
   },
   "emails": {

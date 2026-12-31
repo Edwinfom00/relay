@@ -3,12 +3,15 @@
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Separator } from "@/components/ui/separator"
+import { useShortcuts } from "@/hooks/use-shortcuts"
 import { cn } from "@/lib/utils"
+import { READING_KEYS } from "@/modules/inbox/constants/reading"
 import type { OpenThread } from "@/modules/inbox/hooks/use-open-thread"
 import { ConversationView } from "./conversation-view"
 import { LetterStack } from "./letter-stack"
 import { MailPanel, READING_PANEL_CLASS_NAME } from "./mail-panel"
 import { PanelButton } from "./panel-button"
+import { ShortcutList } from "./shortcut-list"
 
 type ReadingPanelProps = {
   reading: OpenThread
@@ -17,6 +20,11 @@ type ReadingPanelProps = {
 export function ReadingPanel({ reading }: ReadingPanelProps) {
   const t = useTranslations("inbox.reading")
   const { thread, closeThread, openPrevious, openNext } = reading
+  useShortcuts({
+    [READING_KEYS.next]: openNext,
+    [READING_KEYS.previous]: openPrevious,
+    [READING_KEYS.close]: thread && closeThread,
+  })
 
   return (
     <MailPanel
@@ -29,7 +37,11 @@ export function ReadingPanel({ reading }: ReadingPanelProps) {
           thread={thread}
           navigation={
             <>
-              <PanelButton label={t("close")} onClick={closeThread}>
+              <PanelButton
+                label={t("close")}
+                shortcut="Esc"
+                onClick={closeThread}
+              >
                 <XIcon />
               </PanelButton>
               <Separator
@@ -38,6 +50,7 @@ export function ReadingPanel({ reading }: ReadingPanelProps) {
               />
               <PanelButton
                 label={t("previous")}
+                shortcut="K"
                 disabled={!openPrevious}
                 onClick={openPrevious}
               >
@@ -45,6 +58,7 @@ export function ReadingPanel({ reading }: ReadingPanelProps) {
               </PanelButton>
               <PanelButton
                 label={t("next")}
+                shortcut="J"
                 disabled={!openNext}
                 onClick={openNext}
               >
@@ -62,6 +76,7 @@ export function ReadingPanel({ reading }: ReadingPanelProps) {
               {t("emptyDescription")}
             </p>
           </div>
+          <ShortcutList />
         </div>
       )}
     </MailPanel>

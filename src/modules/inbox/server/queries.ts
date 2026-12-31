@@ -35,6 +35,7 @@ export async function loadReader({ user, session }: Session) {
   ])
   return {
     userId: user.id,
+    workspace: workspace && { name: workspace.name, logo: workspace.logo },
     mailboxes: workspace ? mailboxes : [],
     timeZone: preferences?.timeZone,
   }

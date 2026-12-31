@@ -5,12 +5,14 @@ import { XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { z } from "zod"
 import { cn } from "@/lib/utils"
+import type { MailContact } from "@/modules/inbox/@types"
+import { SenderAvatar } from "./sender-avatar"
 
 type RecipientsInputProps = {
   id: string
   label: string
   addresses: string[]
-  names: Map<string, string>
+  contacts: Map<string, MailContact>
   isInvalid: boolean
   onChange: (addresses: string[]) => void
   children?: React.ReactNode
@@ -24,7 +26,7 @@ export function RecipientsInput({
   id,
   label,
   addresses,
-  names,
+  contacts,
   isInvalid,
   onChange,
   children,
@@ -42,10 +44,10 @@ export function RecipientsInput({
   }
 
   return (
-    <div className="flex items-start gap-2 px-4 py-1.5">
+    <div className="flex items-start gap-2">
       <label
         htmlFor={id}
-        className="app-body w-8 shrink-0 py-0.5 text-muted-foreground"
+        className="app-body w-7 shrink-0 py-1 text-muted-foreground"
       >
         {label}
       </label>
@@ -55,12 +57,21 @@ export function RecipientsInput({
             key={address}
             title={address}
             className={cn(
-              "app-item flex h-6 max-w-full min-w-0 items-center gap-1 rounded-md bg-muted pr-1 pl-2",
+              "app-item flex h-7.5 max-w-full min-w-0 items-center gap-1.5 rounded-md border bg-background pr-1.5 pl-1 dark:bg-popover",
               !z.email().safeParse(address).success &&
-                "bg-destructive/10 text-destructive"
+                "border-destructive/40 pl-2 text-destructive"
             )}
           >
-            <span className="truncate">{names.get(address) ?? address}</span>
+            {z.email().safeParse(address).success && (
+              <SenderAvatar
+                person={contacts.get(address)?.name ?? address}
+                logo={contacts.get(address)?.logo}
+                size="sm"
+              />
+            )}
+            <span className="truncate">
+              {contacts.get(address)?.name ?? address}
+            </span>
             <button
               type="button"
               aria-label={t("removeRecipient", { address })}
@@ -79,7 +90,7 @@ export function RecipientsInput({
           inputMode="email"
           autoComplete="off"
           aria-invalid={isInvalid}
-          className="app-body h-6 min-w-32 flex-1 bg-transparent outline-none"
+          className="app-body h-7.5 min-w-12 flex-1 bg-transparent outline-none"
           onChange={(event) => setDraft(event.target.value)}
           onBlur={() => commit(draft)}
           onPaste={(event) => {

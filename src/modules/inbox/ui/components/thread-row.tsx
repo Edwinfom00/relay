@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import { useFormatter, useTranslations } from "next-intl"
 import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "@/lib/utils"
@@ -38,6 +39,11 @@ export function ThreadRow({
   const t = useTranslations("inbox")
   const format = useFormatter()
   const { title, subject, snippet, messageCount, isUnread } = thread
+  const rowRef = useRef<HTMLLIElement>(null)
+
+  useEffect(() => {
+    if (isOpen) rowRef.current?.scrollIntoView({ block: "nearest" })
+  }, [isOpen])
 
   const summary = (
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -89,7 +95,9 @@ export function ThreadRow({
 
   return (
     <li
+      ref={rowRef}
       className={cn(
+        "scroll-my-12",
         hasEntrance &&
           "motion-safe:animate-in motion-safe:duration-400 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
       )}

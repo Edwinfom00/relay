@@ -33,12 +33,29 @@ function watchFrame(frame: HTMLIFrameElement) {
   })
   observer.observe(frame)
   observer.observe(root)
+  function passKey(event: KeyboardEvent) {
+    const { key, code, ctrlKey, metaKey, altKey, shiftKey } = event
+    const copy = new KeyboardEvent("keydown", {
+      key,
+      code,
+      ctrlKey,
+      metaKey,
+      altKey,
+      shiftKey,
+      bubbles: true,
+      cancelable: true,
+    })
+    if (!frame.dispatchEvent(copy)) event.preventDefault()
+  }
+
   page.addEventListener("load", fit, true)
+  page.addEventListener("keydown", passKey)
   fit()
 
   return () => {
     observer.disconnect()
     page.removeEventListener("load", fit, true)
+    page.removeEventListener("keydown", passKey)
   }
 }
 

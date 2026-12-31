@@ -1,0 +1,2 @@
+ALTER TABLE "user_preference" ADD COLUMN "last_workspace_id" text;--> statement-breakpoint
+ALTER TABLE "user_preference" ADD CONSTRAINT "user_preference_last_workspace_id_organization_id_fk" FOREIGN KEY ("last_workspace_id") REFERENCES "public"."organization"("id") ON DELETE set null ON UPDATE no action;

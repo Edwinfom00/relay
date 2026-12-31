@@ -47,5 +47,7 @@ export type NewSignInEmailProps = EmailBaseProps & {
 export type WorkspaceInvitationEmailProps = EmailBaseProps & {
   inviterName: string
   workspaceName: string
+  code: string
+  expiresInHours: number
   invitationUrl: string
 }

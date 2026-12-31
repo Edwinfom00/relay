@@ -21,6 +21,7 @@ For open items, the recommendation is a proposal. For accepted items, it is the 
 | D19 | Which Gmail permission does onboarding request? | Read-only during M1a, then the broader modify permission when M1b ships, with a clear request to reconnect | Asking only for what is used is easier to trust and to justify to Google, but early users must approve twice | Accepted 2026-12-31 |
 | D20 | Can a user skip connecting a mailbox? | No. Progress is saved, so they can leave and return | Relay has nothing to show without a mailbox | Accepted 2026-12-31 |
 | D21 | Does the first onboarding offer organization workspaces? | Yes, creation only. Invitations come later in settings | Mailboxes belong to a workspace, and moving one later is harder than choosing first | Accepted 2026-12-31 |
+| D22 | How does an invited person join a workspace? | With an 8-digit code sent to the invited address. It works only for that address, expires after 48 hours and locks after 10 wrong tries | Only a keyed hash is stored, and accepting an invitation without the code is disabled | Accepted 2026-12-31 |
 
 ## Can wait
 

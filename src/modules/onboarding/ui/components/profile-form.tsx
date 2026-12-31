@@ -61,15 +61,11 @@ export function ProfileForm({
             autoComplete="name"
             placeholder={t("namePlaceholder")}
             currentValue={name}
-            disabled={isPending}
+            readOnly={isPending}
             {...form.register("name")}
           />
         </SentenceLine>
-        <SentenceLine
-          before={t("languageBefore")}
-          after={t("languageAfter")}
-          delayMs={220}
-        >
+        <SentenceLine before={t("languageBefore")} delayMs={220} isFlowing>
           <SentenceLanguageChoice disabled={isPending} />
         </SentenceLine>
         <SentenceLine

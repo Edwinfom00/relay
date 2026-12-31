@@ -1,8 +1,12 @@
 import { CheckIcon } from "lucide-react"
+import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import type { OnboardingStep } from "@/modules/onboarding/@types"
-import { ONBOARDING_STEPS } from "@/modules/onboarding/constants/steps"
+import {
+  ONBOARDING_STEPS,
+  STEP_ROUTES,
+} from "@/modules/onboarding/constants/steps"
 
 type StepGuideProps = {
   currentStep: OnboardingStep
@@ -21,6 +25,7 @@ export function StepGuide({ currentStep }: StepGuideProps) {
         {ONBOARDING_STEPS.map((step, index) => {
           const isDone = index < currentIndex
           const isCurrent = index === currentIndex
+          const editRoute = isDone ? STEP_ROUTES[step] : undefined
           return (
             <li
               key={step}
@@ -60,6 +65,15 @@ export function StepGuide({ currentStep }: StepGuideProps) {
                   {t(`steps.${step}.description`)}
                 </p>
               </div>
+              {editRoute && (
+                <Link
+                  href={editRoute}
+                  aria-label={t("editStep", { step: t(`steps.${step}.title`) })}
+                  className="ml-auto h-fit rounded-sm pt-0.5 text-sm font-medium underline underline-offset-4 outline-none hover:text-secondary focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {t("edit")}
+                </Link>
+              )}
             </li>
           )
         })}

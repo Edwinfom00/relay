@@ -295,8 +295,9 @@
     "guideTitle": "What happens next",
     "continue": "Continue",
     "stepDone": "(done)",
-    "nextStepSoon": "Your details are saved. The workspace step is coming soon.",
-    "editProfile": "Edit my details",
+    "nextStepSoon": "Your workspace is ready. Connecting Gmail comes next, and it is not available yet.",
+    "edit": "Edit",
+    "editStep": "Edit: {step}",
     "progress": "Step {current} of {total}",
     "backToOverview": "Back to the setup overview",
     "steps": {
@@ -306,7 +307,7 @@
       },
       "workspace": {
         "title": "Choose your workspace",
-        "description": "Just you, or your organization."
+        "description": "On your own, with a new team, or one that invited you."
       },
       "provider": {
         "title": "Pick your mail provider",
@@ -350,6 +351,67 @@
       "submit": "Continue",
       "pending": "Saving"
     },
+    "workspace": {
+      "metaTitle": "Choose your workspace",
+      "title": "How will you use Relay?",
+      "choiceBefore": "I’m here to",
+      "choiceLabel": "How you will use Relay",
+      "choices": {
+        "personal": "work alone",
+        "create": "start a team",
+        "join": "join my team"
+      },
+      "afterChoices": {
+        "personal": ", ",
+        "create": " or ",
+        "join": "."
+      },
+      "nameBefore": "Everyone calls us",
+      "nameAfter": ".",
+      "nameLabel": "Organization name",
+      "namePlaceholder": "company name",
+      "codeBefore": "My code is",
+      "codeLabel": "8-digit invitation code",
+      "hints": {
+        "personal": "Only you can see what arrives here."
+      },
+      "joinHints": {
+        "invited": "{workspace} invited you. The code is in the email sent to {email}.",
+        "joined": "You are already in {workspace}. Enter a code only to join another team.",
+        "none": "No invitation is waiting for {email}. Ask your team to invite this address."
+      },
+      "submit": "Continue",
+      "pending": "Saving",
+      "back": "Back",
+      "addressBefore": "Our address is",
+      "addressAfter": ".",
+      "addressLabel": "Workspace address",
+      "addressPlaceholder": "your-company",
+      "addressStatus": {
+        "idle": "You will be the owner. Inviting colleagues comes later.",
+        "checking": "Checking this address",
+        "available": "{address} is yours to take.",
+        "taken": "{address} is already taken.",
+        "suggest": "Use {address}"
+      },
+      "avatar": {
+        "label": "Workspace avatar",
+        "description": "Pick your stamp",
+        "upload": "Upload a logo",
+        "unreadable": "This image could not be used. Try a PNG, JPEG or WebP under 10 MB.",
+        "styles": {
+          "initials": "Initials",
+          "shapes": "Shapes",
+          "thumbs": "Character",
+          "disco": "Dots",
+          "stripes": "Stripes",
+          "identicon": "Pixels",
+          "rings": "Rings"
+        },
+        "shuffle": "Shuffle"
+      },
+      "platePlaceholder": "Your team"
+    },
     "errors": {
       "invalidInput": "Check the highlighted fields.",
       "generic": "Your details were not saved. Try again."
@@ -357,7 +419,15 @@
     "validation": {
       "nameRequired": "Enter your name.",
       "nameTooLong": "Use {nameMax} characters or fewer.",
-      "timeZoneInvalid": "Choose a city from the list."
+      "timeZoneInvalid": "Choose a city from the list.",
+      "organizationNameRequired": "Enter your organization’s name.",
+      "organizationNameTooLong": "Use {organizationNameMax} characters or fewer.",
+      "invitationCodeIncomplete": "Enter all 8 digits.",
+      "invitationCodeInvalid": "This code does not match an invitation for your email.",
+      "invitationCodeLocked": "Too many wrong codes. Ask your team for a new invitation.",
+      "addressInvalid": "Use at least {addressMin} letters or numbers. Hyphens are allowed between them.",
+      "addressTaken": "This address is taken. Choose another one.",
+      "logoInvalid": "Choose an avatar or upload another image."
     },
     "showcase": {
       "title": "Your own box in the mailroom",
@@ -459,12 +529,13 @@
       "subject": "{inviterName} invited you to a Relay workspace",
       "preview": "Join {inviterName} on Relay.",
       "title": "Join {workspaceName} on Relay",
-      "description": "{inviterName} invited you to work together.",
-      "body": "Accept with {email} to join the workspace.",
-      "action": "View invitation",
+      "description": "{inviterName} invited you to work together. Enter this code in Relay to join.",
+      "body": "Sign in or sign up with {email}, then enter the code.",
+      "action": "Open Relay",
       "reason": "Sent to {email} because {inviterName} invited this address. If you weren't expecting it, you can ignore it.",
       "unnamedInviter": "A Relay user",
-      "unnamedWorkspace": "a workspace"
+      "unnamedWorkspace": "a workspace",
+      "expiry": "Expires in {hours, plural, one {# hour} other {# hours}}. Never share it."
     }
   }
 }

@@ -6,6 +6,7 @@ import { emailOTP } from "better-auth/plugins/email-otp"
 import { organization } from "better-auth/plugins/organization"
 import { db } from "@/db"
 import {
+  ACCEPT_INVITATION_PATH,
   EMAIL_VERIFICATION_PURPOSE,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -20,14 +21,19 @@ import {
   notifyResetPassword,
   notifyVerificationCode,
   notifyWelcome,
+  notifyWorkspaceInvitation,
 } from "@/modules/auth/server/notifications"
 import {
   DEFAULT_WORKSPACE_TYPE,
+  INVITATION_EXPIRES_IN_HOURS,
   PERSONAL_WORKSPACE_TYPE,
   WORKSPACE_ERROR_MESSAGES,
   WORKSPACE_OWNER_ROLE,
 } from "@/modules/workspaces/constants"
-import { activatePersonalWorkspace } from "@/modules/workspaces/server"
+import {
+  issueInvitationCode,
+  restoreWorkspace,
+} from "@/modules/workspaces/server"
 
 const ONE_DAY_IN_SECONDS = 60 * 60 * 24
 
@@ -43,7 +49,7 @@ export const auth = betterAuth({
   appName: "Relay",
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
-  disabledPaths: UNUSED_CODE_PATHS,
+  disabledPaths: [...UNUSED_CODE_PATHS, ACCEPT_INVITATION_PATH],
   database: drizzleAdapter(db, { provider: "pg", transaction: true }),
   emailAndPassword: {
     enabled: true,
@@ -89,7 +95,7 @@ export const auth = betterAuth({
     session: {
       create: {
         after: async (session) => {
-          await activatePersonalWorkspace(session.id, session.userId)
+          await restoreWorkspace(session.id, session.userId)
           await notifyNewSignIn(session)
         },
       },
@@ -110,6 +116,16 @@ export const auth = betterAuth({
     organization({
       creatorRole: WORKSPACE_OWNER_ROLE,
       requireEmailVerificationOnInvitation: true,
+      invitationExpiresIn: INVITATION_EXPIRES_IN_HOURS * 60 * 60,
+      sendInvitationEmail: async ({ id, email, organization, inviter }) => {
+        await notifyWorkspaceInvitation({
+          email,
+          code: await issueInvitationCode(id),
+          inviterName: inviter.user.name,
+          workspaceName: organization.name,
+          expiresInHours: INVITATION_EXPIRES_IN_HOURS,
+        })
+      },
       schema: {
         organization: {
           additionalFields: {

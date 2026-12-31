@@ -1,8 +1,12 @@
 "use client"
 
 import { useTranslations } from "next-intl"
+import { WORKSPACE_ADDRESS_MIN_LENGTH } from "@/lib/workspace-address"
 import type { OnboardingMessageKey } from "@/modules/onboarding/@types"
-import { PROFILE_NAME_MAX_LENGTH } from "@/modules/onboarding/constants/steps"
+import {
+  ORGANIZATION_NAME_MAX_LENGTH,
+  PROFILE_NAME_MAX_LENGTH,
+} from "@/modules/onboarding/constants/steps"
 
 export function useOnboardingMessage() {
   const t = useTranslations("onboarding")
@@ -11,7 +15,11 @@ export function useOnboardingMessage() {
     if (!key) return undefined
     const messageKey = key as OnboardingMessageKey
     return t.has(messageKey)
-      ? t(messageKey, { nameMax: PROFILE_NAME_MAX_LENGTH })
+      ? t(messageKey, {
+          nameMax: PROFILE_NAME_MAX_LENGTH,
+          organizationNameMax: ORGANIZATION_NAME_MAX_LENGTH,
+          addressMin: WORKSPACE_ADDRESS_MIN_LENGTH,
+        })
       : key
   }
 }

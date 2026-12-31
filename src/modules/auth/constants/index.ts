@@ -27,6 +27,8 @@ export const UNUSED_CODE_PATHS = [
   "/forget-password/email-otp",
 ]
 
+export const ACCEPT_INVITATION_PATH = "/organization/accept-invitation"
+
 export const EMAIL_VERIFICATION_PURPOSE = "email-verification"
 
 export const AUTH_ERROR_PARAM = "error"

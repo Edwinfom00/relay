@@ -23,7 +23,7 @@ export function SentenceNameInput({
         size={1}
         placeholder={placeholder}
         className={cn(
-          "col-start-1 row-start-1 w-full min-w-0 bg-transparent p-0 text-secondary caret-secondary outline-none placeholder:text-muted-foreground/60 disabled:opacity-60 dark:text-foreground",
+          "col-start-1 row-start-1 w-full min-w-0 bg-transparent p-0 text-secondary caret-secondary outline-none placeholder:text-muted-foreground/60 read-only:opacity-60 dark:text-foreground",
           className
         )}
         {...props}

@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { OnboardingStep } from "@/modules/onboarding/@types"
-import { ONBOARDING_ROUTES } from "@/modules/onboarding/constants/steps"
+import { STEP_ROUTES } from "@/modules/onboarding/constants/steps"
 
 type ContinueLinkProps = {
   currentStep: OnboardingStep
@@ -11,35 +11,25 @@ type ContinueLinkProps = {
 
 export function ContinueLink({ currentStep }: ContinueLinkProps) {
   const t = useTranslations("onboarding")
+  const route = STEP_ROUTES[currentStep]
 
-  if (currentStep === "profile") {
+  if (!route) {
     return (
-      <Link
-        href={ONBOARDING_ROUTES.profile}
-        className={cn(
-          buttonVariants({ variant: "secondary" }),
-          "h-10 w-full rounded-md"
-        )}
-      >
-        {t("continue")}
-      </Link>
+      <p role="status" className="text-sm text-muted-foreground">
+        {t("nextStepSoon")}
+      </p>
     )
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <p role="status" className="text-sm text-muted-foreground">
-        {t("nextStepSoon")}
-      </p>
-      <Link
-        href={ONBOARDING_ROUTES.profile}
-        className={cn(
-          buttonVariants({ variant: "outline" }),
-          "h-10 w-full rounded-md"
-        )}
-      >
-        {t("editProfile")}
-      </Link>
-    </div>
+    <Link
+      href={route}
+      className={cn(
+        buttonVariants({ variant: "secondary" }),
+        "h-10 w-full rounded-md"
+      )}
+    >
+      {t("continue")}
+    </Link>
   )
 }

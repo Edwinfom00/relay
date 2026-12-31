@@ -16,12 +16,14 @@ export type OnboardingMessageKey =
   | OnboardingErrorMessageKey
   | OnboardingValidationMessageKey
 
+export type OnboardingFieldErrors = Record<string, string[] | undefined>
+
 export type OnboardingActionResult<TData = undefined> =
   | { ok: true; data: TData }
   | {
       ok: false
       message: OnboardingErrorMessageKey
-      fieldErrors?: Record<string, string[] | undefined>
+      fieldErrors?: OnboardingFieldErrors
     }
 
 export type DialCity = {

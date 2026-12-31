@@ -1,12 +1,17 @@
 import { useTranslations } from "next-intl"
 import { Skeleton } from "@/components/ui/skeleton"
+import type { OnboardingStep } from "@/modules/onboarding/@types"
 import { OnboardingStage } from "@/modules/onboarding/ui/components/onboarding-stage"
 
-export function ProfileSkeleton() {
+type StepSkeletonProps = {
+  step: OnboardingStep
+}
+
+export function StepSkeleton({ step }: StepSkeletonProps) {
   const t = useTranslations("common")
 
   return (
-    <OnboardingStage step="profile">
+    <OnboardingStage step={step}>
       <div
         role="status"
         className="flex flex-1 flex-col items-center justify-center gap-5 px-5 pb-[42svh]"

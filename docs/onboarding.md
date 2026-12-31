@@ -1,6 +1,6 @@
 # Relay: onboarding
 
-Status: plan accepted, 2026-12-31. The welcome screen and step 1 are built.
+Status: plan accepted, 2026-12-31. The welcome screen and steps 1 and 2 are built.
 
 Related: [product.md](product.md) for scope, [architecture.md](architecture.md) for synchronization rules, [decisions.md](decisions.md) for choices (referenced as D1, D2, and so on).
 
@@ -18,16 +18,17 @@ Each step must either collect something Relay needs or explain something the use
 | Personal workspace | Built, created automatically when a session starts |
 | `/continue` | Built, but always sends the user to `/onboarding` |
 | `/onboarding` | Welcome screen with the six steps, their progress and a Continue button |
-| Step 1, `/onboarding/profile` | Built. The welcome screen shows step 2 as coming soon afterwards |
-| Organization workspaces | Supported by the auth plugin, with no screen |
-| Steps 2 to 6, mailbox tables, Gmail connection, Trigger.dev, inbox | Not started |
+| Step 1, `/onboarding/profile` | Built |
+| Step 2, `/onboarding/workspace` | Built. The welcome screen says the Gmail connection is not available yet afterwards |
+| Organization workspaces | Created or joined in step 2. Accepting an invitation works, but there is no screen for sending one yet |
+| Steps 3 to 6, mailbox tables, Gmail connection, Trigger.dev, inbox | Not started |
 
 ## The steps
 
 | # | Step | The user does | Relay saves |
 | --- | --- | --- | --- |
 | 1 | Profile | Confirms name, language and timezone | Profile preferences |
-| 2 | Workspace | Chooses personal or organization | Active workspace |
+| 2 | Workspace | Works alone, creates an organization or joins one with a code | Active workspace |
 | 3 | Provider | Picks where their mail is | Nothing yet |
 | 4 | Permission | Reads what Relay will access, then approves at Google | Mailbox and encrypted credential |
 | 5 | Import | Names the mailbox and confirms what is copied | Import settings and a first sync request |
@@ -42,7 +43,10 @@ Each step must either collect something Relay needs or explain something the use
 ### 2. Workspace
 
 - **Personal** is preselected and uses the workspace that already exists.
-- **Organization** asks for a name and creates a new workspace with the user as owner.
+- **Create** asks for a name, a unique address (slug) and an avatar, and creates an organization workspace with the user as owner. The address follows the name until the user edits it, and is checked while they type.
+- The avatar is the team's initials, a generated design or an uploaded logo. Designs come from DiceBear, rendered inside Relay in the brand colors, and only the style and seed are stored. DiceBear's web service is never called, so company names stay in Relay.
+- Uploaded logos are reduced to 192 pixels in the browser and stored in `organization.logo` until object storage exists.
+- **Join** asks for the 8-digit code from an invitation email (D22). If an invitation is waiting for the user's address, this choice is preselected and names the team.
 - Inviting colleagues is not part of onboarding. It belongs in workspace settings, after the owner has seen Relay work.
 - The choice comes before the mailbox because every mailbox belongs to a workspace.
 
@@ -132,8 +136,8 @@ A conceptual outline, not a schema:
 
 | Entity | Holds |
 | --- | --- |
-| Onboarding progress | User, current step. Workspace choice and completion time are added with their steps |
-| User preferences | Language, timezone |
+| Onboarding progress | User, current step. The workspace choice is the last workspace in user preferences. Completion time is added with step 6 |
+| User preferences | Language, timezone, last workspace |
 | Mailbox | Workspace, who connected it, provider, address, name, status, import settings |
 | Mailbox permission | Mailbox, member, allowed actions. The person connecting receives all of them (D2, D17) |
 | Mailbox credential | Encrypted tokens, granted scopes, key version |
@@ -143,7 +147,6 @@ Only onboarding progress belongs to the `onboarding` module. Mailboxes, permissi
 
 ## Points to handle first
 
-- **The chosen workspace is lost at the next sign-in.** `activatePersonalWorkspace` makes the personal workspace active for every new session. It must restore the last workspace used, or organization users will land in the wrong place.
 - **Google may not return a refresh token.** By default it is returned only on the first authorization, and a user who signed in with Google may already have passed that. The mailbox flow must request offline access and force the consent screen.
 - **Refresh tokens expire after 7 days while the Google app is in "Testing".** [Google applies this](https://developers.google.com/identity/protocols/oauth2#expiration) to external apps requesting mail access. The M1a goal of two accurate weeks cannot be met without reconnecting unless the publishing status changes.
 - **Gmail read access is a [restricted scope](https://developers.google.com/workspace/gmail/api/auth/scopes).** Public launch depends on Google's verification (risk R1).
@@ -180,4 +183,5 @@ Accepted on 2026-12-31 and recorded in [decisions.md](decisions.md):
 
 - **D19:** Gmail starts with read-only access. Users approve the broader permission when M1b ships.
 - **D20:** Connecting a mailbox cannot be skipped. Progress is saved, so users can leave and return.
+- **D22:** Joining a team needs the 8-digit code from the invitation email.
 - **D21:** Organization workspaces can be created from the first version. Invitations come later in settings.

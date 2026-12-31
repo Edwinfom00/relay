@@ -295,8 +295,9 @@
     "guideTitle": "La suite",
     "continue": "Continuer",
     "stepDone": "(terminé)",
-    "nextStepSoon": "Vos informations sont enregistrées. L’étape de l’espace de travail arrive bientôt.",
-    "editProfile": "Modifier mes informations",
+    "nextStepSoon": "Votre espace est prêt. La connexion à Gmail vient ensuite, mais n’est pas encore disponible.",
+    "edit": "Modifier",
+    "editStep": "Modifier : {step}",
     "progress": "Étape {current} sur {total}",
     "backToOverview": "Retour aux étapes",
     "steps": {
@@ -306,7 +307,7 @@
       },
       "workspace": {
         "title": "Choisissez votre espace",
-        "description": "Pour vous seul ou pour votre organisation."
+        "description": "En solo, avec une nouvelle équipe ou celle qui vous invite."
       },
       "provider": {
         "title": "Choisissez votre messagerie",
@@ -350,6 +351,67 @@
       "submit": "Continuer",
       "pending": "Enregistrement"
     },
+    "workspace": {
+      "metaTitle": "Choisissez votre espace",
+      "title": "Comment allez-vous utiliser Relay ?",
+      "choiceBefore": "Je viens",
+      "choiceLabel": "Votre utilisation de Relay",
+      "choices": {
+        "personal": "travailler en solo",
+        "create": "créer une équipe",
+        "join": "rejoindre la mienne"
+      },
+      "afterChoices": {
+        "personal": ", ",
+        "create": " ou ",
+        "join": "."
+      },
+      "nameBefore": "On nous appelle",
+      "nameAfter": ".",
+      "nameLabel": "Nom de l’organisation",
+      "namePlaceholder": "nom d’entreprise",
+      "codeBefore": "Mon code est",
+      "codeLabel": "Code d’invitation à 8 chiffres",
+      "hints": {
+        "personal": "Vous seul voyez ce qui arrive ici."
+      },
+      "joinHints": {
+        "invited": "{workspace} vous a invité. Le code est dans l’e-mail envoyé à {email}.",
+        "joined": "Vous êtes déjà dans {workspace}. Saisissez un code seulement pour rejoindre une autre équipe.",
+        "none": "Aucune invitation n’attend {email}. Demandez à votre équipe d’inviter cette adresse."
+      },
+      "submit": "Continuer",
+      "pending": "Enregistrement",
+      "back": "Retour",
+      "addressBefore": "Notre adresse est",
+      "addressAfter": ".",
+      "addressLabel": "Adresse de l’espace",
+      "addressPlaceholder": "votre-entreprise",
+      "addressStatus": {
+        "idle": "Vous en serez propriétaire. Vous inviterez vos collègues plus tard.",
+        "checking": "Vérification de l’adresse",
+        "available": "{address} est libre.",
+        "taken": "{address} est déjà prise.",
+        "suggest": "Utiliser {address}"
+      },
+      "avatar": {
+        "label": "Avatar de l’espace",
+        "description": "Votre timbre",
+        "upload": "Importer un logo",
+        "unreadable": "Image inutilisable. Essayez un PNG, JPEG ou WebP de moins de 10 Mo.",
+        "styles": {
+          "initials": "Initiales",
+          "shapes": "Formes",
+          "thumbs": "Personnage",
+          "disco": "Points",
+          "stripes": "Rayures",
+          "identicon": "Pixels",
+          "rings": "Anneaux"
+        },
+        "shuffle": "Mélanger"
+      },
+      "platePlaceholder": "Votre équipe"
+    },
     "errors": {
       "invalidInput": "Vérifiez les champs signalés.",
       "generic": "Vos informations n’ont pas été enregistrées. Réessayez."
@@ -357,7 +419,15 @@
     "validation": {
       "nameRequired": "Saisissez votre nom.",
       "nameTooLong": "Utilisez {nameMax} caractères au maximum.",
-      "timeZoneInvalid": "Choisissez une ville dans la liste."
+      "timeZoneInvalid": "Choisissez une ville dans la liste.",
+      "organizationNameRequired": "Saisissez le nom de votre organisation.",
+      "organizationNameTooLong": "Utilisez {organizationNameMax} caractères au maximum.",
+      "invitationCodeIncomplete": "Saisissez les 8 chiffres.",
+      "invitationCodeInvalid": "Ce code ne correspond à aucune invitation pour votre e-mail.",
+      "invitationCodeLocked": "Trop de codes incorrects. Demandez une nouvelle invitation à votre équipe.",
+      "addressInvalid": "Utilisez au moins {addressMin} lettres ou chiffres. Les tirets sont permis entre eux.",
+      "addressTaken": "Cette adresse est prise. Choisissez-en une autre.",
+      "logoInvalid": "Choisissez un avatar ou importez une autre image."
     },
     "showcase": {
       "title": "Votre casier dans la salle du courrier",
@@ -459,12 +529,13 @@
       "subject": "{inviterName} vous invite dans un espace Relay",
       "preview": "Rejoignez {inviterName} sur Relay.",
       "title": "Rejoignez {workspaceName} sur Relay",
-      "description": "{inviterName} vous invite à travailler ensemble.",
-      "body": "Acceptez avec {email} pour rejoindre l’espace.",
-      "action": "Voir l’invitation",
+      "description": "{inviterName} vous invite à travailler ensemble. Saisissez ce code dans Relay pour rejoindre l’espace.",
+      "body": "Connectez-vous ou inscrivez-vous avec {email}, puis saisissez le code.",
+      "action": "Ouvrir Relay",
       "reason": "Envoyé à {email} car {inviterName} a invité cette adresse. Si vous ne vous y attendiez pas, ignorez cet e-mail.",
       "unnamedInviter": "Un utilisateur Relay",
-      "unnamedWorkspace": "un espace"
+      "unnamedWorkspace": "un espace",
+      "expiry": "Expire dans {hours, plural, one {# heure} other {# heures}}. Ne le partagez jamais."
     }
   }
 }

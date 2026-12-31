@@ -1,16 +1,12 @@
 import "server-only"
-import { generateId } from "better-auth"
 import { and, eq } from "drizzle-orm"
 import { db } from "@/db"
-import { member, organization, session, user } from "@/db/auth-schema"
+import { member, organization, user } from "@/db/auth-schema"
 import {
   PERSONAL_WORKSPACE_TYPE,
   WORKSPACE_OWNER_ROLE,
 } from "@/modules/workspaces/constants"
-
-function personalWorkspaceSlug(userId: string) {
-  return `personal-${userId}`
-}
+import { ensureOwnedWorkspace } from "./owned-workspace"
 
 async function findPersonalWorkspaceId(userId: string) {
   const [workspace] = await db
@@ -28,55 +24,23 @@ async function findPersonalWorkspaceId(userId: string) {
   return workspace?.id
 }
 
-async function createPersonalWorkspace(userId: string) {
-  return db.transaction(async (tx) => {
-    const [owner] = await tx
-      .select({ name: user.name })
-      .from(user)
-      .where(eq(user.id, userId))
-    if (!owner) return undefined
+export async function ensurePersonalWorkspace(userId: string) {
+  const existingId = await findPersonalWorkspaceId(userId)
+  if (existingId) return existingId
 
-    const createdAt = new Date()
-    const [workspace] = await tx
-      .insert(organization)
-      .values({
-        id: generateId(),
-        name: owner.name,
-        slug: personalWorkspaceSlug(userId),
-        type: PERSONAL_WORKSPACE_TYPE,
-        createdAt,
-      })
-      .onConflictDoNothing({ target: organization.slug })
-      .returning({ id: organization.id })
-    if (!workspace) return undefined
+  const [owner] = await db
+    .select({ name: user.name })
+    .from(user)
+    .where(eq(user.id, userId))
+  if (!owner) throw new Error("Personal workspace could not be created")
 
-    await tx.insert(member).values({
-      id: generateId(),
-      organizationId: workspace.id,
+  const workspace = await ensureOwnedWorkspace(
+    {
       userId,
-      role: WORKSPACE_OWNER_ROLE,
-      createdAt,
-    })
-    return workspace.id
-  })
-}
-
-async function ensurePersonalWorkspace(userId: string) {
-  const workspaceId =
-    (await findPersonalWorkspaceId(userId)) ??
-    (await createPersonalWorkspace(userId)) ??
-    (await findPersonalWorkspaceId(userId))
-  if (!workspaceId) throw new Error("Personal workspace could not be created")
-  return workspaceId
-}
-
-export async function activatePersonalWorkspace(
-  sessionId: string,
-  userId: string
-) {
-  const workspaceId = await ensurePersonalWorkspace(userId)
-  await db
-    .update(session)
-    .set({ activeOrganizationId: workspaceId })
-    .where(eq(session.id, sessionId))
+      type: PERSONAL_WORKSPACE_TYPE,
+      slug: `personal-${userId}`,
+    },
+    owner.name
+  )
+  return workspace.id
 }

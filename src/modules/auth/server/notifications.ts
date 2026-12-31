@@ -18,12 +18,21 @@ import {
   sendResetPasswordEmail,
   sendVerificationCodeEmail,
   sendWelcomeEmail,
+  sendWorkspaceInvitationEmail,
 } from "@/modules/emails/server"
 import { describeDevice } from "./describe-device"
 
 const SIGN_UP_WINDOW_MS = 60_000
 
 type AccountUser = { id: string; name: string; email: string }
+
+type WorkspaceInvitation = {
+  email: string
+  code: string
+  inviterName: string
+  workspaceName: string
+  expiresInHours: number
+}
 
 type CreatedSession = {
   id: string
@@ -88,6 +97,16 @@ export function notifyVerificationCode(email: string, code: string) {
       code,
       purpose: EMAIL_VERIFICATION_PURPOSE,
       expiresInMinutes: VERIFICATION_CODE_EXPIRES_IN_SECONDS / 60,
+    })
+  )
+}
+
+export function notifyWorkspaceInvitation(invitation: WorkspaceInvitation) {
+  return notifyInBackground((locale) =>
+    sendWorkspaceInvitationEmail({
+      locale,
+      ...invitation,
+      invitationUrl: appUrl(AUTH_ROUTES.afterSignIn),
     })
   )
 }

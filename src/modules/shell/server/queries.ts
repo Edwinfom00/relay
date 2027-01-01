@@ -6,7 +6,12 @@ import {
   getLastMailChange,
   listReadableMailboxes,
 } from "@/modules/accounts/server"
-import { countThreads, listCustomFolders } from "@/modules/email/server"
+import {
+  countFolderThreads,
+  countThreads,
+  listCustomFolders,
+  listRelayFolders,
+} from "@/modules/email/server"
 import {
   getImportState,
   hasCompletedOnboarding,
@@ -30,18 +35,20 @@ export async function getShell(): Promise<Shell> {
   if (!active) redirect(SETUP_ROUTE)
 
   const actor = { userId: user.id, workspaceId: active.id }
-  const [lastMailChange, mailboxes] = await Promise.all([
+  const [lastMailChange, mailboxes, relayFolders] = await Promise.all([
     getLastMailChange(actor),
     listReadableMailboxes(actor),
+    listRelayFolders(actor),
   ])
   if (mailboxes.length === 0 && !(await hasCompletedOnboarding(user.id))) {
     redirect(SETUP_ROUTE)
   }
 
   const mailboxIds = mailboxes.map(({ id }) => id)
-  const [folders, counts, sync] = await Promise.all([
+  const [providerFolders, counts, folderCounts, sync] = await Promise.all([
     listCustomFolders(mailboxIds),
     countThreads(mailboxIds, user.id),
+    countFolderThreads(mailboxIds, relayFolders),
     getImportState(),
   ])
 
@@ -59,8 +66,17 @@ export async function getShell(): Promise<Shell> {
     })),
     activeWorkspaceId: active.id,
     mailboxes,
-    folders,
-    counts,
+    folders: [
+      ...relayFolders.map(({ id, name, icon, mailboxId }) => ({
+        id,
+        name,
+        icon,
+        mailboxId,
+        count: folderCounts.get(id),
+      })),
+      ...providerFolders,
+    ],
+    mailboxCounts: Object.fromEntries(counts),
     sync: sync ?? null,
     lastMailChange,
     copiedProviders: SYNCED_PROVIDERS,

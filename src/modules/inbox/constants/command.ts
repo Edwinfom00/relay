@@ -6,6 +6,10 @@ export const LIST_SEARCH_KEY = "/"
 
 export const EVERYWHERE_VIEW: ThreadView = { kind: "everywhere", id: "all" }
 
+export const RECEIVED_VIEW: ThreadView = { kind: "received", id: "all" }
+
+export const PREVIEWED_THREADS_MAX = 3
+
 export const FOUND_THREADS_MAX = 20
 
 export const FOUND_PEOPLE_MAX = 3

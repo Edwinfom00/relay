@@ -6,7 +6,11 @@ import { mailFolder } from "@/db/mail-schema"
 export async function listCustomFolders(mailboxIds: string[]) {
   if (mailboxIds.length === 0) return []
   return db
-    .select({ id: mailFolder.id, name: mailFolder.name })
+    .select({
+      id: mailFolder.id,
+      name: mailFolder.name,
+      mailboxId: mailFolder.mailboxId,
+    })
     .from(mailFolder)
     .where(
       and(

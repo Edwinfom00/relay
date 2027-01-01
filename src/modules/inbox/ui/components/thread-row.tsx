@@ -4,16 +4,18 @@ import { useEffect, useRef } from "react"
 import { useFormatter, useTranslations } from "next-intl"
 import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "@/lib/utils"
-import type { ThreadItem } from "@/modules/inbox/@types"
+import type { InboxMailbox, ThreadItem } from "@/modules/inbox/@types"
 import {
   ROW_ENTRANCE_ROWS_MAX,
   ROW_ENTRANCE_STEP_MS,
 } from "@/modules/inbox/constants"
+import { MailboxTag } from "./mailbox-tag"
 import { SenderAvatar } from "./sender-avatar"
 import { ThreadMarks } from "./thread-marks"
 
 type ThreadRowProps = {
   thread: ThreadItem
+  taggedMailboxes?: InboxMailbox[]
   order: number
   hasEntrance: boolean
   isOpen: boolean
@@ -28,6 +30,7 @@ const ROW_CLASS_NAME =
 
 export function ThreadRow({
   thread,
+  taggedMailboxes = [],
   order,
   hasEntrance,
   isOpen,
@@ -39,6 +42,7 @@ export function ThreadRow({
   const t = useTranslations("inbox")
   const format = useFormatter()
   const { title, subject, snippet, messageCount, isUnread } = thread
+  const mailbox = taggedMailboxes.find(({ id }) => id === thread.mailboxId)
   const rowRef = useRef<HTMLLIElement>(null)
 
   useEffect(() => {
@@ -73,7 +77,7 @@ export function ThreadRow({
           {thread.receivedLabel}
         </time>
       </span>
-      <span className="flex items-center gap-3">
+      <span className="flex items-center gap-2">
         <span className="app-body min-w-0 flex-1 truncate text-muted-foreground">
           <span
             suppressHydrationWarning
@@ -89,6 +93,7 @@ export function ThreadRow({
           )}
         </span>
         <ThreadMarks thread={thread} />
+        {mailbox && <MailboxTag mailbox={mailbox} mailboxes={taggedMailboxes} />}
       </span>
     </span>
   )

@@ -49,7 +49,16 @@ export function NavList({
       />
       <SidebarMenu className="gap-0.5">
         {items.map((item, index) => {
-          const { id, label, icon, iconMotion, href, feature, count = 0 } = item
+          const {
+            id,
+            label,
+            icon,
+            iconMotion,
+            href,
+            feature,
+            count = 0,
+            menu,
+          } = item
           const isActive = index === activeIndex
           return (
             <NavRow
@@ -79,7 +88,11 @@ export function NavList({
                 <>
                   <SidebarMenuBadge
                     key={count}
-                    className="app-meta top-2! right-2 text-muted-foreground peer-data-active/menu-button:font-medium motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
+                    className={cn(
+                      "app-meta top-2! right-2 text-muted-foreground peer-data-active/menu-button:font-medium motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:slide-in-from-bottom-1",
+                      menu &&
+                        "max-md:right-8 md:group-focus-within/menu-item:invisible md:group-hover/menu-item:invisible md:group-has-aria-expanded/menu-item:invisible"
+                    )}
                   >
                     <span aria-hidden="true">
                       {count > DISPLAYED_COUNT_MAX
@@ -94,6 +107,7 @@ export function NavList({
                   />
                 </>
               )}
+              {menu}
             </NavRow>
           )
         })}

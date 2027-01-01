@@ -14,6 +14,7 @@ export async function handleThreadsRequest(request: Request) {
   const view = threadViewSchema.safeParse({
     kind: params.get("kind"),
     id: params.get("id"),
+    section: params.get("section") ?? undefined,
   })
   if (!view.success) return refuse(400)
 

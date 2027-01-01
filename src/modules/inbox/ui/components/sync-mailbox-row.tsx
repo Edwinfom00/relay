@@ -1,6 +1,6 @@
 import { CheckIcon, CircleAlertIcon, ClockIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { MailProviderIcon } from "@/components/shared/mail-provider-icon"
+import { MailboxTile } from "@/components/shared/mailbox-tile"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import type { MailboxCheck } from "@/modules/inbox/@types"
@@ -27,10 +27,7 @@ export function SyncMailboxRow({ check }: SyncMailboxRowProps) {
 
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <MailProviderIcon
-        provider={mailbox.provider}
-        className="size-5 shrink-0"
-      />
+      <MailboxTile provider={mailbox.provider} />
       <span className="app-item min-w-0 flex-1 truncate">
         {mailbox.address}
       </span>

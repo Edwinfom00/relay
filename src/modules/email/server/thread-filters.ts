@@ -20,7 +20,7 @@ import type { MailRule } from "@/lib/mail-rules"
 import { searchTerms } from "@/lib/search-terms"
 import type { MailFolderKind } from "@/modules/email/@types"
 import { CATEGORY_FOLDERS } from "@/modules/email/constants/categories"
-import { containsPattern, matchesRule } from "./thread-rules"
+import { containsPattern, matchesRules } from "./thread-rules"
 
 type ReceivedRange = {
   firstDay?: string
@@ -158,7 +158,6 @@ export function matchesFilters({
   rules,
   matchesAnyRule,
 }: ThreadFilters) {
-  const combine = matchesAnyRule ? or : and
   return and(
     query ? mentions(query) : undefined,
     category ? isInCategory(category) : undefined,
@@ -173,6 +172,6 @@ export function matchesFilters({
     hasAttachments ? hasListedAttachment : undefined,
     sentTo ? isSentTo(sentTo) : undefined,
     received ? isReceivedWithin(received) : undefined,
-    combine(...rules.map(matchesRule))
+    matchesRules(rules, matchesAnyRule)
   )
 }

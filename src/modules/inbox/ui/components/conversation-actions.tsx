@@ -6,6 +6,7 @@ import {
   ChevronsUpDownIcon,
   EllipsisIcon,
   ExternalLinkIcon,
+  FolderPlusIcon,
   MailIcon,
   OctagonAlertIcon,
   PinIcon,
@@ -22,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { openFolderDialog } from "@/hooks/use-folder-dialog"
 import type { ThreadItem } from "@/modules/inbox/@types"
 import type { ConversationState } from "@/modules/inbox/hooks/use-conversation"
 import { useThreadAction } from "@/modules/inbox/hooks/use-thread-action"
@@ -39,6 +41,9 @@ export function ConversationActions({
   const t = useTranslations("inbox")
   const announce = useThreadAction()
   const { conversation, newest, mails, setEveryOpen, startReply } = state
+  const sender = conversation?.people.find(
+    ({ isOwn, address }) => !isOwn && address
+  )
 
   return (
     <div className="ml-auto flex items-center gap-1">
@@ -108,6 +113,17 @@ export function ConversationActions({
             <OctagonAlertIcon />
             {t("reading.actions.reportSpam")}
           </DropdownMenuItem>
+          {sender && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => openFolderDialog({ kind: "create", sender })}
+              >
+                <FolderPlusIcon />
+                {t("folderForm.fromSender")}
+              </DropdownMenuItem>
+            </>
+          )}
           {conversation?.webUrl && (
             <>
               <DropdownMenuSeparator />

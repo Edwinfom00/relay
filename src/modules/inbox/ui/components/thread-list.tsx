@@ -1,7 +1,7 @@
 "use client"
 
 import { useFormatter, useTranslations } from "next-intl"
-import type { ThreadGroup } from "@/modules/inbox/@types"
+import type { InboxMailbox, ThreadGroup } from "@/modules/inbox/@types"
 import { INBOX_THREADS_MAX } from "@/modules/inbox/constants"
 import type { OpenThread } from "@/modules/inbox/hooks/use-open-thread"
 import type { ThreadSelection } from "@/modules/inbox/hooks/use-thread-selection"
@@ -13,6 +13,7 @@ type ThreadListProps = {
   hasEntrance: boolean
   reading: OpenThread
   selection: ThreadSelection
+  taggedMailboxes: InboxMailbox[]
 }
 
 export function ThreadList({
@@ -21,6 +22,7 @@ export function ThreadList({
   hasEntrance,
   reading,
   selection,
+  taggedMailboxes,
 }: ThreadListProps) {
   const t = useTranslations("inbox")
   const format = useFormatter()
@@ -45,6 +47,7 @@ export function ThreadList({
               <ThreadRow
                 key={thread.id}
                 thread={thread}
+                taggedMailboxes={taggedMailboxes}
                 order={order.indexOf(thread.id)}
                 hasEntrance={hasEntrance}
                 isOpen={reading.thread?.id === thread.id}

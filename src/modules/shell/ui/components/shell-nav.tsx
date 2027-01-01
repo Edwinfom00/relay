@@ -1,11 +1,12 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { MailProviderIcon } from "@/components/shared/mail-provider-icon"
 import { SidebarGroup } from "@/components/ui/sidebar"
 import {
-  MAIL_SECTION_ROUTES,
-  mailboxRoute,
+  folderRoute,
+  readMailRoute,
+  sectionRoute,
   type MailSection,
 } from "@/lib/mail-sections"
 import type { NavFeature, NavItem, Shell } from "@/modules/shell/@types"
@@ -19,11 +20,12 @@ import {
 import { SECTION_ICONS } from "@/modules/shell/constants/section-icons"
 import { UPCOMING_ICONS } from "@/modules/shell/constants/upcoming-icons"
 import { FolderGroup } from "./folder-group"
+import { MailboxSwitcher } from "./mailbox-switcher"
 import { NavGroup } from "./nav-group"
 import { NavList } from "./nav-list"
 import { SearchButton } from "./search-button"
 
-type ShellNavProps = Pick<Shell, "mailboxes" | "folders" | "counts">
+type ShellNavProps = Pick<Shell, "mailboxes" | "folders" | "mailboxCounts">
 
 function useFeatureItem() {
   const t = useTranslations("shell.upcoming.features")
@@ -40,10 +42,35 @@ function useFeatureItem() {
   }
 }
 
-export function ShellNav({ mailboxes, folders, counts }: ShellNavProps) {
+export function ShellNav({
+  mailboxes,
+  folders,
+  mailboxCounts,
+}: ShellNavProps) {
   const t = useTranslations("shell")
   const tSections = useTranslations("inbox.sections")
   const featureItem = useFeatureItem()
+  const pathname = usePathname()
+  const route = readMailRoute(pathname)
+  const openFolder = folders.find(({ id }) => folderRoute(id) === pathname)
+  const shownMailboxId = route.mailboxId ?? openFolder?.mailboxId
+  const selected =
+    mailboxes.length > 1
+      ? mailboxes.find(({ id }) => id === shownMailboxId)
+      : undefined
+  const counted = selected ? [selected] : mailboxes
+  const listedFolders = selected
+    ? folders.filter(
+        ({ mailboxId }) => !mailboxId || mailboxId === selected.id
+      )
+    : folders
+
+  function countOf(section: MailSection) {
+    return counted.reduce(
+      (total, { id }) => total + (mailboxCounts[id]?.[section] ?? 0),
+      0
+    )
+  }
 
   function sectionItem(section: MailSection): NavItem {
     const { icon: Icon, motion } = SECTION_ICONS[section]
@@ -52,8 +79,8 @@ export function ShellNav({ mailboxes, folders, counts }: ShellNavProps) {
       label: tSections(`${section}.title`),
       icon: <Icon />,
       iconMotion: motion,
-      href: MAIL_SECTION_ROUTES[section],
-      count: counts[section],
+      href: sectionRoute(section, selected?.id),
+      count: countOf(section),
     }
   }
 
@@ -62,6 +89,16 @@ export function ShellNav({ mailboxes, folders, counts }: ShellNavProps) {
       <SidebarGroup className="px-3 py-0">
         <SearchButton />
       </SidebarGroup>
+      {mailboxes.length > 1 && (
+        <SidebarGroup className="px-3 py-1">
+          <MailboxSwitcher
+            mailboxes={mailboxes}
+            mailboxCounts={mailboxCounts}
+            selected={selected}
+            section={route.section ?? "inbox"}
+          />
+        </SidebarGroup>
+      )}
       <NavGroup label={t("groups.mail")}>
         <NavList
           firstOrder={1}
@@ -71,19 +108,6 @@ export function ShellNav({ mailboxes, folders, counts }: ShellNavProps) {
           ]}
         />
       </NavGroup>
-      {mailboxes.length > 1 && (
-        <NavGroup label={t("groups.mailboxes")}>
-          <NavList
-            firstOrder={7}
-            items={mailboxes.map(({ id, name, address, provider }) => ({
-              id,
-              label: name || address,
-              icon: <MailProviderIcon provider={provider} />,
-              href: mailboxRoute(id),
-            }))}
-          />
-        </NavGroup>
-      )}
       <NavGroup label={t("groups.relay")} tag={t("upcoming.soon")}>
         <NavList
           firstOrder={7}
@@ -91,7 +115,9 @@ export function ShellNav({ mailboxes, folders, counts }: ShellNavProps) {
           items={RELAY_FEATURES.map(featureItem)}
         />
       </NavGroup>
-      {folders.length > 0 && <FolderGroup folders={folders} firstOrder={13} />}
+      {mailboxes.length > 0 && (
+        <FolderGroup folders={listedFolders} firstOrder={13} />
+      )}
       <NavGroup label={t("groups.manage")}>
         <NavList firstOrder={13} items={MANAGE_SECTIONS.map(sectionItem)} />
       </NavGroup>

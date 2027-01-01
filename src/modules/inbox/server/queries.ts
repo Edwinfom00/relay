@@ -1,4 +1,5 @@
 import "server-only"
+import { cache } from "react"
 import { subDays } from "date-fns"
 import { notFound } from "next/navigation"
 import type { Session } from "@/lib/auth"
@@ -11,7 +12,9 @@ import {
 import {
   listCustomFolders,
   listMailDrafts,
+  listRelayFolders,
   listThreads,
+  type RelayFolder,
   type ThreadFilters,
   type ThreadScope,
 } from "@/modules/email/server"
@@ -33,9 +36,11 @@ import { getActiveWorkspace } from "@/modules/workspaces/server"
 
 export async function loadReader({ user, session }: Session) {
   const workspaceId = session.activeOrganizationId
-  const [workspace, mailboxes, preferences] = await Promise.all([
+  const actor = workspaceId ? { userId: user.id, workspaceId } : undefined
+  const [workspace, mailboxes, folders, preferences] = await Promise.all([
     getActiveWorkspace(user.id, workspaceId),
-    workspaceId ? listReadableMailboxes({ userId: user.id, workspaceId }) : [],
+    actor ? listReadableMailboxes(actor) : [],
+    actor ? listRelayFolders(actor) : [],
     getPreferences(user.id),
   ])
   return {
@@ -46,13 +51,14 @@ export async function loadReader({ user, session }: Session) {
       logo: workspace.logo,
     },
     mailboxes: workspace ? mailboxes : [],
+    folders: workspace ? folders : [],
     timeZone: preferences?.timeZone,
   }
 }
 
-export async function getReader() {
-  return loadReader(await requireVerifiedSession())
-}
+export const getReader = cache(async () =>
+  loadReader(await requireVerifiedSession())
+)
 
 type Reader = Awaited<ReturnType<typeof loadReader>>
 
@@ -107,32 +113,43 @@ function toFilters(
   }
 }
 
-function toScope(view: ThreadView, userId: string): ThreadScope {
+function toScope(
+  view: ThreadView,
+  userId: string,
+  folder?: RelayFolder
+): ThreadScope {
+  if (folder) return { folder }
   if (view.kind === "folder") return { folderId: view.id }
-  if (view.kind === "everywhere") return { section: "everywhere", userId }
-  return { section: view.kind === "section" ? view.id : "inbox", userId }
+  if (view.kind === "mailbox") return { section: view.section, userId }
+  return { section: view.kind === "section" ? view.id : view.kind, userId }
 }
 
 export async function readThreads(
-  { mailboxes: readable, timeZone, userId }: Reader,
+  { mailboxes: readable, folders, timeZone, userId }: Reader,
   view: ThreadView,
   requested: InboxSearch
 ) {
-  const mailboxes =
-    view.kind === "mailbox"
-      ? readable.filter(({ id }) => id === view.id)
-      : readable
+  const folder =
+    view.kind === "folder"
+      ? folders.find(({ id }) => id === view.id)
+      : undefined
+  const onlyMailboxId = view.kind === "mailbox" ? view.id : folder?.mailboxId
+  const mailboxes = onlyMailboxId
+    ? readable.filter(({ id }) => id === onlyMailboxId)
+    : readable
   if (view.kind === "mailbox" && mailboxes.length === 0) return undefined
 
   const limit =
-    view.kind === "everywhere" ? FOUND_THREADS_MAX : INBOX_THREADS_MAX
+    view.kind === "everywhere" || view.kind === "received"
+      ? FOUND_THREADS_MAX
+      : INBOX_THREADS_MAX
   const search = withKnownMailbox(requested, mailboxes)
   const searched = search.mailbox
     ? mailboxes.filter(({ id }) => id === search.mailbox)
     : mailboxes
   const threads = await listThreads(
     searched.map(({ id }) => id),
-    toScope(view, userId),
+    toScope(view, userId, folder),
     toFilters(
       search,
       searched.map(({ address }) => address),
@@ -143,6 +160,7 @@ export async function readThreads(
   return {
     view,
     mailboxes,
+    everyMailbox: readable,
     search,
     threads: threads.slice(0, limit),
     hasMore: threads.length > limit,
@@ -177,17 +195,20 @@ export async function getInbox(
   return { ...page, drafts }
 }
 
-export async function getMailboxInbox(
+export async function getMailboxPage(
   mailboxId: string,
+  section: MailSection,
   searchParams: InboxSearchParams
 ) {
-  const page = await getPage(
-    await getReader(),
-    { kind: "mailbox", id: mailboxId },
-    searchParams
-  )
-  const [{ name, address }] = page.mailboxes
-  return { ...page, name: name || address }
+  const reader = await getReader()
+  const isReadable = reader.mailboxes.some(({ id }) => id === mailboxId)
+  const [page, drafts] = await Promise.all([
+    getPage(reader, { kind: "mailbox", id: mailboxId, section }, searchParams),
+    section === "drafts" && isReadable
+      ? listMailDrafts(reader.userId, [mailboxId])
+      : [],
+  ])
+  return { ...page, drafts }
 }
 
 export async function getFolder(
@@ -195,23 +216,36 @@ export async function getFolder(
   searchParams: InboxSearchParams
 ) {
   const reader = await getReader()
-  const [folders, page] = await Promise.all([
-    listCustomFolders(reader.mailboxes.map(({ id }) => id)),
+  const relayFolder = reader.folders.find(({ id }) => id === folderId)
+  const [providerFolders, page] = await Promise.all([
+    relayFolder ? [] : listCustomFolders(reader.mailboxes.map(({ id }) => id)),
     getPage(reader, { kind: "folder", id: folderId }, searchParams),
   ])
-  const folder = folders.find(({ id }) => id === folderId)
+  const folder =
+    relayFolder ?? providerFolders.find(({ id }) => id === folderId)
   if (!folder) notFound()
-  return { ...page, name: folder.name }
+  return { ...page, name: folder.name, isRelayFolder: !!relayFolder }
 }
 
 export async function getCommandMenu() {
-  const { workspace, mailboxes } = await getReader()
+  const { workspace, mailboxes, folders } = await getReader()
   if (!workspace) return undefined
+  const providerFolders = await listCustomFolders(
+    mailboxes.map(({ id }) => id)
+  )
   return {
     workspace,
     mailboxes,
-    folders: await listCustomFolders(mailboxes.map(({ id }) => id)),
+    folders: [
+      ...folders.map(({ id, name, icon }) => ({ id, name, icon })),
+      ...providerFolders.map(({ id, name }) => ({ id, name })),
+    ],
   }
+}
+
+export async function getFolderDialogs() {
+  const { workspace, mailboxes, folders } = await getReader()
+  return workspace && { workspaceId: workspace.id, mailboxes, folders }
 }
 
 export async function getComposer() {
@@ -227,4 +261,7 @@ export async function getComposer() {
 }
 
 export type ThreadPage = Awaited<ReturnType<typeof getPage>> &
-  Partial<Pick<Awaited<ReturnType<typeof getInbox>>, "drafts">>
+  Partial<
+    Pick<Awaited<ReturnType<typeof getInbox>>, "drafts"> &
+      Pick<Awaited<ReturnType<typeof getFolder>>, "isRelayFolder">
+  >

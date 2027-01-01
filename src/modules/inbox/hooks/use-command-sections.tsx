@@ -1,7 +1,7 @@
 "use client"
 
 import {
-  FolderIcon,
+  FolderPlusIcon,
   MailPlusIcon,
   MoonIcon,
   PenLineIcon,
@@ -11,8 +11,10 @@ import {
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useTheme } from "next-themes"
+import { MAIL_FOLDER_ICONS } from "@/components/shared/folder-icons"
 import { MailProviderIcon } from "@/components/shared/mail-provider-icon"
 import { MAIL_SECTION_ICONS } from "@/components/shared/mail-section-icons"
+import { openFolderDialog } from "@/hooks/use-folder-dialog"
 import { writeMail } from "@/hooks/use-mail-composer"
 import { useThemeReveal } from "@/hooks/use-theme-reveal"
 import {
@@ -21,6 +23,7 @@ import {
   MAIL_SECTIONS,
   mailboxRoute,
 } from "@/lib/mail-sections"
+import { DEFAULT_FOLDER_ICON, NEW_FOLDER_KEY } from "@/lib/mail-folders"
 import { searchTerms } from "@/lib/search-terms"
 import { showSetup } from "@/lib/workspace-setup"
 import type {
@@ -169,6 +172,13 @@ export function useCommandSections({
             shortcut: NEW_MAIL_SHORTCUT,
             onSelect: () => onRun(() => writeMail()),
           },
+          {
+            id: "action:folder",
+            label: t("newFolder"),
+            icon: <FolderPlusIcon />,
+            shortcut: NEW_FOLDER_KEY.toUpperCase(),
+            onSelect: () => onRun(() => openFolderDialog({ kind: "create" })),
+          },
         ]
       : []),
     {
@@ -208,12 +218,15 @@ export function useCommandSections({
       icon: <MailProviderIcon provider={provider} />,
       onSelect: () => onNavigate(mailboxRoute(id)),
     })),
-    ...folders.map(({ id, name }) => ({
-      id: `folder:${id}`,
-      label: name,
-      icon: <FolderIcon />,
-      onSelect: () => onNavigate(folderRoute(id)),
-    })),
+    ...folders.map(({ id, name, icon = DEFAULT_FOLDER_ICON }) => {
+      const Icon = MAIL_FOLDER_ICONS[icon]
+      return {
+        id: `folder:${id}`,
+        label: name,
+        icon: <Icon />,
+        onSelect: () => onNavigate(folderRoute(id)),
+      }
+    }),
   ]
 
   const foundActions = actions.filter(matches)

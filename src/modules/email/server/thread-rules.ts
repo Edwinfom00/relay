@@ -1,5 +1,5 @@
 import "server-only"
-import { ilike, not, or, sql, type SQL } from "drizzle-orm"
+import { and, ilike, not, or, sql, type SQL } from "drizzle-orm"
 import { mailMessage } from "@/db/mail-schema"
 import type { MailRule } from "@/lib/mail-rules"
 
@@ -39,7 +39,12 @@ const RULE_MATCHES: Record<
     sql`exists (select 1 from jsonb_array_elements(coalesce(${mailMessage.attachments}, '[]'::jsonb)) as file where file ->> 'name' ilike ${pattern})`,
 }
 
-export function matchesRule({ field, operator, value }: MailRule) {
+function matchesRule({ field, operator, value }: MailRule) {
   const match = RULE_MATCHES[field](RULE_PATTERNS[operator](value))
   return match && operator === "excludes" ? not(match) : match
+}
+
+export function matchesRules(rules: MailRule[], matchesAny = false) {
+  const combine = matchesAny ? or : and
+  return combine(...rules.map(matchesRule))
 }

@@ -717,7 +717,6 @@
     "count": "{count, plural, one {# conversation} other {# conversations}}",
     "groups": {
       "mail": "Courrier",
-      "mailboxes": "Boîtes",
       "relay": "Relay",
       "folders": "Dossiers",
       "manage": "Gestion"
@@ -944,6 +943,18 @@
     },
     "search": {
       "label": "Recherche"
+    },
+    "mailboxes": {
+      "label": "Boîte affichée",
+      "every": "Toutes les boîtes",
+      "connect": "Connecter une boîte",
+      "unread": "{count, plural, one {# non lu} other {# non lus}}"
+    },
+    "folders": {
+      "new": "Nouveau dossier",
+      "menu": "Options de {name}",
+      "edit": "Modifier le dossier",
+      "delete": "Supprimer le dossier"
     }
   },
   "inbox": {
@@ -1013,7 +1024,8 @@
     "folder": {
       "title": "Dossier",
       "emptyTitle": "Rien dans ce dossier",
-      "emptyDescription": "Les e-mails que vous classez dans ce dossier apparaissent ici."
+      "emptyDescription": "Les e-mails que vous classez dans ce dossier apparaissent ici.",
+      "relayEmptyDescription": "Les e-mails qui remplissent les conditions de ce dossier apparaissent ici automatiquement."
     },
     "mailboxTitle": "Boîte",
     "messages": "{count, plural, one {# message} other {# messages}}",
@@ -1190,7 +1202,13 @@
       "markReadFailed": "Cet e-mail n’a pas pu être marqué comme lu.",
       "reconnectFailed": "L’approbation de cette boîte n’a pas pu être ouverte. La personne qui l’a connectée doit le faire.",
       "draftNotOpened": "Ce brouillon n’a pas pu être ouvert. Réessayez.",
-      "favoriteNotSaved": "Vos favoris n’ont pas pu être modifiés. Réessayez."
+      "favoriteNotSaved": "Vos favoris n’ont pas pu être modifiés. Réessayez.",
+      "folderNameRequired": "Donnez un nom au dossier.",
+      "folderNameTooLong": "Utilisez 40 caractères maximum.",
+      "folderRulesMissing": "Remplissez au moins une condition.",
+      "folderNotSaved": "Le dossier n’a pas été enregistré. Réessayez.",
+      "foldersTooMany": "Vous avez 50 dossiers, le maximum. Supprimez-en un d’abord.",
+      "folderNotDeleted": "Le dossier n’a pas été supprimé. Réessayez."
     },
     "rules": {
       "title": "Filtres personnalisés",
@@ -1327,8 +1345,54 @@
         "open": "Ouvrir",
         "back": "Retour",
         "close": "Fermer"
-      }
-    }
+      },
+      "newFolder": "Nouveau dossier"
+    },
+    "folderForm": {
+      "context": "Dossiers",
+      "newTitle": "Nouveau dossier",
+      "editTitle": "Modifier le dossier",
+      "description": "Choisissez les e-mails que ce dossier rassemble.",
+      "close": "Fermer",
+      "cancel": "Annuler",
+      "create": "Créer le dossier",
+      "creating": "Création",
+      "save": "Enregistrer",
+      "saving": "Enregistrement",
+      "saved": "Dossier enregistré",
+      "edit": "Modifier le dossier",
+      "fromSender": "Nouveau dossier pour cet expéditeur",
+      "nameLabel": "Nom du dossier",
+      "iconLabel": "Icône du dossier",
+      "icons": {
+        "folder": "Dossier",
+        "briefcase": "Travail",
+        "receipt": "Factures",
+        "users": "Personnes",
+        "cart": "Achats",
+        "plane": "Voyages",
+        "graduation": "Formation",
+        "code": "Développement",
+        "heart": "Favoris",
+        "home": "Maison"
+      },
+      "rulesLabel": "Rassembler les e-mails quand",
+      "mailboxLabel": "Reçus dans",
+      "keepsInbox": "Les e-mails restent aussi dans la boîte de réception.",
+      "preview": {
+        "idle": "Ajoutez une condition pour voir les e-mails concernés.",
+        "searching": "Recherche dans vos e-mails",
+        "failed": "Vos e-mails n’ont pas pu être vérifiés. Vous pouvez tout de même enregistrer ce dossier.",
+        "empty": "Aucun e-mail ne correspond pour l’instant. Les prochains apparaîtront ici.",
+        "found": "{count, plural, one {# conversation va} other {# conversations vont}} déjà dans ce dossier",
+        "foundMore": "Plus de {count} conversations vont déjà dans ce dossier"
+      },
+      "delete": "Supprimer le dossier",
+      "deleting": "Suppression",
+      "deleteTitle": "Supprimer « {name} » ?",
+      "deleteDescription": "Aucun e-mail n’est supprimé. Les conversations restent dans vos boîtes."
+    },
+    "inMailbox": "Reçu dans {mailbox}"
   },
   "notifications": {
     "newMail": "{count, plural, one {# nouvel e-mail} other {# nouveaux e-mails}}",

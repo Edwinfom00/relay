@@ -1,15 +1,16 @@
 "use client"
 
 import { useFormatter, useTranslations } from "next-intl"
-import type { ThreadItem } from "@/modules/inbox/@types"
+import type { InboxMailbox, ThreadItem } from "@/modules/inbox/@types"
 import { useOpenDraft } from "@/modules/inbox/hooks/use-open-draft"
 import { ThreadRow } from "./thread-row"
 
 type DraftListProps = {
   drafts: ThreadItem[]
+  taggedMailboxes: InboxMailbox[]
 }
 
-export function DraftList({ drafts }: DraftListProps) {
+export function DraftList({ drafts, taggedMailboxes }: DraftListProps) {
   const t = useTranslations("inbox.compose")
   const format = useFormatter()
   const { openDraft, openId } = useOpenDraft()
@@ -28,6 +29,7 @@ export function DraftList({ drafts }: DraftListProps) {
             key={draft.id}
             hasEntrance
             thread={draft}
+            taggedMailboxes={taggedMailboxes}
             order={order}
             isOpen={draft.id === openId}
             isSelecting={false}

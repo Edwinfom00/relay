@@ -20,10 +20,33 @@ export const MAIL_SECTION_ROUTES: Record<MailSection, string> = {
   bin: "/bin",
 }
 
-export function mailboxRoute(mailboxId: string) {
-  return `/mailboxes/${mailboxId}`
+const MAILBOX_ROUTE = "mailboxes"
+
+export function mailboxRoute(
+  mailboxId: string,
+  section: MailSection = "inbox"
+) {
+  const route = `/${MAILBOX_ROUTE}/${mailboxId}`
+  return section === "inbox" ? route : `${route}/${section}`
+}
+
+export function sectionRoute(section: MailSection, mailboxId?: string) {
+  return mailboxId
+    ? mailboxRoute(mailboxId, section)
+    : MAIL_SECTION_ROUTES[section]
 }
 
 export function folderRoute(folderId: string) {
   return `/folders/${folderId}`
+}
+
+export function findSection(name?: string) {
+  return MAIL_SECTIONS.find((section) => section === name)
+}
+
+export function readMailRoute(pathname: string) {
+  const [first, mailboxId, section] = pathname.split("/").filter(Boolean)
+  return first === MAILBOX_ROUTE
+    ? { mailboxId, section: findSection(section ?? "inbox") }
+    : { mailboxId: undefined, section: findSection(first) }
 }

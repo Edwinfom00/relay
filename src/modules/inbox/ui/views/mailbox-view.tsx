@@ -1,24 +1,29 @@
+import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
+import { findSection } from "@/lib/mail-sections"
 import type { InboxSearchParams } from "@/modules/inbox/@types"
-import { getMailboxInbox } from "@/modules/inbox/server/queries"
+import { getMailboxPage } from "@/modules/inbox/server/queries"
 import { ThreadPage } from "@/modules/inbox/ui/components/thread-page"
 
 type MailboxViewProps = {
-  params: Promise<{ mailboxId: string }>
+  params: Promise<{ mailboxId: string; section?: string }>
   searchParams: InboxSearchParams
 }
 
 export async function MailboxView({ params, searchParams }: MailboxViewProps) {
-  const { mailboxId } = await params
+  const { mailboxId, section: name = "inbox" } = await params
+  const section = findSection(name)
+  if (!section) notFound()
+
   const [page, t] = await Promise.all([
-    getMailboxInbox(mailboxId, searchParams),
-    getTranslations("inbox.sections.inbox"),
+    getMailboxPage(mailboxId, section, searchParams),
+    getTranslations(`inbox.sections.${section}`),
   ])
 
   return (
     <ThreadPage
       page={page}
-      title={page.name}
+      title={t("title")}
       emptyTitle={t("emptyTitle")}
       emptyDescription={t("emptyDescription")}
     />

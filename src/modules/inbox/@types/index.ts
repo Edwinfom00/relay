@@ -1,5 +1,6 @@
 import type { MailProvider } from "@/components/shared/mail-provider-icon"
 import type { MailCategory } from "@/lib/mail-categories"
+import type { FolderIcon } from "@/lib/mail-folders"
 import type { MailCheckOutcome } from "@/modules/accounts/constants"
 import type {
   BULK_ACTIONS,
@@ -41,6 +42,7 @@ export type InboxMailbox = {
 export type MailFolderLink = {
   id: string
   name: string
+  icon?: FolderIcon
 }
 
 export type MailCheck = {
@@ -67,6 +69,7 @@ export type SenderLogo = { kind: "relay" } | { kind: "image"; src: string }
 
 export type ThreadItem = {
   id: string
+  mailboxId: string
   person: string
   logo?: SenderLogo
   title: string
@@ -189,7 +192,7 @@ export type InboxSearchParams = Promise<
   Record<string, string | string[] | undefined>
 >
 
-type InboxErrorMessageKey =
+export type InboxErrorMessageKey =
   (typeof INBOX_ERROR_MESSAGES)[keyof typeof INBOX_ERROR_MESSAGES]
 
 export type InboxActionResult<TData = undefined> =

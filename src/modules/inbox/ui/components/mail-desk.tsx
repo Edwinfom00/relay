@@ -1,9 +1,10 @@
 "use client"
 
-import { MailPlusIcon } from "lucide-react"
+import { FolderPenIcon, MailPlusIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { openFolderDialog } from "@/hooks/use-folder-dialog"
 import { MAIL_SECTION_ROUTES } from "@/lib/mail-sections"
 import { cn } from "@/lib/utils"
 import { setupUrl } from "@/lib/workspace-setup"
@@ -24,7 +25,10 @@ import {
   toSearchString,
   type InboxSearch,
 } from "@/modules/inbox/validators/inbox-search"
-import type { ThreadView } from "@/modules/inbox/validators/thread-view"
+import {
+  sectionOf,
+  type ThreadView,
+} from "@/modules/inbox/validators/thread-view"
 import { ActiveFilters } from "./active-filters"
 import { CategoryTabs } from "./category-tabs"
 import { DraftList } from "./draft-list"
@@ -33,6 +37,8 @@ import { InboxEmpty } from "./inbox-empty"
 import { InboxFrame } from "./inbox-frame"
 import { ListHeader } from "./list-header"
 import { LIST_PANEL_CLASS_NAME, MailPanel } from "./mail-panel"
+import { MailboxPicker } from "./mailbox-picker"
+import { PanelButton } from "./panel-button"
 import { ReadingPanel } from "./reading-panel"
 import { SelectionHeader } from "./selection-header"
 import { SyncDialog } from "./sync-dialog"
@@ -48,6 +54,8 @@ type MailDeskProps = {
   pageResults: ThreadResults
   drafts: ThreadItem[]
   mailboxes: InboxMailbox[]
+  everyMailbox: InboxMailbox[]
+  isRelayFolder: boolean
   hasCategories: boolean
 }
 
@@ -60,6 +68,8 @@ export function MailDesk({
   pageResults,
   drafts,
   mailboxes,
+  everyMailbox,
+  isRelayFolder,
   hasCategories,
 }: MailDeskProps) {
   const t = useTranslations("inbox")
@@ -83,6 +93,10 @@ export function MailDesk({
   const listedDrafts = showsDrafts
     ? drafts.filter((item) => mentionsTerms(item, searchTerms(draft)))
     : []
+  const section = sectionOf(view)
+  const shownMailboxId = view.kind === "mailbox" ? view.id : search.mailbox
+  const taggedMailboxes =
+    mailboxes.length > 1 && !shownMailboxId ? mailboxes : []
   const isFiltered = toSearchString(search) !== "" || draft.trim() !== ""
 
   return (
@@ -99,9 +113,29 @@ export function MailDesk({
         ) : (
           <ListHeader
             title={title}
+            detail={
+              section &&
+              everyMailbox.length > 1 && (
+                <MailboxPicker
+                  section={section}
+                  selectedId={shownMailboxId}
+                  mailboxes={everyMailbox}
+                />
+              )
+            }
             canSelect={threads.length > 0}
             onSelect={selection.startSelecting}
           >
+            {isRelayFolder && (
+              <PanelButton
+                label={t("folderForm.edit")}
+                onClick={() =>
+                  openFolderDialog({ kind: "edit", folderId: view.id })
+                }
+              >
+                <FolderPenIcon />
+              </PanelButton>
+            )}
             {mailboxes.length > 0 && <SyncDialog mailboxes={mailboxes} />}
             <FilterThreadsDialog
               search={search}
@@ -139,7 +173,12 @@ export function MailDesk({
             isOutdated && "opacity-60"
           )}
         >
-          {listedDrafts.length > 0 && <DraftList drafts={listedDrafts} />}
+          {listedDrafts.length > 0 && (
+            <DraftList
+              drafts={listedDrafts}
+              taggedMailboxes={taggedMailboxes}
+            />
+          )}
           {threads.length > 0 ? (
             <ThreadList
               groups={groups}
@@ -147,6 +186,7 @@ export function MailDesk({
               hasEntrance={!isFiltered}
               reading={reading}
               selection={selection}
+              taggedMailboxes={taggedMailboxes}
             />
           ) : listedDrafts.length > 0 ? null : hasFailed ? (
             <InboxEmpty

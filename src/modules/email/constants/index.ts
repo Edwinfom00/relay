@@ -20,6 +20,8 @@ export const DRAFT_SNIPPET_MAX_LENGTH = 200
 
 export const LISTED_DRAFTS_MAX = 50
 
+export const RELAY_FOLDERS_MAX = 50
+
 export const CONTACT_MAILS_MAX = 10_000
 
 export const CONTACT_FADING_DAYS = 30

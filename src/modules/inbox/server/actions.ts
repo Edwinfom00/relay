@@ -1,14 +1,18 @@
 "use server"
 
 import { refresh } from "next/cache"
+import { redirect } from "next/navigation"
 import { after } from "next/server"
 import type { z } from "zod"
 import { errorCode } from "@/lib/error-code"
+import { MAIL_SECTION_ROUTES } from "@/lib/mail-sections"
 import { requireVerifiedSession } from "@/lib/session"
 import { getMailbox, type MailboxActor } from "@/modules/accounts/server"
 import {
   addFavoriteContact,
   checkMailboxNow,
+  createRelayFolder,
+  deleteRelayFolder,
   discardMailDraft,
   discardReplyDraft,
   findMailboxOfMail,
@@ -17,6 +21,7 @@ import {
   saveMailDraft,
   saveReplyDraft,
   sendMailboxMail,
+  updateRelayFolder,
   type ReadMarking,
   type SendRefusalReason,
 } from "@/modules/email/server"
@@ -30,6 +35,10 @@ import {
 } from "@/modules/inbox/validators/mail-draft"
 import { markReadSchema } from "@/modules/inbox/validators/mark-read"
 import { reconnectMailboxSchema } from "@/modules/inbox/validators/reconnect-mailbox"
+import {
+  deleteRelayFolderSchema,
+  saveRelayFolderSchema,
+} from "@/modules/inbox/validators/relay-folder"
 import {
   discardReplyDraftSchema,
   saveReplyDraftSchema,
@@ -370,4 +379,73 @@ export async function discardReplyDraftAction(
     console.error("[inbox] Draft was not discarded", errorCode(error))
     return { ok: false, message: INBOX_ERROR_MESSAGES.draftNotDiscarded }
   }
+}
+
+export async function saveRelayFolderAction(
+  input: unknown
+): Promise<InboxActionResult<string>> {
+  await requireVerifiedSession()
+  const parsed = saveRelayFolderSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.folderNotSaved }
+  }
+
+  const { folderId, values } = parsed.data
+  const { mailboxId, rules, ...folder } = values
+  try {
+    const { userId, workspace, mailboxes } = await getReader()
+    const isReadable = mailboxes.some(({ id }) => id === mailboxId)
+    if (!workspace || (mailboxId && !isReadable)) {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.folderNotSaved }
+    }
+
+    const actor = { userId, workspaceId: workspace.id }
+    const content = {
+      ...folder,
+      mailboxId: mailboxId || null,
+      rules: rules.filter(({ value }) => value),
+    }
+    const saved = folderId
+      ? await updateRelayFolder(actor, folderId, content)
+      : await createRelayFolder(actor, content)
+    if (saved.status !== "saved") {
+      return {
+        ok: false,
+        message:
+          saved.status === "too-many"
+            ? INBOX_ERROR_MESSAGES.foldersTooMany
+            : INBOX_ERROR_MESSAGES.folderNotSaved,
+      }
+    }
+    refresh()
+    return { ok: true, data: saved.folderId }
+  } catch (error) {
+    console.error("[inbox] Folder was not saved", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.folderNotSaved }
+  }
+}
+
+export async function deleteRelayFolderAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  const { user, session } = await requireVerifiedSession()
+  const workspaceId = session.activeOrganizationId
+  const parsed = deleteRelayFolderSchema.safeParse(input)
+  if (!parsed.success || !workspaceId) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.folderNotDeleted }
+  }
+
+  try {
+    await deleteRelayFolder(
+      { userId: user.id, workspaceId },
+      parsed.data.folderId
+    )
+  } catch (error) {
+    console.error("[inbox] Folder was not deleted", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.folderNotDeleted }
+  }
+
+  refresh()
+  if (parsed.data.isShown) redirect(MAIL_SECTION_ROUTES.inbox)
+  return { ok: true, data: undefined }
 }

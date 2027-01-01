@@ -34,7 +34,7 @@ export function AppSidebar({ shell, signOutAction }: AppSidebarProps) {
             key={shell.activeWorkspaceId}
             mailboxes={shell.mailboxes}
             folders={shell.folders}
-            counts={shell.counts}
+            mailboxCounts={shell.mailboxCounts}
           />
         </SidebarContent>
         <SidebarFooter className="shrink-0 border-t p-3">

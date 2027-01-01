@@ -717,7 +717,6 @@
     "count": "{count, plural, one {# conversation} other {# conversations}}",
     "groups": {
       "mail": "Mail",
-      "mailboxes": "Mailboxes",
       "relay": "Relay",
       "folders": "Folders",
       "manage": "Manage"
@@ -944,6 +943,18 @@
     },
     "search": {
       "label": "Search"
+    },
+    "mailboxes": {
+      "label": "Mailbox shown",
+      "every": "All mailboxes",
+      "connect": "Connect a mailbox",
+      "unread": "{count, number} unread"
+    },
+    "folders": {
+      "new": "New folder",
+      "menu": "Options for {name}",
+      "edit": "Edit folder",
+      "delete": "Delete folder"
     }
   },
   "inbox": {
@@ -1013,7 +1024,8 @@
     "folder": {
       "title": "Folder",
       "emptyTitle": "Nothing in this folder",
-      "emptyDescription": "Mail you put in this folder in your mailbox appears here."
+      "emptyDescription": "Mail you put in this folder in your mailbox appears here.",
+      "relayEmptyDescription": "Mail that meets this folder’s conditions appears here by itself."
     },
     "mailboxTitle": "Mailbox",
     "messages": "{count, plural, one {# message} other {# messages}}",
@@ -1190,7 +1202,13 @@
       "markReadFailed": "This mail could not be marked as read.",
       "reconnectFailed": "This mailbox could not be opened for approval. The person who connected it must do this.",
       "draftNotOpened": "This draft could not be opened. Try again.",
-      "favoriteNotSaved": "Your favorites could not be changed. Try again."
+      "favoriteNotSaved": "Your favorites could not be changed. Try again.",
+      "folderNameRequired": "Enter a name for the folder.",
+      "folderNameTooLong": "Use 40 characters or fewer.",
+      "folderRulesMissing": "Fill in at least one condition.",
+      "folderNotSaved": "The folder was not saved. Try again.",
+      "foldersTooMany": "You have 50 folders, which is the limit. Delete one first.",
+      "folderNotDeleted": "The folder was not deleted. Try again."
     },
     "rules": {
       "title": "Custom filters",
@@ -1327,8 +1345,54 @@
         "open": "Open",
         "back": "Back",
         "close": "Close"
-      }
-    }
+      },
+      "newFolder": "New folder"
+    },
+    "folderForm": {
+      "context": "Folders",
+      "newTitle": "New folder",
+      "editTitle": "Edit folder",
+      "description": "Choose which mail this folder collects.",
+      "close": "Close",
+      "cancel": "Cancel",
+      "create": "Create folder",
+      "creating": "Creating",
+      "save": "Save changes",
+      "saving": "Saving",
+      "saved": "Folder saved",
+      "edit": "Edit folder",
+      "fromSender": "New folder for this sender",
+      "nameLabel": "Folder name",
+      "iconLabel": "Folder icon",
+      "icons": {
+        "folder": "Folder",
+        "briefcase": "Work",
+        "receipt": "Invoices",
+        "users": "People",
+        "cart": "Shopping",
+        "plane": "Travel",
+        "graduation": "Learning",
+        "code": "Development",
+        "heart": "Favorites",
+        "home": "Home"
+      },
+      "rulesLabel": "Collect mail when",
+      "mailboxLabel": "Received in",
+      "keepsInbox": "Mail also stays in your inbox.",
+      "preview": {
+        "idle": "Add a condition to see which mail it collects.",
+        "searching": "Looking through your mail",
+        "failed": "Your mail could not be checked. You can still save this folder.",
+        "empty": "No mail matches yet. New mail that does will appear here.",
+        "found": "{count, plural, one {# conversation goes} other {# conversations go}} in this folder now",
+        "foundMore": "More than {count} conversations go in this folder now"
+      },
+      "delete": "Delete folder",
+      "deleting": "Deleting",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteDescription": "No mail is deleted. Its conversations stay in your mailboxes."
+    },
+    "inMailbox": "Received in {mailbox}"
   },
   "notifications": {
     "newMail": "{count, plural, one {# new email} other {# new emails}}",

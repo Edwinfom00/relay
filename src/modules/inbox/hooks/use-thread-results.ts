@@ -19,7 +19,10 @@ import {
   toSearchString,
   type InboxSearch,
 } from "@/modules/inbox/validators/inbox-search"
-import type { ThreadView } from "@/modules/inbox/validators/thread-view"
+import {
+  sectionOf,
+  type ThreadView,
+} from "@/modules/inbox/validators/thread-view"
 
 type UseThreadResultsOptions = {
   view: ThreadView
@@ -40,6 +43,7 @@ async function fetchThreads(
   const params = new URLSearchParams(searchString)
   params.set("kind", view.kind)
   params.set("id", view.id)
+  if (view.kind === "mailbox") params.set("section", view.section)
   const response = await fetch(`${THREADS_API_ROUTE}?${params}`, { signal })
   if (!response.ok) throw new Error(String(response.status))
   return response.json()
@@ -61,6 +65,7 @@ export function threadsQuery(
       readerKey,
       view.kind,
       view.id,
+      sectionOf(view) ?? "",
       searchString,
     ],
     queryFn: ({ signal }) => fetchThreads(view, searchString, signal),
@@ -107,6 +112,7 @@ export function useThreadResults({
   const locale = useLocale()
   const readerKey = readerKeyOf(locale, mailboxes)
   const { kind, id } = view
+  const section = sectionOf(view)
   const pageString = toSearchString(pageSearch)
   const searchString = toSearchString(search)
   const query = useQuery({
@@ -118,7 +124,7 @@ export function useThreadResults({
 
   useEffect(() => {
     const { queryKey } = threadsQuery(
-      { kind, id } as ThreadView,
+      { kind, id, section } as ThreadView,
       readerKey,
       pageString
     )
@@ -128,7 +134,7 @@ export function useThreadResults({
       predicate: (cached) => cached.queryKey.at(-1) !== pageString,
     })
     void queryClient.invalidateQueries({ queryKey: ["inbox", "conversation"] })
-  }, [queryClient, kind, id, readerKey, pageString, pageResults])
+  }, [queryClient, kind, id, section, readerKey, pageString, pageResults])
 
   const isPending =
     draft.trim() !== search.query ||

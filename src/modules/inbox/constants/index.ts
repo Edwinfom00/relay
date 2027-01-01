@@ -106,4 +106,10 @@ export const INBOX_ERROR_MESSAGES = {
   originalMissing: "errors.originalMissing",
   markReadFailed: "errors.markReadFailed",
   reconnectFailed: "errors.reconnectFailed",
+  folderNameRequired: "errors.folderNameRequired",
+  folderNameTooLong: "errors.folderNameTooLong",
+  folderRulesMissing: "errors.folderRulesMissing",
+  folderNotSaved: "errors.folderNotSaved",
+  foldersTooMany: "errors.foldersTooMany",
+  folderNotDeleted: "errors.folderNotDeleted",
 } as const

@@ -22,6 +22,7 @@ import {
 } from "@/modules/email/constants/categories"
 import { countMailDrafts } from "./mail-drafts"
 import { hasReplyDraft } from "./reply-drafts"
+import type { RelayFolder } from "./relay-folders"
 import { bundleKey } from "./thread-bundles"
 import {
   hasListedAttachment,
@@ -30,6 +31,7 @@ import {
   matchesFilters,
   type ThreadFilters,
 } from "./thread-filters"
+import { matchesRules } from "./thread-rules"
 
 function isInFolderId(folderId: string) {
   return exists(
@@ -45,12 +47,17 @@ function isInFolderId(folderId: string) {
   )
 }
 
+type ThreadSection = MailSection | "everywhere" | "received"
+
+type FolderRules = Pick<RelayFolder, "rules" | "matchesAnyRule">
+
 export type ThreadScope =
-  | { section: MailSection | "everywhere"; userId: string }
+  | { section: ThreadSection; userId: string }
   | { folderId: string }
+  | { folder: FolderRules }
 
 const SECTION_FILTERS: Record<
-  MailSection | "everywhere",
+  ThreadSection,
   ((userId: string) => SQL | undefined) | null
 > = {
   inbox: () => isInFolder(["inbox"]),
@@ -62,6 +69,24 @@ const SECTION_FILTERS: Record<
   spam: null,
   bin: null,
   everywhere: () => not(isInFolder(["drafts"])),
+  received: isReceived,
+}
+
+function isReceived() {
+  return and(
+    not(isInFolder(["drafts"])),
+    or(isInFolder(["inbox"]), not(isInFolder(["sent"])))
+  )
+}
+
+function belongsTo({ rules, matchesAnyRule }: FolderRules) {
+  return and(isReceived(), matchesRules(rules, matchesAnyRule))
+}
+
+function toScopeFilter(scope: ThreadScope) {
+  if ("folder" in scope) return belongsTo(scope.folder)
+  if ("folderId" in scope) return isInFolderId(scope.folderId)
+  return SECTION_FILTERS[scope.section]?.(scope.userId)
 }
 
 function toCategories(folderIds: string[], isImportant: boolean) {
@@ -84,10 +109,7 @@ export async function listThreads(
   filters: ThreadFilters,
   limit: number
 ) {
-  const scopeFilter =
-    "folderId" in scope
-      ? isInFolderId(scope.folderId)
-      : SECTION_FILTERS[scope.section]?.(scope.userId)
+  const scopeFilter = toScopeFilter(scope)
   if (mailboxIds.length === 0 || !scopeFilter) return []
 
   const latest = db
@@ -197,6 +219,7 @@ export async function listThreads(
       categoryFolderIds: summary.categoryFolderIds,
       mail: {
         id: mailMessage.id,
+        mailboxId: mailMessage.mailboxId,
         senderName: mailMessage.senderName,
         senderAddress: mailMessage.senderAddress,
         recipients: mailMessage.recipients,
@@ -238,9 +261,11 @@ export async function listThreads(
 }
 
 export async function countThreads(mailboxIds: string[], userId: string) {
-  if (mailboxIds.length === 0) return { inbox: 0, drafts: 0 }
+  const counts = new Map(
+    mailboxIds.map((id) => [id, { inbox: 0, drafts: 0 }])
+  )
+  if (mailboxIds.length === 0) return counts
 
-  const thread = sql`(${mailMessage.mailboxId}, ${mailMessage.providerThreadId})`
   const isUnreadInInbox = and(
     eq(mailFolder.kind, "inbox"),
     eq(mailMessage.isUnread, true)
@@ -249,12 +274,13 @@ export async function countThreads(mailboxIds: string[], userId: string) {
 
   const countedThreads = db
     .select({
+      mailboxId: mailMessage.mailboxId,
       inbox:
-        sql<number>`count(distinct ${thread}) filter (where ${isUnreadInInbox})`.mapWith(
+        sql<number>`count(distinct ${mailMessage.providerThreadId}) filter (where ${isUnreadInInbox})`.mapWith(
           Number
         ),
       drafts:
-        sql<number>`count(distinct ${thread}) filter (where ${isDrafted})`.mapWith(
+        sql<number>`count(distinct ${mailMessage.providerThreadId}) filter (where ${isDrafted})`.mapWith(
           Number
         ),
     })
@@ -270,9 +296,53 @@ export async function countThreads(mailboxIds: string[], userId: string) {
         or(isUnreadInInbox, isDrafted)
       )
     )
-  const [[counts], mailDrafts] = await Promise.all([
+    .groupBy(mailMessage.mailboxId)
+  const [counted, mailDrafts] = await Promise.all([
     countedThreads,
     countMailDrafts(userId, mailboxIds),
   ])
-  return { ...counts, drafts: counts.drafts + mailDrafts }
+  for (const { mailboxId, inbox, drafts } of counted) {
+    counts.set(mailboxId, { inbox, drafts })
+  }
+  for (const { mailboxId, total } of mailDrafts) {
+    const counted = counts.get(mailboxId)
+    if (counted) counted.drafts += total
+  }
+  return counts
+}
+
+export async function countFolderThreads(
+  mailboxIds: string[],
+  folders: RelayFolder[]
+) {
+  if (mailboxIds.length === 0 || folders.length === 0) return new Map<string, number>()
+
+  const thread = sql`(${mailMessage.mailboxId}, ${mailMessage.providerThreadId})`
+  const [counted] = await db
+    .select(
+      Object.fromEntries(
+        folders.map((folder) => {
+          const isCounted = and(
+            belongsTo(folder),
+            folder.mailboxId
+              ? eq(mailMessage.mailboxId, folder.mailboxId)
+              : undefined
+          )
+          return [
+            folder.id,
+            sql<number>`count(distinct ${thread}) filter (where ${isCounted})`.mapWith(
+              Number
+            ),
+          ]
+        })
+      )
+    )
+    .from(mailMessage)
+    .where(
+      and(
+        inArray(mailMessage.mailboxId, mailboxIds),
+        eq(mailMessage.isUnread, true)
+      )
+    )
+  return new Map<string, number>(Object.entries(counted))
 }

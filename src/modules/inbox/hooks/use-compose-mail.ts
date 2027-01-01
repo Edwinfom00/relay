@@ -11,7 +11,7 @@ import {
   useRichTextEditor,
   type RichTextValue,
 } from "@/hooks/use-rich-text-editor"
-import { mailboxRoute } from "@/lib/mail-sections"
+import { readMailRoute } from "@/lib/mail-sections"
 import type {
   InboxActionResult,
   InboxMailbox,
@@ -73,7 +73,7 @@ export function useComposeMail({
     defaultValues: {
       mailboxId:
         mailboxes.find((mailbox) => mailbox.id === draft?.mailboxId)?.id ??
-        mailboxes.find((mailbox) => mailboxRoute(mailbox.id) === pathname)
+        mailboxes.find(({ id }) => id === readMailRoute(pathname).mailboxId)
           ?.id ??
         mailboxes[0]?.id ??
         "",

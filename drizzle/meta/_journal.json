@@ -92,6 +92,13 @@
       "when": 1798794985019,
       "tag": "0012_mail_composer",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798798210554,
+      "tag": "0013_relay_folders",
+      "breakpoints": true
     }
   ]
 }

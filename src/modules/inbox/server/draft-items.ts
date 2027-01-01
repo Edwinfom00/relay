@@ -16,8 +16,9 @@ export async function toDraftItems(
     getTranslations("inbox"),
   ])
 
-  return drafts.map(({ id, to, subject, snippet, updatedAt }) => ({
+  return drafts.map(({ id, mailboxId, to, subject, snippet, updatedAt }) => ({
     id,
+    mailboxId,
     person: to[0] ?? "",
     logo: logoOf(to[0]),
     title:

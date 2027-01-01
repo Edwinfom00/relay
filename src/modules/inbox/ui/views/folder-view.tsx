@@ -20,7 +20,9 @@ export async function FolderView({ params, searchParams }: FolderViewProps) {
       page={page}
       title={page.name}
       emptyTitle={t("emptyTitle")}
-      emptyDescription={t("emptyDescription")}
+      emptyDescription={
+        page.isRelayFolder ? t("relayEmptyDescription") : t("emptyDescription")
+      }
     />
   )
 }

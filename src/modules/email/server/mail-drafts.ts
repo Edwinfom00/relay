@@ -64,6 +64,7 @@ export async function listMailDrafts(userId: string, mailboxIds: string[]) {
   return db
     .select({
       id: mailDraft.id,
+      mailboxId: mailDraft.mailboxId,
       to: mailDraft.to,
       subject: mailDraft.subject,
       snippet: mailDraft.snippet,
@@ -76,11 +77,11 @@ export async function listMailDrafts(userId: string, mailboxIds: string[]) {
 }
 
 export async function countMailDrafts(userId: string, mailboxIds: string[]) {
-  const [drafts] = await db
-    .select({ total: count() })
+  return db
+    .select({ mailboxId: mailDraft.mailboxId, total: count() })
     .from(mailDraft)
     .where(isDraftOf(userId, mailboxIds))
-  return drafts.total
+    .groupBy(mailDraft.mailboxId)
 }
 
 export async function getMailDraft(

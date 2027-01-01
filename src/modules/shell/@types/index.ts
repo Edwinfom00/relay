@@ -1,4 +1,5 @@
 import type { MailProvider } from "@/components/shared/mail-provider-icon"
+import type { FolderIcon } from "@/lib/mail-folders"
 import type { MailSection } from "@/lib/mail-sections"
 import type { ImportState } from "@/lib/sorting-line"
 import type {
@@ -34,6 +35,9 @@ export type ShellMailbox = {
 export type ShellFolder = {
   id: string
   name: string
+  mailboxId: string | null
+  icon?: FolderIcon
+  count?: number
 }
 
 export type NotificationAccess = {
@@ -54,7 +58,7 @@ export type Shell = {
   activeWorkspaceId: string
   mailboxes: ShellMailbox[]
   folders: ShellFolder[]
-  counts: SectionCounts
+  mailboxCounts: Record<string, SectionCounts>
   sync: ImportState | null
   lastMailChange: number
   copiedProviders: MailProvider[]
@@ -76,6 +80,7 @@ export type NavItem = {
   href?: string
   feature?: NavFeature
   count?: number
+  menu?: React.ReactNode
 }
 
 export type ShellErrorMessageKey =

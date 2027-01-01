@@ -16,6 +16,13 @@ export {
   saveMailDraft,
 } from "./mail-drafts"
 export { listCustomFolders } from "./folders"
+export {
+  createRelayFolder,
+  deleteRelayFolder,
+  listRelayFolders,
+  updateRelayFolder,
+  type RelayFolder,
+} from "./relay-folders"
 export { markMailRead, type ReadMarking } from "./mark-read"
 export {
   findMailboxOfMail,
@@ -25,4 +32,9 @@ export {
 } from "./send-mail"
 export { readMailContent, readMailFile } from "./mail-content"
 export { type ThreadFilters } from "./thread-filters"
-export { countThreads, listThreads, type ThreadScope } from "./threads"
+export {
+  countFolderThreads,
+  countThreads,
+  listThreads,
+  type ThreadScope,
+} from "./threads"

@@ -11,6 +11,7 @@ import type { ThreadPage } from "@/modules/inbox/server/queries"
 import {
   isInboxView,
   isOutgoingView,
+  sectionOf,
 } from "@/modules/inbox/validators/thread-view"
 import { logoOf } from "./sender-logos"
 
@@ -62,9 +63,7 @@ export async function groupThreads({
       listsOutgoing || (view.kind === "everywhere" && thread.isSent)
     const sender = senderName || senderAddress || t("unknownSender")
     const isReplyDraft =
-      view.kind === "section" &&
-      view.id === "drafts" &&
-      !thread.isProviderDraft
+      sectionOf(view) === "drafts" && !thread.isProviderDraft
     const recipient = isReplyDraft
       ? { name: senderName, address: senderAddress }
       : recipients.to[0]
@@ -78,6 +77,7 @@ export async function groupThreads({
 
     const item: ThreadItem = {
       id: thread.id,
+      mailboxId: thread.mailboxId,
       person: isOutgoing ? (names[0] ?? "") : sender,
       logo: isOutgoing
         ? logoOf(recipient?.address, recipient?.name)

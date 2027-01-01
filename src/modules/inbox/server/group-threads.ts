@@ -14,6 +14,7 @@ import {
   sectionOf,
 } from "@/modules/inbox/validators/thread-view"
 import { logoOf } from "./sender-logos"
+import { createUpcomingLabels } from "./upcoming-labels"
 
 type Formatter = Awaited<ReturnType<typeof getFormatter>>
 
@@ -35,11 +36,13 @@ export async function groupThreads({
 }: Pick<ThreadPage, "view" | "threads" | "timeZone">): Promise<ThreadGroup[]> {
   const listsOutgoing = isOutgoingView(view)
   const pinsStarred = isInboxView(view)
+  const listsSnoozed = sectionOf(view) === "snoozed"
   const [format, t] = await Promise.all([
     getFormatter(),
     getTranslations("inbox"),
   ])
   const now = new Date()
+  const upcoming = createUpcomingLabels(format, timeZone)
 
   function dayOf(date: Date) {
     return format.dateTime(date, { dateStyle: "short", timeZone })
@@ -58,7 +61,12 @@ export async function groupThreads({
   }
 
   const sorted = threads.map((thread) => {
-    const { receivedAt, recipients, senderName, senderAddress } = thread
+    const { receivedAt, recipients, senderName, senderAddress, wakesAt } =
+      thread
+    const isWaiting = !!wakesAt && wakesAt > now
+    const isWoken =
+      pinsStarred && !!wakesAt && !isWaiting && wakesAt > receivedAt
+    const listedAt = wakesAt && isWoken ? wakesAt : receivedAt
     const isOutgoing =
       listsOutgoing || (view.kind === "everywhere" && thread.isSent)
     const sender = senderName || senderAddress || t("unknownSender")
@@ -86,11 +94,22 @@ export async function groupThreads({
       subject: thread.subject || t("noSubject"),
       snippet: thread.snippet,
       messageCount: thread.messageCount,
-      receivedAt: receivedAt.toISOString(),
-      receivedLabel: toReceivedLabel(format, receivedAt, timeZone),
+      receivedAt: (listsSnoozed && wakesAt
+        ? wakesAt
+        : listedAt
+      ).toISOString(),
+      receivedLabel:
+        listsSnoozed && wakesAt
+          ? upcoming.labelOf(wakesAt)
+          : toReceivedLabel(format, listedAt, timeZone),
       isUnread: thread.isUnread && !isOutgoing,
       isStarred: thread.isStarred,
       hasAttachments: thread.hasAttachments,
+      isInInbox: thread.isInInbox,
+      snooze:
+        wakesAt && (isWaiting || isWoken)
+          ? { label: upcoming.titleOf(wakesAt), isWaiting }
+          : undefined,
       categories: thread.categories,
       bundled: thread.bundled.map((mail) => ({
         id: mail.id,
@@ -101,7 +120,13 @@ export async function groupThreads({
         isUnread: mail.isUnread,
       })),
     }
-    return { group: groupOf(receivedAt, thread.isStarred), item }
+    return {
+      group:
+        listsSnoozed && wakesAt
+          ? upcoming.groupOf(wakesAt)
+          : groupOf(listedAt, thread.isStarred),
+      item,
+    }
   })
 
   return THREAD_GROUPS.map((id) => ({

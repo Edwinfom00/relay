@@ -1,7 +1,7 @@
 import "server-only"
-import { and, asc, eq, gte, inArray, ne, sql } from "drizzle-orm"
+import { and, asc, desc, eq, exists, gte, inArray, ne, sql } from "drizzle-orm"
 import { db } from "@/db"
-import { mailMessage } from "@/db/mail-schema"
+import { mailFolder, mailMessage, mailMessageFolder } from "@/db/mail-schema"
 import { mailbox } from "@/db/mailbox-schema"
 import { errorCode } from "@/lib/error-code"
 import type { Locale } from "@/lib/i18n/config"
@@ -26,18 +26,55 @@ import {
   type Subscriber,
 } from "./push-subscriptions"
 
+type WokenThreads = {
+  userId: string
+  mailboxId: string
+  threadIds: string[]
+}
+
+type NoticeKind = "arrived" | "woken"
+
+const ANNOUNCED_FIELDS = {
+  id: mailMessage.id,
+  workspaceId: mailMessage.workspaceId,
+  provider: mailbox.provider,
+  address: mailbox.address,
+  senderName: mailMessage.senderName,
+  senderAddress: mailMessage.senderAddress,
+  subject: mailMessage.subject,
+  snippet: mailMessage.snippet,
+}
+
+function listWokenMail(mailboxId: string, threadIds: string[]) {
+  const isInInbox = exists(
+    db
+      .select({ id: mailFolder.id })
+      .from(mailMessageFolder)
+      .innerJoin(mailFolder, eq(mailFolder.id, mailMessageFolder.folderId))
+      .where(
+        and(
+          eq(mailMessageFolder.messageId, mailMessage.id),
+          eq(mailFolder.kind, "inbox")
+        )
+      )
+  )
+  return db
+    .selectDistinctOn([mailMessage.providerThreadId], ANNOUNCED_FIELDS)
+    .from(mailMessage)
+    .innerJoin(mailbox, eq(mailbox.id, mailMessage.mailboxId))
+    .where(
+      and(
+        eq(mailMessage.mailboxId, mailboxId),
+        inArray(mailMessage.providerThreadId, threadIds),
+        isInInbox
+      )
+    )
+    .orderBy(mailMessage.providerThreadId, desc(mailMessage.receivedAt))
+}
+
 function listArrivedMail(mailboxId: string, providerIds: string[]) {
   return db
-    .select({
-      id: mailMessage.id,
-      workspaceId: mailMessage.workspaceId,
-      provider: mailbox.provider,
-      address: mailbox.address,
-      senderName: mailMessage.senderName,
-      senderAddress: mailMessage.senderAddress,
-      subject: mailMessage.subject,
-      snippet: mailMessage.snippet,
-    })
+    .select(ANNOUNCED_FIELDS)
     .from(mailMessage)
     .innerJoin(mailbox, eq(mailbox.id, mailMessage.mailboxId))
     .where(
@@ -61,7 +98,11 @@ function shorten(text: string, maxLength: number) {
     : letters.join("")
 }
 
-function toArrivals(mails: ArrivedMail[], locale: Locale): MailArrival[] {
+function toArrivals(
+  mails: ArrivedMail[],
+  locale: Locale,
+  kind: NoticeKind
+): MailArrival[] {
   const t = createNotificationTranslator(locale)
 
   function senderOf({ senderName, senderAddress }: ArrivedMail) {
@@ -90,7 +131,10 @@ function toArrivals(mails: ArrivedMail[], locale: Locale): MailArrival[] {
   if (mails.length <= SEPARATE_NOTICES_MAX) {
     return mails.map((mail) =>
       toArrival(mail, {
-        title: senderOf(mail),
+        title:
+          kind === "woken"
+            ? t("reminder", { name: senderOf(mail) })
+            : senderOf(mail),
         subject: mail.subject || t("noSubject"),
         snippet: mail.snippet,
       })
@@ -103,7 +147,9 @@ function toArrivals(mails: ArrivedMail[], locale: Locale): MailArrival[] {
   const others = senders.length - named.length
   return [
     toArrival(newestFirst[0], {
-      title: t("newMail", { count: mails.length }),
+      title: t(kind === "woken" ? "wokenMail" : "newMail", {
+        count: mails.length,
+      }),
       subject: new Intl.ListFormat(locale).format(
         others > 0 ? [...named, t("others", { count: others })] : named
       ),
@@ -141,10 +187,31 @@ export async function notifyNewMail(mailboxId: string, providerIds: string[]) {
 
     await Promise.all(
       subscribers.map((subscriber) =>
-        notifySubscriber(subscriber, toArrivals(mails, subscriber.locale))
+        notifySubscriber(subscriber, toArrivals(mails, subscriber.locale, "arrived"))
       )
     )
   } catch (error) {
     console.error("[notifications] New mail was not announced", errorCode(error))
   }
+}
+
+export async function notifyWokenMail({
+  userId,
+  mailboxId,
+  threadIds,
+}: WokenThreads) {
+  if (!getPushPublicKey()) return
+  const subscribers = await listMailboxSubscribers(mailboxId, userId)
+  if (subscribers.length === 0) return
+  const mails = await listWokenMail(mailboxId, threadIds)
+  if (mails.length === 0) return
+
+  await Promise.all(
+    subscribers.map((subscriber) =>
+      notifySubscriber(
+        subscriber,
+        toArrivals(mails, subscriber.locale, "woken")
+      )
+    )
+  )
 }

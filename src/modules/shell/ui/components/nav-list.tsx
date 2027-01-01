@@ -57,6 +57,7 @@ export function NavList({
             href,
             feature,
             count = 0,
+            problem,
             menu,
           } = item
           const isActive = index === activeIndex
@@ -90,6 +91,8 @@ export function NavList({
                     key={count}
                     className={cn(
                       "app-meta top-2! right-2 text-muted-foreground peer-data-active/menu-button:font-medium motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:slide-in-from-bottom-1",
+                      problem &&
+                        "text-destructive peer-data-active/menu-button:text-destructive",
                       menu &&
                         "max-md:right-8 md:group-focus-within/menu-item:invisible md:group-hover/menu-item:invisible md:group-has-aria-expanded/menu-item:invisible"
                     )}
@@ -99,11 +102,16 @@ export function NavList({
                         ? `${DISPLAYED_COUNT_MAX}+`
                         : format.number(count)}
                     </span>
-                    <span className="sr-only">{t("count", { count })}</span>
+                    <span className="sr-only">
+                      {problem ?? t("count", { count })}
+                    </span>
                   </SidebarMenuBadge>
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1.5 right-1.5 hidden size-1.5 rounded-full bg-secondary ring-2 ring-sidebar group-data-[collapsible=icon]:block"
+                    className={cn(
+                      "pointer-events-none absolute top-1.5 right-1.5 hidden size-1.5 rounded-full bg-secondary ring-2 ring-sidebar group-data-[collapsible=icon]:block",
+                      problem && "bg-destructive"
+                    )}
                   />
                 </>
               )}

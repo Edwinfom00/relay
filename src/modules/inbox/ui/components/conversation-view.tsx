@@ -13,10 +13,12 @@ import { ConversationActions } from "./conversation-actions"
 import { ConversationHeading } from "./conversation-heading"
 import { MailMessage } from "./mail-message"
 import { ReplyZone } from "./reply-zone"
+import { SnoozeNotice } from "./snooze-notice"
 
 type ConversationViewProps = {
   thread: ThreadItem
   navigation: React.ReactNode
+  onClose: () => void
 }
 
 const LOADING_MAILS = [0, 1]
@@ -24,6 +26,7 @@ const LOADING_MAILS = [0, 1]
 export function ConversationView({
   thread,
   navigation,
+  onClose,
 }: ConversationViewProps) {
   const t = useTranslations("inbox")
   const state = useConversation(thread)
@@ -51,8 +54,13 @@ export function ConversationView({
     <>
       <header className="flex h-14 shrink-0 items-center gap-1 border-b px-3">
         {navigation}
-        <ConversationActions thread={thread} state={state} />
+        <ConversationActions
+          thread={thread}
+          state={state}
+          onSnoozed={onClose}
+        />
       </header>
+      <SnoozeNotice thread={thread} onWoken={onClose} />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <ConversationHeading
           thread={thread}

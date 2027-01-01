@@ -23,7 +23,7 @@ export type ShellUser = {
   image?: string | null
 }
 
-export type SectionCounts = Partial<Record<MailSection, number>>
+export type SectionCounts = Partial<Record<MailSection | "unsent", number>>
 
 export type ShellMailbox = {
   id: string
@@ -80,6 +80,7 @@ export type NavItem = {
   href?: string
   feature?: NavFeature
   count?: number
+  problem?: string
   menu?: React.ReactNode
 }
 

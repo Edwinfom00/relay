@@ -23,6 +23,7 @@ import {
   SourceRefusal,
 } from "@/server/providers/mailbox-source"
 import { readChanges, storeChanges } from "./changes"
+import { wakeAnsweredThreads } from "./snoozed-threads"
 
 const ALWAYS = new Date(0)
 
@@ -49,7 +50,10 @@ async function copyNewMail(due: DueMailbox, mustRenew: boolean) {
       cursor: changes.cursor,
       hasChanged,
     })
-    if (isSaved && hasChanged) await storeChanges(tx, due, changes)
+    if (isSaved && hasChanged) {
+      await storeChanges(tx, due, changes)
+      await wakeAnsweredThreads(tx, due.mailboxId, changes.arrivedIds)
+    }
     return isSaved
   })
   if (!isStored) return 0

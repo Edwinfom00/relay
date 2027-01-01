@@ -13,7 +13,7 @@ import { requireVerifiedSession } from "@/lib/session"
 import type { ImportState } from "@/lib/sorting-line"
 import { isWorkspaceAddress } from "@/lib/workspace-address"
 import { setupUrl } from "@/lib/workspace-setup"
-import { getLastMailChange } from "@/modules/accounts/server"
+import { getLastListChange } from "@/modules/email/server"
 import {
   removePushSubscription,
   savePushSubscription,
@@ -71,7 +71,7 @@ export async function readLastMailChangeAction(): Promise<number> {
     session.activeOrganizationId
   )
   if (!workspace) return 0
-  return getLastMailChange({ userId: user.id, workspaceId: workspace.id })
+  return getLastListChange({ userId: user.id, workspaceId: workspace.id })
 }
 
 export async function saveNotificationsAction(

@@ -6,6 +6,7 @@ import {
   eq,
   exists,
   inArray,
+  max,
   not,
   or,
   sql,
@@ -13,6 +14,7 @@ import {
 } from "drizzle-orm"
 import { db } from "@/db"
 import { mailFolder, mailMessage, mailMessageFolder } from "@/db/mail-schema"
+import { snoozedThread } from "@/db/snoozed-thread-schema"
 import type { MailCategory } from "@/lib/mail-categories"
 import type { MailSection } from "@/lib/mail-sections"
 import { BUNDLED_THREADS_MAX } from "@/modules/email/constants"
@@ -23,6 +25,8 @@ import {
 import { countMailDrafts } from "./mail-drafts"
 import { hasReplyDraft } from "./reply-drafts"
 import type { RelayFolder } from "./relay-folders"
+import { countScheduledMails } from "./scheduled-mails"
+import { countSnoozedThreads, isSnoozed, isSnoozeOf } from "./snoozed-threads"
 import { bundleKey } from "./thread-bundles"
 import {
   hasListedAttachment,
@@ -51,17 +55,20 @@ type ThreadSection = MailSection | "everywhere" | "received"
 
 type FolderRules = Pick<RelayFolder, "rules" | "matchesAnyRule">
 
-export type ThreadScope =
-  | { section: ThreadSection; userId: string; folders: RelayFolder[] }
+export type ThreadScope = { userId: string } & (
+  | { section: ThreadSection; folders: RelayFolder[] }
   | { folderId: string }
   | { folder: FolderRules }
+)
 
 const SECTION_FILTERS: Record<
   ThreadSection,
   ((userId: string, folders: RelayFolder[]) => SQL | undefined) | null
 > = {
-  inbox: (_userId, folders) =>
-    and(isInFolder(["inbox"]), staysInInbox(folders)),
+  inbox: (userId, folders) =>
+    and(isInFolder(["inbox"]), staysInInbox(folders), not(isSnoozed(userId))),
+  snoozed: (userId) => and(isInFolder(["inbox"]), isSnoozed(userId)),
+  scheduled: null,
   starred: () => eq(mailMessage.isStarred, true),
   drafts: (userId) => or(isInFolder(["drafts"]), hasReplyDraft(userId)),
   sent: () => isInFolder(["sent"]),
@@ -118,6 +125,14 @@ function isJoined(scope: ThreadScope) {
   )
 }
 
+function listedTime(scope: ThreadScope) {
+  const section = "section" in scope ? scope.section : undefined
+  if (section === "snoozed") return sql`${snoozedThread.wakesAt}`
+  return section === "inbox"
+    ? sql`greatest(${mailMessage.receivedAt}, ${snoozedThread.wakesAt})`
+    : sql`${mailMessage.receivedAt}`
+}
+
 export async function listThreads(
   mailboxIds: string[],
   scope: ThreadScope,
@@ -126,6 +141,7 @@ export async function listThreads(
 ) {
   const scopeFilter = toScopeFilter(scope)
   if (mailboxIds.length === 0 || !scopeFilter) return []
+  const listsSnoozed = "section" in scope && scope.section === "snoozed"
 
   const latest = db
     .selectDistinctOn([mailMessage.mailboxId, mailMessage.providerThreadId], {
@@ -135,8 +151,10 @@ export async function listThreads(
       senderAddress: mailMessage.senderAddress,
       subject: mailMessage.subject,
       receivedAt: mailMessage.receivedAt,
+      listedAt: listedTime(scope).as("listed_at"),
     })
     .from(mailMessage)
+    .leftJoin(snoozedThread, isSnoozeOf(scope.userId, mailMessage))
     .where(
       and(
         inArray(mailMessage.mailboxId, mailboxIds),
@@ -157,18 +175,23 @@ export async function listThreads(
       mailboxId: latest.mailboxId,
       providerThreadId: latest.providerThreadId,
       receivedAt: latest.receivedAt,
-      key: (isJoined(scope)
-        ? bundleKey(latest)
-        : sql<string>`${latest.providerThreadId}`
+      listedAt: latest.listedAt,
+      key: (listsSnoozed
+        ? sql<string>`${bundleKey(latest)} || ' ' || ${latest.listedAt}`
+        : isJoined(scope)
+          ? bundleKey(latest)
+          : sql<string>`${latest.providerThreadId}`
       ).as("bundle_key"),
     })
     .from(latest)
     .as("keyed")
 
-  const newest = sql`max(${keyed.receivedAt}) desc`
+  const listOrder = listsSnoozed
+    ? sql`min(${keyed.listedAt}) asc`
+    : sql`max(${keyed.listedAt}) desc`
   const bundles = db
     .select({
-      position: sql<number>`row_number() over (order by ${newest})`
+      position: sql<number>`row_number() over (order by ${listOrder})`
         .mapWith(Number)
         .as("position"),
       mailboxId: keyed.mailboxId,
@@ -183,7 +206,7 @@ export async function listThreads(
     })
     .from(keyed)
     .groupBy(keyed.mailboxId, keyed.key)
-    .orderBy(newest)
+    .orderBy(listOrder)
     .limit(limit)
     .as("bundles")
 
@@ -199,6 +222,11 @@ export async function listThreads(
       hasAttachments: sql<boolean>`bool_or(${hasListedAttachment})`.as(
         "any_attachment"
       ),
+      isInInbox:
+        sql<boolean>`coalesce(bool_or(${mailFolder.kind} = 'inbox'), false)`.as(
+          "any_inbox"
+        ),
+      wakesAt: max(snoozedThread.wakesAt).as("latest_wake"),
       isImportant:
         sql<boolean>`coalesce(bool_or(${mailFolder.kind} = 'important'), false)`.as(
           "any_important"
@@ -215,6 +243,7 @@ export async function listThreads(
       eq(mailMessageFolder.messageId, mailMessage.id)
     )
     .leftJoin(mailFolder, eq(mailFolder.id, mailMessageFolder.folderId))
+    .leftJoin(snoozedThread, isSnoozeOf(scope.userId, mailMessage))
     .where(
       and(
         eq(mailMessage.mailboxId, bundles.mailboxId),
@@ -230,6 +259,8 @@ export async function listThreads(
       isUnread: summary.isUnread,
       isStarred: summary.isStarred,
       hasAttachments: summary.hasAttachments,
+      isInInbox: summary.isInInbox,
+      wakesAt: summary.wakesAt,
       isImportant: summary.isImportant,
       categoryFolderIds: summary.categoryFolderIds,
       mail: {
@@ -269,6 +300,8 @@ export async function listThreads(
       isUnread: joined.isUnread,
       isStarred: joined.isStarred,
       hasAttachments: joined.hasAttachments,
+      isInInbox: joined.isInInbox,
+      wakesAt: joined.wakesAt,
       categories: toCategories(categoryFolderIds, isImportant),
       bundled: bundled.length > 1 ? bundled.map((row) => row.mail) : [],
     }
@@ -281,14 +314,18 @@ export async function countThreads(
   folders: RelayFolder[]
 ) {
   const counts = new Map(
-    mailboxIds.map((id) => [id, { inbox: 0, drafts: 0 }])
+    mailboxIds.map((id) => [
+      id,
+      { inbox: 0, drafts: 0, snoozed: 0, scheduled: 0, unsent: 0 },
+    ])
   )
   if (mailboxIds.length === 0) return counts
 
   const isUnreadInInbox = and(
     eq(mailFolder.kind, "inbox"),
     eq(mailMessage.isUnread, true),
-    staysInInbox(folders)
+    staysInInbox(folders),
+    not(isSnoozed(userId))
   )
   const isDrafted = or(eq(mailFolder.kind, "drafts"), hasReplyDraft(userId))
 
@@ -317,12 +354,23 @@ export async function countThreads(
       )
     )
     .groupBy(mailMessage.mailboxId)
-  const [counted, mailDrafts] = await Promise.all([
+  const [counted, mailDrafts, snoozed, scheduled] = await Promise.all([
     countedThreads,
     countMailDrafts(userId, mailboxIds),
+    countSnoozedThreads(userId, mailboxIds),
+    countScheduledMails(userId, mailboxIds),
   ])
   for (const { mailboxId, inbox, drafts } of counted) {
-    counts.set(mailboxId, { inbox, drafts })
+    Object.assign(counts.get(mailboxId) ?? {}, { inbox, drafts })
+  }
+  for (const { mailboxId, total } of snoozed) {
+    Object.assign(counts.get(mailboxId) ?? {}, { snoozed: total })
+  }
+  for (const { mailboxId, total, failed } of scheduled) {
+    Object.assign(counts.get(mailboxId) ?? {}, {
+      scheduled: total,
+      unsent: failed,
+    })
   }
   for (const { mailboxId, total } of mailDrafts) {
     const counted = counts.get(mailboxId)

@@ -1,8 +1,6 @@
 "use client"
 
-import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { Separator } from "@/components/ui/separator"
 import { useShortcuts } from "@/hooks/use-shortcuts"
 import { cn } from "@/lib/utils"
 import { READING_KEYS } from "@/modules/inbox/constants/reading"
@@ -10,7 +8,7 @@ import type { OpenThread } from "@/modules/inbox/hooks/use-open-thread"
 import { ConversationView } from "./conversation-view"
 import { LetterStack } from "./letter-stack"
 import { MailPanel, READING_PANEL_CLASS_NAME } from "./mail-panel"
-import { PanelButton } from "./panel-button"
+import { PanelNavigation } from "./panel-navigation"
 import { ShortcutList } from "./shortcut-list"
 
 type ReadingPanelProps = {
@@ -35,36 +33,13 @@ export function ReadingPanel({ reading }: ReadingPanelProps) {
         <ConversationView
           key={thread.id}
           thread={thread}
+          onClose={closeThread}
           navigation={
-            <>
-              <PanelButton
-                label={t("close")}
-                shortcut="Esc"
-                onClick={closeThread}
-              >
-                <XIcon />
-              </PanelButton>
-              <Separator
-                orientation="vertical"
-                className="mx-1.5 my-auto h-4!"
-              />
-              <PanelButton
-                label={t("previous")}
-                shortcut="K"
-                disabled={!openPrevious}
-                onClick={openPrevious}
-              >
-                <ChevronLeftIcon />
-              </PanelButton>
-              <PanelButton
-                label={t("next")}
-                shortcut="J"
-                disabled={!openNext}
-                onClick={openNext}
-              >
-                <ChevronRightIcon />
-              </PanelButton>
-            </>
+            <PanelNavigation
+              onClose={closeThread}
+              onPrevious={openPrevious}
+              onNext={openNext}
+            />
           }
         />
       ) : (

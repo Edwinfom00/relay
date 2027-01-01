@@ -11,7 +11,8 @@ import {
   useRichTextEditor,
   type RichTextValue,
 } from "@/hooks/use-rich-text-editor"
-import { readMailRoute } from "@/lib/mail-sections"
+import type { LocalMoment } from "@/lib/local-moment"
+import { MAIL_SECTION_ROUTES, readMailRoute } from "@/lib/mail-sections"
 import type {
   InboxActionResult,
   InboxMailbox,
@@ -19,11 +20,13 @@ import type {
 } from "@/modules/inbox/@types"
 import { INBOX_ERROR_MESSAGES } from "@/modules/inbox/constants"
 import { REPLY_SIZE_MAX_BYTES } from "@/modules/inbox/constants/reading"
+import { useMomentLabel } from "@/modules/inbox/hooks/use-moment-label"
 import { useReconnectMailbox } from "@/modules/inbox/hooks/use-reconnect-mailbox"
 import { useSavedDraft } from "@/modules/inbox/hooks/use-saved-draft"
 import {
   discardMailDraftAction,
   saveMailDraftAction,
+  scheduleMailAction,
   sendMailAction,
 } from "@/modules/inbox/server/actions"
 import {
@@ -58,6 +61,7 @@ export function useComposeMail({
   const t = useTranslations("inbox")
   const router = useRouter()
   const pathname = usePathname()
+  const { labelOf } = useMomentLabel()
   const isSendingRef = useRef(false)
   const [isPending, startTransition] = useTransition()
   const [formError, setFormError] = useState<SendError | null>(null)
@@ -67,6 +71,7 @@ export function useComposeMail({
   const [isPreviewing, setIsPreviewing] = useState(false)
   const [isFormatting, setIsFormatting] = useState(true)
   const [asksSubject, setAsksSubject] = useState(false)
+  const [chosenMoment, setChosenMoment] = useState<LocalMoment>()
 
   const form = useForm<ComposeMailValues>({
     resolver: zodResolver(composeMailSchema),
@@ -153,7 +158,12 @@ export function useComposeMail({
     })
   }
 
-  function send(written: ComposeMailValues, acceptsNoSubject: boolean) {
+  function send(
+    written: ComposeMailValues,
+    acceptsNoSubject: boolean,
+    moment?: LocalMoment
+  ) {
+    setChosenMoment(moment)
     if (!written.subject && !acceptsNoSubject) {
       setAsksSubject(true)
       form.setFocus("subject")
@@ -177,29 +187,48 @@ export function useComposeMail({
     const body = new FormData()
     body.set("letter", JSON.stringify(letter))
     files.forEach((file) => body.append("files", file))
+    if (moment) body.set("moment", JSON.stringify(moment))
 
     startTransition(async () => {
-      const result = await sendMailAction(body).catch(() => undefined)
+      const result = await (
+        moment ? scheduleMailAction(body) : sendMailAction(body)
+      ).catch(() => undefined)
       isSendingRef.current = false
       if (!result?.ok) {
-        const message = result?.message ?? INBOX_ERROR_MESSAGES.sendUncertain
+        const message = 
+          result?.message ??
+          (moment
+            ? INBOX_ERROR_MESSAGES.scheduleUncertain
+            : INBOX_ERROR_MESSAGES.sendUncertain)
         release()
         setFormError(message)
         if (!isMailActive(id)) toast.error(t(message))
         return
       }
       forget()
-      toast.success(t("reply.sent"))
+      if (moment) {
+        toast.success(t("schedule.done", { time: labelOf(moment) }), {
+          action: {
+            label: t("schedule.view"),
+            onClick: () => router.push(MAIL_SECTION_ROUTES.scheduled),
+          },
+        })
+      } else {
+        toast.success(t("reply.sent"))
+      }
       onSent()
     })
   }
 
-  function submit(acceptsNoSubject: boolean) {
-    return form.handleSubmit((written) => send(written, acceptsNoSubject))
+  function submit(acceptsNoSubject: boolean, moment?: LocalMoment) {
+    return form.handleSubmit((written) =>
+      send(written, acceptsNoSubject, moment)
+    )
   }
 
   return {
     isPending,
+    isScheduling: isPending && !!chosenMoment,
     formError,
     reconnect:
       formError && APPROVAL_ERRORS.includes(formError)
@@ -241,7 +270,8 @@ export function useComposeMail({
     removeFile: (removed: File) =>
       changeFiles(files.filter((file) => file !== removed)),
     onSubmit: (event?: React.BaseSyntheticEvent) => submit(false)(event),
-    sendWithoutSubject: () => submit(true)(),
+    schedule: (moment: LocalMoment) => void submit(false, moment)(),
+    sendWithoutSubject: () => submit(true, chosenMoment)(),
   }
 }
 

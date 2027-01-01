@@ -20,6 +20,14 @@ export const SECTION_ICONS: Record<MailSection, NavIcon> = {
     motion:
       "group-hover/menu-button:translate-x-0.5 group-hover/menu-button:-translate-y-0.5",
   },
+  snoozed: {
+    icon: MAIL_SECTION_ICONS.snoozed,
+    motion: "group-hover/menu-button:rotate-12",
+  },
+  scheduled: {
+    icon: MAIL_SECTION_ICONS.scheduled,
+    motion: "group-hover/menu-button:-translate-y-0.5",
+  },
   archive: {
     icon: MAIL_SECTION_ICONS.archive,
     motion: "group-hover/menu-button:translate-y-0.5",

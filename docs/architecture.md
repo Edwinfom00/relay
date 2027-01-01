@@ -13,7 +13,7 @@ The repository is a fresh Next.js 16 app with shadcn components on Base UI, two 
 Relay is one modular monolith: a single repository and codebase, deployed to two runtimes.
 
 - **Next.js** serves the web app, the REST API, the MCP endpoint and provider webhooks.
-- **Trigger.dev** runs synchronization, sending, AI processing and schedules.
+- **Trigger.dev** runs the first synchronization and AI processing. Short recurring checks, such as new mail and scheduled sending, run on timers in the app server.
 
 Both runtimes call the same business services and share one PostgreSQL database.
 
@@ -156,7 +156,7 @@ No provider offers a dependable exactly-once send. If the connection drops after
 - SMTP has no equivalent. A stable `Message-ID` header helps, but some uncertainty remains.
 - A short delay before sending provides undo.
 
-Scheduled messages are rows in PostgreSQL. The job rechecks the row when it wakes, so a cancelled or edited message is never sent because of an old job. Timezones are stored as the local time plus an IANA zone name, not only as UTC, so daylight-saving changes stay correct.
+Scheduled messages are rows in PostgreSQL. The job rechecks the row when it wakes, so a cancelled or edited message is never sent because of an old job. Timezones are stored as the local time plus an IANA zone name, not only as UTC, so daylight-saving changes stay correct. A timer in the app server sends due messages, as it does for new mail checks, so waiting costs no Trigger.dev runs. Attached files are kept in PostgreSQL until the message is sent, then deleted.
 
 ## Background work
 

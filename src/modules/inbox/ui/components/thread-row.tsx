@@ -85,7 +85,10 @@ export function ThreadRow({
           >
             {subject}
           </span>
-          {snippet && (
+          {thread.problem && (
+            <span className="text-destructive"> {thread.problem}</span>
+          )}
+          {snippet && !thread.problem && (
             <span suppressHydrationWarning className="opacity-75">
               {" "}
               {snippet}

@@ -23,12 +23,12 @@ For open items, the recommendation is a proposal. For accepted items, it is the 
 | D21 | Does the first onboarding offer organization workspaces? | Yes, creation only. Invitations come later in settings | Mailboxes belong to a workspace, and moving one later is harder than choosing first | Accepted 2026-12-31 |
 | D22 | How does an invited person join a workspace? | With an 8-digit code sent to the invited address. It works only for that address, expires after 48 hours and locks after 10 wrong tries | Only a keyed hash is stored, and accepting an invitation without the code is disabled | Accepted 2026-12-31 |
 | D23 | Can Outlook, Yahoo and IMAP mailboxes connect during onboarding? | Yes, all four connect in step 4. D4 still sets the order in which synchronization ships | Connecting is small next to synchronization, and onboarding must not turn people away | Accepted 2026-12-31 |
+| D10 | How does snooze appear in the provider? | Relay-only. The snooze menu says that the provider still shows the mail in its inbox | Gmail's API has no snooze, and moving mail to imitate one would change the user's mailbox | Accepted 2027-01-01 |
 
 ## Can wait
 
 | ID | Question | Recommendation | Needed by | Status |
 | --- | --- | --- | --- | --- |
-| D10 | How does snooze appear in the provider? | Relay-only at first, explained in the interface | M1b | Open |
 | D11 | What are the plans and AI limits? | Measure cost per mailbox in beta, then set limits | M2 | Open |
 | D12 | Which languages are supported? | Choose from the first users' mail. Affects search configuration and AI tests | M1a search, M2 | Open |
 | D13 | Are AI categories written back to the mailbox? | Off by default, opt-in per mailbox | M2 | Open |

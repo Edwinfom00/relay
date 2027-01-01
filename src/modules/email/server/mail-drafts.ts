@@ -14,7 +14,7 @@ type DraftContent = Pick<
   "mailboxId" | "to" | "cc" | "bcc" | "subject" | "html"
 >
 
-function snippetOf(html: string) {
+export function snippetOf(html: string) {
   return convert(html, {
     wordwrap: false,
     selectors: [

@@ -1,5 +1,7 @@
 import {
+  AlarmClockIcon,
   ArchiveIcon,
+  CalendarClockIcon,
   FileTextIcon,
   InboxIcon,
   OctagonAlertIcon,
@@ -15,6 +17,8 @@ export const MAIL_SECTION_ICONS: Record<MailSection, LucideIcon> = {
   starred: StarIcon,
   drafts: FileTextIcon,
   sent: SendIcon,
+  snoozed: AlarmClockIcon,
+  scheduled: CalendarClockIcon,
   archive: ArchiveIcon,
   spam: OctagonAlertIcon,
   bin: Trash2Icon,

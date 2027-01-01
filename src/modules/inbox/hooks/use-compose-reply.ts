@@ -3,12 +3,15 @@
 import { useEffect, useRef, useState, useTransition } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
+import { useRouter } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import {
   useRichTextEditor,
   type RichTextValue,
 } from "@/hooks/use-rich-text-editor"
+import type { LocalMoment } from "@/lib/local-moment"
+import { MAIL_SECTION_ROUTES } from "@/lib/mail-sections"
 import { quoteMail, replyRecipients, replySubject } from "@/lib/mail-reply"
 import type {
   InboxActionResult,
@@ -18,9 +21,13 @@ import type {
 import { INBOX_ERROR_MESSAGES } from "@/modules/inbox/constants"
 import { REPLY_SIZE_MAX_BYTES } from "@/modules/inbox/constants/reading"
 import type { ConversationEntry } from "@/modules/inbox/hooks/use-conversation"
+import { useMomentLabel } from "@/modules/inbox/hooks/use-moment-label"
 import { useReconnectMailbox } from "@/modules/inbox/hooks/use-reconnect-mailbox"
 import { useReplyDraft } from "@/modules/inbox/hooks/use-reply-draft"
-import { sendReplyAction } from "@/modules/inbox/server/actions"
+import {
+  scheduleReplyAction,
+  sendReplyAction,
+} from "@/modules/inbox/server/actions"
 import {
   composeReplySchema,
   writtenReplySchema,
@@ -51,6 +58,8 @@ export function useComposeReply({
   onSent,
 }: UseComposeReplyOptions) {
   const t = useTranslations("inbox")
+  const router = useRouter()
+  const { labelOf } = useMomentLabel()
   const isForward = mode === "forward"
   const schema = isForward ? composeReplySchema : writtenReplySchema
   const appliedModeRef = useRef(mode)
@@ -67,6 +76,7 @@ export function useComposeReply({
   const [showsCopies, setShowsCopies] = useState(false)
   const [isPreviewing, setIsPreviewing] = useState(false)
   const [isFormatting, setIsFormatting] = useState(true)
+  const [isScheduling, setIsScheduling] = useState(false)
 
   const form = useForm<ComposeReplyValues>({
     resolver: zodResolver(schema),
@@ -158,7 +168,8 @@ export function useComposeReply({
         })
       : ""
 
-  function send(written: ComposeReplyValues) {
+  function send(written: ComposeReplyValues, moment?: LocalMoment) {
+    setIsScheduling(!!moment)
     const size = [...files, ...forwardedFiles].reduce(
       (total, file) => total + file.size,
       written.html.length
@@ -182,25 +193,42 @@ export function useComposeReply({
     const body = new FormData()
     body.set("letter", JSON.stringify(reply))
     files.forEach((file) => body.append("files", file))
+    if (moment) body.set("moment", JSON.stringify(moment))
 
     startTransition(async () => {
-      const result = await sendReplyAction(body).catch(() => undefined)
+      const result = await (
+        moment ? scheduleReplyAction(body) : sendReplyAction(body)
+      ).catch(() => undefined)
       isSendingRef.current = false
       if (!result?.ok) {
-        const message = result?.message ?? INBOX_ERROR_MESSAGES.sendUncertain
+        const message = 
+          result?.message ??
+          (moment
+            ? INBOX_ERROR_MESSAGES.scheduleUncertain
+            : INBOX_ERROR_MESSAGES.sendUncertain)
         release()
         setFormError(message)
         if (!isMountedRef.current) toast.error(t(message))
         return
       }
       forget()
-      toast.success(t("reply.sent"))
+      if (moment) {
+        toast.success(t("schedule.done", { time: labelOf(moment) }), {
+          action: {
+            label: t("schedule.view"),
+            onClick: () => router.push(MAIL_SECTION_ROUTES.scheduled),
+          },
+        })
+      } else {
+        toast.success(t("reply.sent"))
+      }
       onSent()
     })
   }
 
   return {
     isPending,
+    isScheduling,
     formError,
     reconnect:
       formError && APPROVAL_ERRORS.includes(formError)
@@ -241,7 +269,9 @@ export function useComposeReply({
     removeForwardedFile: (removed: MailFile) =>
       setForwardedFiles(forwardedFiles.filter((file) => file !== removed)),
     onSubmit: (event?: React.BaseSyntheticEvent) =>
-      form.handleSubmit(send)(event),
+      form.handleSubmit((written) => send(written))(event),
+    schedule: (moment: LocalMoment) =>
+      void form.handleSubmit((written) => send(written, moment))(),
   }
 }
 

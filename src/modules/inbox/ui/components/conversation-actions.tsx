@@ -28,15 +28,18 @@ import type { ThreadItem } from "@/modules/inbox/@types"
 import type { ConversationState } from "@/modules/inbox/hooks/use-conversation"
 import { useThreadAction } from "@/modules/inbox/hooks/use-thread-action"
 import { PanelButton } from "./panel-button"
+import { SnoozeMenu } from "./snooze-menu"
 
 type ConversationActionsProps = {
   thread: ThreadItem
   state: ConversationState
+  onSnoozed: () => void
 }
 
 export function ConversationActions({
   thread,
   state,
+  onSnoozed,
 }: ConversationActionsProps) {
   const t = useTranslations("inbox")
   const announce = useThreadAction()
@@ -72,6 +75,9 @@ export function ConversationActions({
       >
         <StarIcon />
       </PanelButton>
+      {thread.isInInbox && (
+        <SnoozeMenu hasShortcut threads={[thread]} onDone={onSnoozed} />
+      )}
       <PanelButton
         label={t("reading.actions.archive")}
         onClick={() => announce("archive")}

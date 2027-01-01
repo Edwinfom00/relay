@@ -3,8 +3,10 @@
 import { refresh } from "next/cache"
 import { redirect } from "next/navigation"
 import { after } from "next/server"
+import { addDays } from "date-fns"
 import type { z } from "zod"
 import { errorCode } from "@/lib/error-code"
+import { MOMENT_DAYS_MAX, toInstant, type LocalMoment } from "@/lib/local-moment"
 import { MAIL_SECTION_ROUTES } from "@/lib/mail-sections"
 import { requireVerifiedSession } from "@/lib/session"
 import { getMailbox, type MailboxActor } from "@/modules/accounts/server"
@@ -15,18 +17,28 @@ import {
   deleteRelayFolder,
   discardMailDraft,
   discardReplyDraft,
+  discardScheduledMail,
   findMailboxOfMail,
   markMailRead,
   removeFavoriteContact,
+  rescheduleMail,
+  returnToDrafts,
   saveMailDraft,
   saveReplyDraft,
+  scheduleMail,
   sendMailboxMail,
+  sendScheduledMailNow,
+  snoozeThreads,
   updateRelayFolder,
+  wakeThreads,
   type ReadMarking,
-  type SendRefusalReason,
 } from "@/modules/email/server"
-import type { InboxActionResult, MailCheck } from "@/modules/inbox/@types"
-import { INBOX_ERROR_MESSAGES } from "@/modules/inbox/constants"
+import type {
+  InboxActionResult,
+  MailCheck,
+  ReturnedDraft,
+} from "@/modules/inbox/@types"
+import { INBOX_ERROR_MESSAGES, SEND_REFUSALS } from "@/modules/inbox/constants"
 import { sendMailSchema } from "@/modules/inbox/validators/compose-mail"
 import { favoriteContactSchema } from "@/modules/inbox/validators/favorite-contact"
 import {
@@ -34,6 +46,7 @@ import {
   saveMailDraftSchema,
 } from "@/modules/inbox/validators/mail-draft"
 import { markReadSchema } from "@/modules/inbox/validators/mark-read"
+import { momentSchema } from "@/modules/inbox/validators/moment"
 import { reconnectMailboxSchema } from "@/modules/inbox/validators/reconnect-mailbox"
 import {
   deleteRelayFolderSchema,
@@ -47,21 +60,18 @@ import {
   replyFilesSchema,
   sendReplySchema,
 } from "@/modules/inbox/validators/send-reply"
+import {
+  rescheduleMailSchema,
+  scheduledMailIdSchema,
+} from "@/modules/inbox/validators/scheduled-mail"
+import {
+  snoozeMailSchema,
+  wakeMailSchema,
+} from "@/modules/inbox/validators/snooze-mail"
 import { syncMailboxSchema } from "@/modules/inbox/validators/sync-mailbox"
 import { prepareAuthorization } from "@/modules/onboarding/server"
 import { prepareMail, prepareReply } from "./outgoing-reply"
 import { getReader } from "./queries"
-
-const SEND_REFUSALS = {
-  notAllowed: INBOX_ERROR_MESSAGES.sendNotAllowed,
-  unapproved: INBOX_ERROR_MESSAGES.sendUnapproved,
-  accessLost: INBOX_ERROR_MESSAGES.sendAccessLost,
-  throttled: INBOX_ERROR_MESSAGES.sendThrottled,
-  rejected: INBOX_ERROR_MESSAGES.sendRejected,
-  tooLarge: INBOX_ERROR_MESSAGES.sendTooLarge,
-  unavailable: INBOX_ERROR_MESSAGES.sendUnavailable,
-  uncertain: INBOX_ERROR_MESSAGES.sendUncertain,
-} as const satisfies Record<SendRefusalReason, string>
 
 function readLetter<TLetter>(input: unknown, schema: z.ZodType<TLetter>) {
   if (!(input instanceof FormData)) return undefined
@@ -74,6 +84,33 @@ function readLetter<TLetter>(input: unknown, schema: z.ZodType<TLetter>) {
   } catch {
     return undefined
   }
+}
+
+function readMoment(moment: LocalMoment) {
+  const instant = toInstant(moment)
+  const now = new Date()
+  if (instant <= now) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.momentPast } as const
+  }
+  if (instant > addDays(now, MOMENT_DAYS_MAX + 1)) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.momentTooFar } as const
+  }
+  return { ok: true, instant } as const
+}
+
+function readSchedule(input: unknown) {
+  const text = input instanceof FormData ? input.get("moment") : undefined
+  if (typeof text !== "string") return undefined
+  try {
+    return momentSchema.safeParse(JSON.parse(text)).data
+  } catch {
+    return undefined
+  }
+}
+
+async function getOwner() {
+  const { userId, mailboxes } = await getReader()
+  return { userId, mailboxIds: mailboxes.map(({ id }) => id) }
 }
 
 async function discardSentDraft(discard: () => Promise<void>) {
@@ -448,4 +485,272 @@ export async function deleteRelayFolderAction(
   refresh()
   if (parsed.data.isShown) redirect(MAIL_SECTION_ROUTES.inbox)
   return { ok: true, data: undefined }
+}
+
+export async function snoozeMailAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  await requireVerifiedSession()
+  const parsed = snoozeMailSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.snoozeFailed }
+  }
+
+  const { mails, moment } = parsed.data
+  const wake = readMoment(moment)
+  if (!wake.ok) return wake
+  try {
+    const snoozed = await snoozeThreads(await getOwner(), mails, wake.instant)
+    if (snoozed === 0) {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.snoozeOutsideInbox }
+    }
+    refresh()
+    return { ok: true, data: undefined }
+  } catch (error) {
+    console.error("[inbox] Mail was not snoozed", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.snoozeFailed }
+  }
+}
+
+export async function wakeMailAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  await requireVerifiedSession()
+  const parsed = wakeMailSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.wakeFailed }
+  }
+
+  try {
+    await wakeThreads(await getOwner(), parsed.data.mails)
+    refresh()
+    return { ok: true, data: undefined }
+  } catch (error) {
+    console.error("[inbox] Mail was not woken", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.wakeFailed }
+  }
+}
+
+function toScheduleResult(
+  result: Awaited<ReturnType<typeof scheduleMail>>
+): InboxActionResult {
+  if (result.status === "refused") {
+    return { ok: false, message: SEND_REFUSALS[result.reason] }
+  }
+  if (result.status === "too-many") {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduledTooMany }
+  }
+  refresh()
+  return { ok: true, data: undefined }
+}
+
+export async function scheduleMailAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  const { user } = await requireVerifiedSession()
+  const parsed = readLetter(input, sendMailSchema)
+  const moment = readSchedule(input)
+  if (!parsed || !moment) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduleFailed }
+  }
+
+  const departure = readMoment(moment)
+  if (!departure.ok) return departure
+  const { draftId, values } = parsed.letter
+  const { mailboxId, to, cc, bcc, subject, html } = values
+  try {
+    const prepared = await prepareMail(html, parsed.files)
+    if (prepared.status === "too-large") {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.sendTooLarge }
+    }
+    return toScheduleResult(
+      await scheduleMail(
+        user.id,
+        {
+          id: draftId,
+          mailboxId,
+          to,
+          cc,
+          bcc,
+          subject,
+          html,
+          quotesOriginal: false,
+          outgoingHtml: prepared.html,
+          attachments: prepared.attachments,
+        },
+        { ...moment, sendsAt: departure.instant }
+      )
+    )
+  } catch (error) {
+    console.error("[inbox] Mail was not scheduled", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduleFailed }
+  }
+}
+
+export async function scheduleReplyAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  const { user } = await requireVerifiedSession()
+  const parsed = readLetter(input, sendReplySchema)
+  const moment = readSchedule(input)
+  if (!parsed || !moment) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduleFailed }
+  }
+
+  const departure = readMoment(moment)
+  if (!departure.ok) return departure
+  const { letter: reply, files } = parsed
+  try {
+    const { mailboxIds } = await getOwner()
+    const mailboxId = await findMailboxOfMail(mailboxIds, reply.messageId)
+    if (!mailboxId) {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.sendNotAllowed }
+    }
+
+    const prepared = await prepareReply(mailboxIds, reply, files)
+    if (prepared.status === "original-missing") {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.originalMissing }
+    }
+    if (prepared.status === "too-large") {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.sendTooLarge }
+    }
+
+    const { to, cc, bcc, subject, html, quotesOriginal } = reply.values
+    return toScheduleResult(
+      await scheduleMail(
+        user.id,
+        {
+          id: crypto.randomUUID(),
+          mailboxId,
+          answeredId: reply.messageId,
+          mode: reply.mode,
+          to,
+          cc,
+          bcc,
+          subject,
+          html,
+          quotesOriginal,
+          outgoingHtml: prepared.html,
+          attachments: prepared.attachments,
+        },
+        { ...moment, sendsAt: departure.instant }
+      )
+    )
+  } catch (error) {
+    console.error("[inbox] Reply was not scheduled", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduleFailed }
+  }
+}
+
+export async function rescheduleMailAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  await requireVerifiedSession()
+  const parsed = rescheduleMailSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduledNotChanged }
+  }
+
+  const { id, moment } = parsed.data
+  const departure = readMoment(moment)
+  if (!departure.ok) return departure
+  try {
+    const isMoved = await rescheduleMail(await getOwner(), id, {
+      ...moment,
+      sendsAt: departure.instant,
+    })
+    refresh()
+    return isMoved
+      ? { ok: true, data: undefined }
+      : { ok: false, message: INBOX_ERROR_MESSAGES.scheduledMissing }
+  } catch (error) {
+    console.error("[inbox] Mail was not rescheduled", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduledNotChanged }
+  }
+}
+
+export async function sendScheduledMailAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  await requireVerifiedSession()
+  const parsed = scheduledMailIdSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.sendFailed }
+  }
+
+  try {
+    const { userId, mailboxIds } = await getOwner()
+    const result = await sendScheduledMailNow(
+      userId,
+      mailboxIds,
+      parsed.data.id
+    )
+    refresh()
+    if (result.status === "sent") return { ok: true, data: undefined }
+    return {
+      ok: false,
+      message:
+        result.status === "missing"
+          ? INBOX_ERROR_MESSAGES.scheduledMissing
+          : SEND_REFUSALS[result.reason],
+    }
+  } catch (error) {
+    console.error("[inbox] Scheduled mail was not sent", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.sendUncertain }
+  }
+}
+
+export async function returnToDraftsAction(
+  input: unknown
+): Promise<InboxActionResult<ReturnedDraft>> {
+  await requireVerifiedSession()
+  const parsed = scheduledMailIdSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduledNotChanged }
+  }
+
+  try {
+    const result = await returnToDrafts(await getOwner(), parsed.data.id)
+    if (result.status === "draft-exists") {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.scheduledDraftExists }
+    }
+    refresh()
+    if (result.status === "missing") {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.scheduledMissing }
+    }
+    return {
+      ok: true,
+      data:
+        result.kind === "reply"
+          ? { kind: "reply", answeredId: result.answeredId }
+          : { kind: "mail", draft: result.draft },
+    }
+  } catch (error) {
+    console.error("[inbox] Mail was not returned to drafts", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduledNotChanged }
+  }
+}
+
+export async function discardScheduledMailAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  await requireVerifiedSession()
+  const parsed = scheduledMailIdSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduledNotChanged }
+  }
+
+  try {
+    const isDiscarded = await discardScheduledMail(
+      await getOwner(),
+      parsed.data.id
+    )
+    refresh()
+    return isDiscarded
+      ? { ok: true, data: undefined }
+      : { ok: false, message: INBOX_ERROR_MESSAGES.scheduledMissing }
+  } catch (error) {
+    console.error("[inbox] Scheduled mail was not deleted", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.scheduledNotChanged }
+  }
 }

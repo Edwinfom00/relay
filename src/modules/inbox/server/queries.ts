@@ -4,7 +4,11 @@ import { subDays } from "date-fns"
 import { notFound, redirect } from "next/navigation"
 import type { Session } from "@/lib/auth"
 import { OPENED_MAIL_PARAM, openedMailUrl } from "@/lib/mail-arrival"
-import { folderRoute, type MailSection } from "@/lib/mail-sections"
+import {
+  folderRoute,
+  MAIL_SECTION_ROUTES,
+  type MailSection,
+} from "@/lib/mail-sections"
 import { requireVerifiedSession } from "@/lib/session"
 import {
   listReadableMailboxes,
@@ -12,9 +16,11 @@ import {
 } from "@/modules/accounts/server"
 import {
   findFolderOutsideInbox,
+  isMailSnoozed,
   listCustomFolders,
   listMailDrafts,
   listRelayFolders,
+  listScheduledMails,
   listThreads,
   type RelayFolder,
   type ThreadFilters,
@@ -121,8 +127,8 @@ function toScope(
   folders: RelayFolder[],
   folder?: RelayFolder
 ): ThreadScope {
-  if (folder) return { folder }
-  if (view.kind === "folder") return { folderId: view.id }
+  if (folder) return { userId, folder }
+  if (view.kind === "folder") return { userId, folderId: view.id }
   if (view.kind === "mailbox") {
     return { section: view.section, userId, folders }
   }
@@ -187,17 +193,18 @@ async function getPage(
   return page
 }
 
-async function openInFolder(
-  { mailboxes, folders }: Reader,
+async function openOutsideInbox(
+  { mailboxes, folders, userId }: Reader,
   searchParams: InboxSearchParams
 ) {
   const messageId = (await searchParams)[OPENED_MAIL_PARAM]
   if (typeof messageId !== "string") return
-  const folder = await findFolderOutsideInbox(
-    mailboxes.map(({ id }) => id),
-    folders,
-    messageId
-  )
+  const mailboxIds = mailboxes.map(({ id }) => id)
+  const [folder, isSnoozed] = await Promise.all([
+    findFolderOutsideInbox(mailboxIds, folders, messageId),
+    isMailSnoozed({ userId, mailboxIds }, messageId),
+  ])
+  if (isSnoozed) redirect(openedMailUrl(messageId, MAIL_SECTION_ROUTES.snoozed))
   if (folder) redirect(openedMailUrl(messageId, folderRoute(folder.id)))
 }
 
@@ -206,7 +213,7 @@ export async function getInbox(
   searchParams: InboxSearchParams
 ) {
   const reader = await getReader()
-  if (section === "inbox") await openInFolder(reader, searchParams)
+  if (section === "inbox") await openOutsideInbox(reader, searchParams)
   const [page, drafts] = await Promise.all([
     getPage(reader, { kind: "section", id: section }, searchParams),
     section === "drafts"
@@ -233,6 +240,19 @@ export async function getMailboxPage(
       : [],
   ])
   return { ...page, drafts }
+}
+
+export async function getScheduled(mailboxId?: string) {
+  const { userId, mailboxes, timeZone } = await getReader()
+  const shown = mailboxId
+    ? mailboxes.filter(({ id }) => id === mailboxId)
+    : mailboxes
+  if (mailboxId && shown.length === 0) notFound()
+  const mails = await listScheduledMails({
+    userId,
+    mailboxIds: shown.map(({ id }) => id),
+  })
+  return { mails, mailboxes, timeZone }
 }
 
 export async function getFolder(
@@ -275,10 +295,14 @@ export async function getFolderDialogs() {
 export async function getComposer() {
   const { user, session } = await requireVerifiedSession()
   const workspaceId = session.activeOrganizationId
-  const workspace = await getActiveWorkspace(user.id, workspaceId)
+  const [workspace, preferences] = await Promise.all([
+    getActiveWorkspace(user.id, workspaceId),
+    getPreferences(user.id),
+  ])
   if (!workspace) return undefined
   const { id, name, logo } = workspace
   return {
+    timeZone: preferences?.timeZone ?? undefined,
     workspace: { id, name, logo },
     mailboxes: await listSendableMailboxes({ userId: user.id, workspaceId: id }),
   }

@@ -6,14 +6,14 @@ import type { ThreadItem } from "@/modules/inbox/@types"
 export function useThreadSelection(threads: ThreadItem[]) {
   const [isSelecting, setIsSelecting] = useState(false)
   const [chosenIds, setChosenIds] = useState<string[]>([])
-  const selectedIds = threads
-    .map(({ id }) => id)
-    .filter((id) => chosenIds.includes(id))
+  const selectedThreads = threads.filter(({ id }) => chosenIds.includes(id))
+  const selectedIds = selectedThreads.map(({ id }) => id)
   const hasAll = threads.length > 0 && selectedIds.length === threads.length
 
   return {
     isSelecting,
     selectedIds,
+    selectedThreads,
     hasAll,
     startSelecting: () => setIsSelecting(true),
     stopSelecting: () => {

@@ -13,6 +13,7 @@ type InboxEmptyProps = {
   title: string
   description: string
   hasMailbox: boolean
+  art?: React.ReactNode
   children?: React.ReactNode
 }
 
@@ -20,6 +21,7 @@ export function InboxEmpty({
   title,
   description,
   hasMailbox,
+  art,
   children,
 }: InboxEmptyProps) {
   const t = useTranslations("inbox")
@@ -27,9 +29,13 @@ export function InboxEmpty({
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon" className="rounded-md">
-          {hasMailbox ? <MailOpenIcon /> : <MailboxIcon />}
-        </EmptyMedia>
+        {hasMailbox && art ? (
+          <EmptyMedia className="mb-4">{art}</EmptyMedia>
+        ) : (
+          <EmptyMedia variant="icon" className="rounded-md">
+            {hasMailbox ? <MailOpenIcon /> : <MailboxIcon />}
+          </EmptyMedia>
+        )}
         <EmptyTitle>{hasMailbox ? title : t("noMailboxTitle")}</EmptyTitle>
         <EmptyDescription>
           {hasMailbox ? description : t("noMailboxDescription")}

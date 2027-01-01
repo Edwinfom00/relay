@@ -739,14 +739,6 @@
       "soon": "Soon",
       "notReady": "{name}: not ready yet",
       "features": {
-        "snoozed": {
-          "label": "Snoozed",
-          "description": "You will be able to hide mail until the time you choose."
-        },
-        "scheduled": {
-          "label": "Scheduled",
-          "description": "You will be able to write now and send later."
-        },
         "needsReply": {
           "label": "Needs reply",
           "description": "Relay will point out the mail waiting for your answer."
@@ -955,7 +947,8 @@
       "menu": "Options for {name}",
       "edit": "Edit folder",
       "delete": "Delete folder"
-    }
+    },
+    "unsent": "{count, plural, one {# email was not sent} other {# emails were not sent}}"
   },
   "inbox": {
     "unread": "Unread",
@@ -1005,6 +998,16 @@
         "emptyTitle": "No sent mail",
         "emptyDescription": "Mail you send from your mailbox appears here."
       },
+      "snoozed": {
+        "title": "Snoozed",
+        "emptyTitle": "Nothing is snoozed",
+        "emptyDescription": "Snooze a conversation and it waits here, then returns to the top of your inbox."
+      },
+      "scheduled": {
+        "title": "Scheduled",
+        "emptyTitle": "Nothing is scheduled",
+        "emptyDescription": "Write an email, then choose the time next to Send. It waits here until it leaves."
+      },
       "archive": {
         "title": "Archive",
         "emptyTitle": "Nothing archived",
@@ -1053,7 +1056,11 @@
       "today": "Today",
       "yesterday": "Yesterday",
       "week": "Last 7 days",
-      "earlier": "Earlier"
+      "earlier": "Earlier",
+      "unsent": "Not sent",
+      "tomorrow": "Tomorrow",
+      "next": "Next 7 days",
+      "later": "Later"
     },
     "marks": {
       "unread": "Unread",
@@ -1174,7 +1181,8 @@
         "forward": "Forward",
         "react": "React",
         "toggleAll": "Open or close all",
-        "close": "Close"
+        "close": "Close",
+        "snooze": "Snooze"
       }
     },
     "errors": {
@@ -1208,7 +1216,18 @@
       "folderRulesMissing": "Fill in at least one condition.",
       "folderNotSaved": "The folder was not saved. Try again.",
       "foldersTooMany": "You have 50 folders, which is the limit. Delete one first.",
-      "folderNotDeleted": "The folder was not deleted. Try again."
+      "folderNotDeleted": "The folder was not deleted. Try again.",
+      "momentPast": "Choose a time in the future.",
+      "momentTooFar": "Choose a time within the next year.",
+      "snoozeFailed": "This mail could not be snoozed. Try again.",
+      "snoozeOutsideInbox": "Only mail in your inbox can be snoozed.",
+      "wakeFailed": "This mail could not be returned to your inbox. Try again.",
+      "scheduleFailed": "Your message was not scheduled. Try again.",
+      "scheduleUncertain": "Relay could not confirm the schedule. Check your scheduled mail before trying again.",
+      "scheduledTooMany": "You have 100 scheduled emails, which is the limit. Send or delete one first.",
+      "scheduledMissing": "This email is already being sent, or it is no longer scheduled.",
+      "scheduledNotChanged": "This scheduled email could not be changed. Try again.",
+      "scheduledDraftExists": "You already have another draft reply to this message. Send or discard it first."
     },
     "rules": {
       "title": "Custom filters",
@@ -1392,13 +1411,77 @@
       "deleteDescription": "No mail is deleted. Its conversations stay in your mailboxes.",
       "skipsInbox": "Keep this mail out of the inbox"
     },
-    "inMailbox": "Received in {mailbox}"
+    "inMailbox": "Received in {mailbox}",
+    "snooze": {
+      "action": "Snooze",
+      "change": "Change the snooze",
+      "title": "Snooze until",
+      "hint": "Only Relay hides it. Your mail provider still shows it in the inbox, and a new reply brings it back sooner.",
+      "wake": "Return to the inbox now",
+      "wakeShort": "Return now",
+      "waiting": "Snoozed until {time}",
+      "woken": "Back from snooze",
+      "done": "{count, plural, one {Snoozed until {time}} other {# conversations snoozed until {time}}}",
+      "undo": "Undo",
+      "wokenDone": "Back in your inbox"
+    },
+    "schedule": {
+      "action": "Choose when to send",
+      "title": "Send later",
+      "hint": "Relay sends it for you, even when this page is closed.",
+      "scheduling": "Scheduling",
+      "done": "Leaves {time}",
+      "view": "View",
+      "mail": "Scheduled email",
+      "leaves": "Leaves {time}",
+      "zone": "{city} time",
+      "waiting": "Leaves {relative}",
+      "sending": "Being sent now",
+      "retrying": "Your mail provider did not answer. Relay tries again within a few minutes.",
+      "failed": "This email was not sent",
+      "uncertain": "This email may already have been sent",
+      "sendNow": "Send now",
+      "sendingNow": "Sending",
+      "reschedule": "Change the time",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteTitle": "Delete this scheduled email?",
+      "deleteDescription": "It will not be sent, and its text is not kept.",
+      "editTitle": "Edit without the attached files?",
+      "editDescription": "The email returns to your drafts and is no longer scheduled. Drafts do not keep files, so you need to attach them again.",
+      "cancel": "Cancel",
+      "deleted": "Scheduled email deleted",
+      "moved": "Now leaves {time}",
+      "returned": "Back in your drafts, no longer scheduled",
+      "chooseTitle": "Choose an email",
+      "chooseDescription": "See what leaves next, change its time or send it now.",
+      "loadFailed": "The text could not be loaded."
+    },
+    "moment": {
+      "presets": {
+        "laterToday": "Later today",
+        "evening": "This evening",
+        "tomorrow": "Tomorrow morning",
+        "tomorrowAfternoon": "Tomorrow afternoon",
+        "weekend": "This weekend",
+        "monday": "Monday morning"
+      },
+      "custom": "Choose a date and time",
+      "back": "Back to suggestions",
+      "time": "Time",
+      "confirm": {
+        "snooze": "Snooze",
+        "send": "Schedule"
+      }
+    }
   },
   "notifications": {
     "newMail": "{count, plural, one {# new email} other {# new emails}}",
     "unknownSender": "Unknown sender",
     "noSubject": "(no subject)",
-    "others": "{count, plural, one {# other} other {# others}}"
+    "others": "{count, plural, one {# other} other {# others}}",
+    "reminder": "Reminder: {name}",
+    "wokenMail": "{count, plural, one {# email is back from snooze} other {# emails are back from snooze}}"
   },
   "emails": {
     "shared": {

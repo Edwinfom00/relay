@@ -45,6 +45,7 @@ export async function ThreadPage({
       everyMailbox={everyMailbox}
       isRelayFolder={isRelayFolder}
       hasCategories={isInboxView(view)}
+      timeZone={timeZone}
     />
   )
 }

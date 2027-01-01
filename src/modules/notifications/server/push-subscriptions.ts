@@ -49,7 +49,7 @@ export async function forgetEndpoint(endpoint: string) {
     .where(eq(pushSubscription.endpoint, endpoint))
 }
 
-export async function listMailboxSubscribers(mailboxId: string) {
+export async function listMailboxSubscribers(mailboxId: string, userId?: string) {
   return db
     .select({
       endpoint: pushSubscription.endpoint,
@@ -75,6 +75,7 @@ export async function listMailboxSubscribers(mailboxId: string) {
       and(
         eq(mailboxPermission.mailboxId, mailboxId),
         eq(mailboxPermission.action, "read"),
+        userId ? eq(mailboxPermission.userId, userId) : undefined,
         gt(session.expiresAt, new Date())
       )
     )

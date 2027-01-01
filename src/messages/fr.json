@@ -739,14 +739,6 @@
       "soon": "Bientôt",
       "notReady": "{name} : pas encore prêt",
       "features": {
-        "snoozed": {
-          "label": "En pause",
-          "description": "Vous pourrez masquer un e-mail jusqu’au moment de votre choix."
-        },
-        "scheduled": {
-          "label": "Programmés",
-          "description": "Vous pourrez écrire maintenant et envoyer plus tard."
-        },
         "needsReply": {
           "label": "À répondre",
           "description": "Relay vous montrera les e-mails qui attendent votre réponse."
@@ -955,7 +947,8 @@
       "menu": "Options de {name}",
       "edit": "Modifier le dossier",
       "delete": "Supprimer le dossier"
-    }
+    },
+    "unsent": "{count, plural, one {# e-mail n’a pas été envoyé} other {# e-mails n’ont pas été envoyés}}"
   },
   "inbox": {
     "unread": "Non lu",
@@ -1005,6 +998,16 @@
         "emptyTitle": "Aucun e-mail envoyé",
         "emptyDescription": "Les e-mails envoyés depuis votre boîte apparaissent ici."
       },
+      "snoozed": {
+        "title": "En pause",
+        "emptyTitle": "Rien en pause",
+        "emptyDescription": "Mettez une conversation en pause : elle attend ici, puis revient en haut de votre boîte."
+      },
+      "scheduled": {
+        "title": "Programmés",
+        "emptyTitle": "Aucun envoi programmé",
+        "emptyDescription": "Écrivez un e-mail, puis choisissez l’heure à côté d’Envoyer. Il attend ici jusqu’à son départ."
+      },
       "archive": {
         "title": "Archives",
         "emptyTitle": "Aucun e-mail archivé",
@@ -1053,7 +1056,11 @@
       "today": "Aujourd’hui",
       "yesterday": "Hier",
       "week": "7 derniers jours",
-      "earlier": "Plus anciens"
+      "earlier": "Plus anciens",
+      "unsent": "Non envoyés",
+      "tomorrow": "Demain",
+      "next": "7 prochains jours",
+      "later": "Plus tard"
     },
     "marks": {
       "unread": "Non lus",
@@ -1174,7 +1181,8 @@
         "forward": "Transférer",
         "react": "Réagir",
         "toggleAll": "Tout ouvrir ou fermer",
-        "close": "Fermer"
+        "close": "Fermer",
+        "snooze": "Mettre en pause"
       }
     },
     "errors": {
@@ -1208,7 +1216,18 @@
       "folderRulesMissing": "Remplissez au moins une condition.",
       "folderNotSaved": "Le dossier n’a pas été enregistré. Réessayez.",
       "foldersTooMany": "Vous avez 50 dossiers, le maximum. Supprimez-en un d’abord.",
-      "folderNotDeleted": "Le dossier n’a pas été supprimé. Réessayez."
+      "folderNotDeleted": "Le dossier n’a pas été supprimé. Réessayez.",
+      "momentPast": "Choisissez une heure à venir.",
+      "momentTooFar": "Choisissez une date dans l’année qui vient.",
+      "snoozeFailed": "Cet e-mail n’a pas pu être mis en pause. Réessayez.",
+      "snoozeOutsideInbox": "Seuls les e-mails de votre boîte de réception peuvent être mis en pause.",
+      "wakeFailed": "Cet e-mail n’a pas pu revenir dans votre boîte. Réessayez.",
+      "scheduleFailed": "Votre message n’a pas été programmé. Réessayez.",
+      "scheduleUncertain": "Relay n’a pas pu confirmer la programmation. Vérifiez vos envois programmés avant de réessayer.",
+      "scheduledTooMany": "Vous avez 100 e-mails programmés, le maximum. Envoyez-en ou supprimez-en un d’abord.",
+      "scheduledMissing": "Cet e-mail est déjà en cours d’envoi, ou n’est plus programmé.",
+      "scheduledNotChanged": "Cet e-mail programmé n’a pas pu être modifié. Réessayez.",
+      "scheduledDraftExists": "Vous avez déjà un autre brouillon de réponse à ce message. Envoyez-le ou supprimez-le d’abord."
     },
     "rules": {
       "title": "Filtres personnalisés",
@@ -1392,13 +1411,77 @@
       "deleteDescription": "Aucun e-mail n’est supprimé. Les conversations restent dans vos boîtes.",
       "skipsInbox": "Retirer ces e-mails de la boîte de réception"
     },
-    "inMailbox": "Reçu dans {mailbox}"
+    "inMailbox": "Reçu dans {mailbox}",
+    "snooze": {
+      "action": "Mettre en pause",
+      "change": "Modifier la pause",
+      "title": "Mettre en pause jusqu’à",
+      "hint": "Seul Relay le masque. Votre messagerie l’affiche toujours dans la boîte de réception, et une nouvelle réponse le fait revenir plus tôt.",
+      "wake": "Remettre dans la boîte maintenant",
+      "wakeShort": "Remettre maintenant",
+      "waiting": "En pause jusqu’au {time}",
+      "woken": "De retour de pause",
+      "done": "{count, plural, one {En pause jusqu’au {time}} other {# conversations en pause jusqu’au {time}}}",
+      "undo": "Annuler",
+      "wokenDone": "De retour dans votre boîte"
+    },
+    "schedule": {
+      "action": "Choisir l’heure d’envoi",
+      "title": "Envoyer plus tard",
+      "hint": "Relay l’envoie pour vous, même si cette page est fermée.",
+      "scheduling": "Programmation",
+      "done": "Départ {time}",
+      "view": "Voir",
+      "mail": "E-mail programmé",
+      "leaves": "Départ {time}",
+      "zone": "heure de {city}",
+      "waiting": "Départ {relative}",
+      "sending": "Envoi en cours",
+      "retrying": "Votre messagerie n’a pas répondu. Relay réessaie dans quelques minutes.",
+      "failed": "Cet e-mail n’a pas été envoyé",
+      "uncertain": "Cet e-mail est peut-être déjà parti",
+      "sendNow": "Envoyer maintenant",
+      "sendingNow": "Envoi",
+      "reschedule": "Changer l’heure",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteTitle": "Supprimer cet e-mail programmé ?",
+      "deleteDescription": "Il ne sera pas envoyé et son texte ne sera pas conservé.",
+      "editTitle": "Modifier sans les fichiers joints ?",
+      "editDescription": "L’e-mail revient dans vos brouillons et n’est plus programmé. Les brouillons ne conservent pas les fichiers : vous devrez les joindre à nouveau.",
+      "cancel": "Annuler",
+      "deleted": "E-mail programmé supprimé",
+      "moved": "Nouveau départ {time}",
+      "returned": "De retour dans vos brouillons, l’envoi est annulé",
+      "chooseTitle": "Choisissez un e-mail",
+      "chooseDescription": "Voyez ce qui part ensuite, changez l’heure ou envoyez maintenant.",
+      "loadFailed": "Le texte n’a pas pu être chargé."
+    },
+    "moment": {
+      "presets": {
+        "laterToday": "Plus tard aujourd’hui",
+        "evening": "Ce soir",
+        "tomorrow": "Demain matin",
+        "tomorrowAfternoon": "Demain après-midi",
+        "weekend": "Ce week-end",
+        "monday": "Lundi matin"
+      },
+      "custom": "Choisir une date et une heure",
+      "back": "Retour aux suggestions",
+      "time": "Heure",
+      "confirm": {
+        "snooze": "Mettre en pause",
+        "send": "Programmer"
+      }
+    }
   },
   "notifications": {
     "newMail": "{count, plural, one {# nouvel e-mail} other {# nouveaux e-mails}}",
     "unknownSender": "Expéditeur inconnu",
     "noSubject": "(sans objet)",
-    "others": "{count, plural, one {# autre} other {# autres}}"
+    "others": "{count, plural, one {# autre} other {# autres}}",
+    "reminder": "Rappel : {name}",
+    "wokenMail": "{count, plural, one {# e-mail de retour de pause} other {# e-mails de retour de pause}}"
   },
   "emails": {
     "shared": {

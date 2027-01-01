@@ -58,6 +58,7 @@ export const READING_KEYS = {
   replyAll: "a",
   forward: "f",
   react: "e",
+  snooze: "s",
   toggleAll: "o",
   close: "escape",
 } as const
@@ -69,6 +70,7 @@ export const SHORTCUT_NAMES = [
   "replyAll",
   "forward",
   "react",
+  "snooze",
   "toggleAll",
   "close",
 ] as const
@@ -78,4 +80,5 @@ export const COMPOSER_KEYS = {
   emoji: "j",
   attach: "a",
   preview: "p",
+  schedule: "l",
 } as const

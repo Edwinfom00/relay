@@ -39,6 +39,8 @@ export function ComposeReplyForm({
   onFold,
   onDiscard,
   isPending,
+  isScheduling,
+  schedule,
   formError,
   reconnect,
   isReconnecting,
@@ -151,6 +153,8 @@ export function ComposeReplyForm({
       />
       <ReplyDock
         isPending={isPending}
+        isScheduling={isScheduling}
+        schedule={schedule}
         editor={editor}
         insertText={insertText}
         isReady={isReady}

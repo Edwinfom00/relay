@@ -31,6 +31,7 @@ export async function toDraftItems(
     isUnread: false,
     isStarred: false,
     hasAttachments: false,
+    isInInbox: false,
     categories: [],
     bundled: [],
   }))

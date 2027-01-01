@@ -1,4 +1,5 @@
 import { MAIL_CATEGORIES } from "@/lib/mail-categories"
+import type { SendRefusalReason } from "@/modules/email/@types"
 import type { ThreadMark, ThreadPeriod } from "@/modules/inbox/@types"
 
 export const INBOX_THREADS_MAX = 50
@@ -69,11 +70,15 @@ export const RULE_VALUE_MAX_LENGTH = 100
 export const RULE_MATCHES = ["all", "any"] as const
 
 export const THREAD_GROUPS = [
+  "unsent",
   "starred",
   "today",
   "yesterday",
   "week",
   "earlier",
+  "tomorrow",
+  "next",
+  "later",
 ] as const
 
 export const BULK_ACTIONS = ["read", "archive", "delete"] as const
@@ -112,4 +117,26 @@ export const INBOX_ERROR_MESSAGES = {
   folderNotSaved: "errors.folderNotSaved",
   foldersTooMany: "errors.foldersTooMany",
   folderNotDeleted: "errors.folderNotDeleted",
+  momentPast: "errors.momentPast",
+  momentTooFar: "errors.momentTooFar",
+  snoozeFailed: "errors.snoozeFailed",
+  snoozeOutsideInbox: "errors.snoozeOutsideInbox",
+  wakeFailed: "errors.wakeFailed",
+  scheduleFailed: "errors.scheduleFailed",
+  scheduleUncertain: "errors.scheduleUncertain",
+  scheduledTooMany: "errors.scheduledTooMany",
+  scheduledMissing: "errors.scheduledMissing",
+  scheduledNotChanged: "errors.scheduledNotChanged",
+  scheduledDraftExists: "errors.scheduledDraftExists",
 } as const
+
+export const SEND_REFUSALS = {
+  notAllowed: INBOX_ERROR_MESSAGES.sendNotAllowed,
+  unapproved: INBOX_ERROR_MESSAGES.sendUnapproved,
+  accessLost: INBOX_ERROR_MESSAGES.sendAccessLost,
+  throttled: INBOX_ERROR_MESSAGES.sendThrottled,
+  rejected: INBOX_ERROR_MESSAGES.sendRejected,
+  tooLarge: INBOX_ERROR_MESSAGES.sendTooLarge,
+  unavailable: INBOX_ERROR_MESSAGES.sendUnavailable,
+  uncertain: INBOX_ERROR_MESSAGES.sendUncertain,
+} as const satisfies Record<SendRefusalReason, string>

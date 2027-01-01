@@ -8,6 +8,7 @@ import { BULK_ACTIONS } from "@/modules/inbox/constants"
 import { BULK_ACTION_ICONS } from "@/modules/inbox/constants/icons"
 import type { ThreadSelection } from "@/modules/inbox/hooks/use-thread-selection"
 import { PanelButton } from "./panel-button"
+import { SnoozeMenu } from "./snooze-menu"
 
 type SelectionHeaderProps = {
   selection: ThreadSelection
@@ -15,7 +16,7 @@ type SelectionHeaderProps = {
 
 export function SelectionHeader({ selection }: SelectionHeaderProps) {
   const t = useTranslations("inbox.selection")
-  const { selectedIds, hasAll, toggleAll, stopSelecting } = selection
+  const { selectedIds, selectedThreads, hasAll, toggleAll, stopSelecting } = selection
   const count = selectedIds.length
 
   return (
@@ -32,6 +33,10 @@ export function SelectionHeader({ selection }: SelectionHeaderProps) {
           {t("count", { count })}
         </span>
       </label>
+      <SnoozeMenu
+        threads={selectedThreads.filter(({ isInInbox }) => isInInbox)}
+        onDone={stopSelecting}
+      />
       {BULK_ACTIONS.map((action) => {
         const Icon = BULK_ACTION_ICONS[action]
         return (

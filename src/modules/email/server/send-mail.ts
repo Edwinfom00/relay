@@ -7,10 +7,10 @@ import {
   markAccessLost,
   openMailActions,
 } from "@/modules/accounts/server"
+import type { SendRefusalReason } from "@/modules/email/@types"
 import {
   deliverMail,
   DeliveryRefusal,
-  type DeliveryRefusalReason,
   type OutgoingMail,
 } from "@/server/providers/mailbox-delivery"
 
@@ -23,12 +23,6 @@ export type MailToSend = Omit<OutgoingMail, "from" | "answered"> & {
   mailboxId: string
   answeredId?: string
 }
-
-export type SendRefusalReason =
-  | Exclude<DeliveryRefusalReason, "unauthorized">
-  | "notAllowed"
-  | "unapproved"
-  | "accessLost"
 
 type SendResult =
   | { status: "sent" }
@@ -107,6 +101,22 @@ export async function sendMailboxMail(
   }
 
   return attempt(false)
+}
+
+export async function checkSending(userId: string, mailboxId: string) {
+  const mailbox = await findPermittedMailbox(userId, mailboxId, "send")
+  if (!mailbox) return { status: "refused", reason: "notAllowed" } as const
+
+  const { provider, workspaceId } = mailbox
+  const opened = await openMailActions({ mailboxId, provider })
+  if (opened.status === "unapproved") {
+    return { status: "refused", reason: "unapproved" } as const
+  }
+  if (opened.status === "lost") {
+    await markAccessLost(mailboxId)
+    return { status: "refused", reason: "accessLost" } as const
+  }
+  return { status: "allowed", workspaceId } as const
 }
 
 export async function findMailboxOfMail(

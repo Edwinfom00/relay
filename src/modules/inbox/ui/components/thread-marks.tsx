@@ -1,4 +1,9 @@
-import { PaperclipIcon, StarIcon } from "lucide-react"
+import {
+  AlarmClockCheckIcon,
+  AlarmClockIcon,
+  PaperclipIcon,
+  StarIcon,
+} from "lucide-react"
 import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import type { ThreadItem } from "@/modules/inbox/@types"
@@ -10,10 +15,25 @@ type ThreadMarksProps = {
 
 export function ThreadMarks({ thread }: ThreadMarksProps) {
   const t = useTranslations("inbox")
-  const { hasAttachments, isStarred, categories } = thread
+  const { hasAttachments, isStarred, categories, snooze } = thread
+  const SnoozeIcon = snooze?.isWaiting ? AlarmClockIcon : AlarmClockCheckIcon
+  const snoozeLabel =
+    snooze &&
+    (snooze.isWaiting
+      ? t("snooze.waiting", { time: snooze.label })
+      : t("snooze.woken"))
 
   return (
     <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground [&_svg]:size-3.5">
+      {snoozeLabel && (
+        <span
+          title={snoozeLabel}
+          className="text-secondary dark:text-foreground"
+        >
+          <SnoozeIcon aria-hidden="true" />
+          <span className="sr-only">{snoozeLabel}</span>
+        </span>
+      )}
       {hasAttachments && (
         <span title={t("marks.attachments")}>
           <PaperclipIcon aria-hidden="true" />

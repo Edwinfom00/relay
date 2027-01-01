@@ -2,13 +2,11 @@ import "server-only"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { requireVerifiedSession } from "@/lib/session"
-import {
-  getLastMailChange,
-  listReadableMailboxes,
-} from "@/modules/accounts/server"
+import { listReadableMailboxes } from "@/modules/accounts/server"
 import {
   countFolderThreads,
   countThreads,
+  getLastListChange,
   listCustomFolders,
   listRelayFolders,
 } from "@/modules/email/server"
@@ -36,7 +34,7 @@ export async function getShell(): Promise<Shell> {
 
   const actor = { userId: user.id, workspaceId: active.id }
   const [lastMailChange, mailboxes, relayFolders] = await Promise.all([
-    getLastMailChange(actor),
+    getLastListChange(actor),
     listReadableMailboxes(actor),
     listRelayFolders(actor),
   ])

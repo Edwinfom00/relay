@@ -2,6 +2,7 @@ import type { MailProvider } from "@/components/shared/mail-provider-icon"
 import type { MailCategory } from "@/lib/mail-categories"
 import type { FolderIcon } from "@/lib/mail-folders"
 import type { MailCheckOutcome } from "@/modules/accounts/constants"
+import type { ScheduleStatus } from "@/modules/email/constants/scheduling"
 import type {
   BULK_ACTIONS,
   INBOX_CATEGORIES,
@@ -67,6 +68,11 @@ export type BundledMail = {
 
 export type SenderLogo = { kind: "relay" } | { kind: "image"; src: string }
 
+export type ThreadSnooze = {
+  label: string
+  isWaiting: boolean
+}
+
 export type ThreadItem = {
   id: string
   mailboxId: string
@@ -81,6 +87,9 @@ export type ThreadItem = {
   isUnread: boolean
   isStarred: boolean
   hasAttachments: boolean
+  isInInbox: boolean
+  snooze?: ThreadSnooze
+  problem?: string
   categories: MailCategory[]
   bundled: BundledMail[]
 }
@@ -166,6 +175,40 @@ export type PostmarkDate = {
   month: string
   year: string
 }
+
+export type ScheduledItem = Pick<
+  ThreadItem,
+  "id" | "mailboxId" | "person" | "logo" | "title" | "subject" | "snippet"
+> & {
+  to: string[]
+  cc: string[]
+  bcc: string[]
+  files: { name: string; size: number }[]
+  sendsAt: string
+  sendsLabel: string
+  sendsTitle: string
+  zoneCity: string
+  postmark: PostmarkDate
+  status: ScheduleStatus
+  isRetrying: boolean
+  isAnswer: boolean
+  failure: InboxErrorMessageKey | null
+  savedAt: string
+}
+
+export type ScheduledGroup = {
+  id: ThreadGroupId
+  mails: ScheduledItem[]
+}
+
+export type ScheduledLetter = {
+  html: string
+  isDesigned: boolean
+}
+
+export type ReturnedDraft =
+  | { kind: "mail"; draft: MailDraft }
+  | { kind: "reply"; answeredId: string }
 
 export type Conversation = {
   workspace?: WorkspaceStamp

@@ -15,6 +15,24 @@ export {
   listMailDrafts,
   saveMailDraft,
 } from "./mail-drafts"
+export {
+  discardScheduledMail,
+  isRetrying,
+  listScheduledMails,
+  readScheduledLetter,
+  rescheduleMail,
+  returnToDrafts,
+  scheduleMail,
+  type ListedScheduledMail,
+} from "./scheduled-mails"
+export { sendDueMails, sendScheduledMailNow } from "./scheduled-delivery"
+export {
+  announceWokenThreads,
+  isMailSnoozed,
+  snoozeThreads,
+  wakeThreads,
+} from "./snoozed-threads"
+export { getLastListChange } from "./list-changes"
 export { listCustomFolders } from "./folders"
 export {
   createRelayFolder,
@@ -28,8 +46,8 @@ export {
   findMailboxOfMail,
   sendMailboxMail,
   type MailToSend,
-  type SendRefusalReason,
 } from "./send-mail"
+export { type SendRefusalReason } from "@/modules/email/@types"
 export { readMailContent, readMailFile } from "./mail-content"
 export { type ThreadFilters } from "./thread-filters"
 export {

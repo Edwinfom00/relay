@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import {
+  CalendarClockIcon,
   EyeIcon,
   PaperclipIcon,
   PencilIcon,
@@ -24,12 +25,15 @@ import { cn } from "@/lib/utils"
 import { COMPOSER_KEYS } from "@/modules/inbox/constants/reading"
 import type { ComposeReplyControls } from "@/modules/inbox/hooks/use-compose-reply"
 import { PanelButton } from "./panel-button"
+import { SendLaterMenu } from "./send-later-menu"
 
 type ReplyDockProps = Pick<
   ComposeReplyControls,
   | "editor"
   | "insertText"
   | "isPending"
+  | "isScheduling"
+  | "schedule"
   | "isReady"
   | "isPreviewing"
   | "isFormatting"
@@ -48,6 +52,8 @@ export function ReplyDock({
   editor,
   insertText,
   isPending,
+  isScheduling,
+  schedule,
   isReady,
   isPreviewing,
   isFormatting,
@@ -58,10 +64,14 @@ export function ReplyDock({
   onDiscard,
 }: ReplyDockProps) {
   const t = useTranslations("inbox.reply")
+  const tSchedule = useTranslations("inbox.schedule")
   const dockRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [choosesEmoji, setChoosesEmoji] = useState(false)
+  const [choosesTime, setChoosesTime] = useState(false)
   const hasDraftProblem = draftStatus === "failed" || draftStatus === "tooLarge"
+
+  const variant = isReady ? "secondary" : "default"
 
   const runKey = useEffectEvent((event: KeyboardEvent) => {
     const form = dockRef.current?.closest("form")
@@ -77,6 +87,7 @@ export function ReplyDock({
         : () => setChoosesEmoji(true),
       [COMPOSER_KEYS.attach]: () => fileInputRef.current?.click(),
       [COMPOSER_KEYS.preview]: togglePreview,
+      [COMPOSER_KEYS.schedule]: () => setChoosesTime(true),
     }[pressed]
     if (!run) return
     event.preventDefault()
@@ -175,23 +186,47 @@ export function ReplyDock({
         >
           <Trash2Icon />
         </PanelButton>
-        <Button
-          type="submit"
-          size="lg"
-          variant={isReady ? "secondary" : "default"}
-          disabled={isPending}
-          className="ml-1 gap-2 rounded-md px-3.5"
-        >
-          {isPending && <Spinner data-icon="inline-start" />}
-          {isPending ? t("sending") : t("send")}
-          <Kbd className="bg-transparent px-0 text-current opacity-70 @max-md:hidden">
-            {t("shortcut")}
-          </Kbd>
-          <SendHorizontalIcon
-            data-icon="inline-end"
-            className="motion-safe:transition-transform motion-safe:group-hover/button:translate-x-0.5"
-          />
-        </Button>
+        <div className="ml-1 flex">
+          <Button
+            type="submit"
+            size="lg"
+            variant={variant}
+            disabled={isPending}
+            className="gap-2 rounded-md rounded-r-none px-3.5"
+          >
+            {isPending && <Spinner data-icon="inline-start" />}
+            {isPending
+              ? isScheduling
+                ? tSchedule("scheduling")
+                : t("sending")
+              : t("send")}
+            <Kbd className="bg-transparent px-0 text-current opacity-70 @max-md:hidden">
+              {t("shortcut")}
+            </Kbd>
+            <SendHorizontalIcon
+              data-icon="inline-end"
+              className="motion-safe:transition-transform motion-safe:group-hover/button:translate-x-0.5"
+            />
+          </Button>
+          <SendLaterMenu
+            side="top"
+            isOpen={choosesTime}
+            onOpenChange={setChoosesTime}
+            onPick={schedule}
+            trigger={
+              <Button
+                size="icon-lg"
+                variant={variant}
+                disabled={isPending}
+                aria-label={tSchedule("action")}
+                title={`${tSchedule("action")} (${t("dockShortcut", { key: COMPOSER_KEYS.schedule.toUpperCase() })})`}
+                className="ml-px rounded-md rounded-l-none"
+              />
+            }
+          >
+            <CalendarClockIcon className="motion-safe:transition-transform motion-safe:group-hover/button:rotate-6" />
+          </SendLaterMenu>
+        </div>
       </div>
     </div>
   )

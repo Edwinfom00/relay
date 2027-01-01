@@ -38,6 +38,8 @@ export function ComposeMailForm({
   onClose,
   onDiscard,
   isPending,
+  isScheduling,
+  schedule,
   formError,
   reconnect,
   isReconnecting,
@@ -166,6 +168,8 @@ export function ComposeMailForm({
       )}
       <ReplyDock
         isPending={isPending}
+        isScheduling={isScheduling}
+        schedule={schedule}
         editor={editor}
         insertText={insertText}
         isReady={isReady}

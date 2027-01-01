@@ -11,7 +11,6 @@ import {
 } from "@/lib/mail-sections"
 import type { NavFeature, NavItem, Shell } from "@/modules/shell/@types"
 import {
-  MAIL_FEATURES,
   MANAGE_SECTIONS,
   PRIMARY_SECTIONS,
   RELAY_FEATURES,
@@ -65,12 +64,14 @@ export function ShellNav({
       )
     : folders
 
-  function countOf(section: MailSection) {
+  function countOf(section: MailSection | "unsent") {
     return counted.reduce(
       (total, { id }) => total + (mailboxCounts[id]?.[section] ?? 0),
       0
     )
   }
+
+  const unsent = countOf("unsent")
 
   function sectionItem(section: MailSection): NavItem {
     const { icon: Icon, motion } = SECTION_ICONS[section]
@@ -81,6 +82,10 @@ export function ShellNav({
       iconMotion: motion,
       href: sectionRoute(section, selected?.id),
       count: countOf(section),
+      problem:
+        section === "scheduled" && unsent > 0
+          ? t("unsent", { count: unsent })
+          : undefined,
     }
   }
 
@@ -102,10 +107,7 @@ export function ShellNav({
       <NavGroup label={t("groups.mail")}>
         <NavList
           firstOrder={1}
-          items={[
-            ...PRIMARY_SECTIONS.map(sectionItem),
-            ...MAIL_FEATURES.map(featureItem),
-          ]}
+          items={PRIMARY_SECTIONS.map(sectionItem)}
         />
       </NavGroup>
       <NavGroup label={t("groups.relay")} tag={t("upcoming.soon")}>

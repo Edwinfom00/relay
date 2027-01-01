@@ -47,6 +47,8 @@ export const PRIMARY_SECTIONS = [
   "starred",
   "drafts",
   "sent",
+  "snoozed",
+  "scheduled",
 ] as const satisfies readonly MailSection[]
 
 export const MANAGE_SECTIONS = [
@@ -54,8 +56,6 @@ export const MANAGE_SECTIONS = [
   "spam",
   "bin",
 ] as const satisfies readonly MailSection[]
-
-export const MAIL_FEATURES = ["snoozed", "scheduled"] as const
 
 export const RELAY_FEATURES = [
   "needsReply",
@@ -69,7 +69,6 @@ export const RELAY_FEATURES = [
 export const SUPPORT_FEATURES = ["settings", "support"] as const
 
 export const NAV_FEATURES = [
-  ...MAIL_FEATURES,
   ...RELAY_FEATURES,
   ...SUPPORT_FEATURES,
 ] as const

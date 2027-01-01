@@ -36,6 +36,7 @@ export async function groupThreads({
 }: Pick<ThreadPage, "view" | "threads" | "timeZone">): Promise<ThreadGroup[]> {
   const listsOutgoing = isOutgoingView(view)
   const pinsStarred = isInboxView(view)
+  const listsNeeded = sectionOf(view) === "needs-reply"
   const listsSnoozed = sectionOf(view) === "snoozed"
   const [format, t] = await Promise.all([
     getFormatter(),
@@ -92,7 +93,7 @@ export async function groupThreads({
         : logoOf(senderAddress, senderName),
       title: isOutgoing ? outgoingTitle : sender,
       subject: thread.subject || t("noSubject"),
-      snippet: thread.snippet,
+      snippet: (listsNeeded && thread.reply?.excerpt) || thread.snippet,
       messageCount: thread.messageCount,
       receivedAt: (listsSnoozed && wakesAt
         ? wakesAt
@@ -110,6 +111,10 @@ export async function groupThreads({
         wakesAt && (isWaiting || isWoken)
           ? { label: upcoming.titleOf(wakesAt), isWaiting }
           : undefined,
+      reply: thread.reply && {
+        kind: thread.reply.intent ?? "marked",
+        excerpt: thread.reply.excerpt ?? undefined,
+      },
       categories: thread.categories,
       bundled: thread.bundled.map((mail) => ({
         id: mail.id,

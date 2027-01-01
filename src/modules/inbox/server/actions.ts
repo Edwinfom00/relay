@@ -14,6 +14,7 @@ import {
   addFavoriteContact,
   checkMailboxNow,
   createRelayFolder,
+  decideReplies,
   deleteRelayFolder,
   discardMailDraft,
   discardReplyDraft,
@@ -56,6 +57,7 @@ import {
   discardReplyDraftSchema,
   saveReplyDraftSchema,
 } from "@/modules/inbox/validators/reply-draft"
+import { replyNeedSchema } from "@/modules/inbox/validators/reply-need"
 import {
   replyFilesSchema,
   sendReplySchema,
@@ -528,6 +530,29 @@ export async function wakeMailAction(
   } catch (error) {
     console.error("[inbox] Mail was not woken", errorCode(error))
     return { ok: false, message: INBOX_ERROR_MESSAGES.wakeFailed }
+  }
+}
+
+export async function decideReplyAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  await requireVerifiedSession()
+  const parsed = replyNeedSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.replyNeedFailed }
+  }
+
+  const { mails, isNeeded } = parsed.data
+  try {
+    const decided = await decideReplies(await getOwner(), mails, isNeeded)
+    if (decided === 0) {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.replyNeedFailed }
+    }
+    refresh()
+    return { ok: true, data: undefined }
+  } catch (error) {
+    console.error("[inbox] Reply need was not saved", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.replyNeedFailed }
   }
 }
 

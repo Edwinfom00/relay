@@ -739,10 +739,6 @@
       "soon": "Soon",
       "notReady": "{name}: not ready yet",
       "features": {
-        "needsReply": {
-          "label": "Needs reply",
-          "description": "Relay will point out the mail waiting for your answer."
-        },
         "assistant": {
           "label": "Assistant",
           "description": "You will be able to ask questions about your mail and prepare drafts."
@@ -983,6 +979,11 @@
         "emptyTitle": "Nothing in your inbox",
         "emptyDescription": "New mail that Relay copies appears here."
       },
+      "needs-reply": {
+        "title": "Needs reply",
+        "emptyTitle": "You are all caught up",
+        "emptyDescription": "When someone asks you something and you have not answered yet, the email appears here."
+      },
       "starred": {
         "title": "Starred",
         "emptyTitle": "No starred mail",
@@ -1182,7 +1183,8 @@
         "react": "React",
         "toggleAll": "Open or close all",
         "close": "Close",
-        "snooze": "Snooze"
+        "snooze": "Snooze",
+        "settle": "No reply needed"
       }
     },
     "errors": {
@@ -1227,7 +1229,8 @@
       "scheduledTooMany": "You have 100 scheduled emails, which is the limit. Send or delete one first.",
       "scheduledMissing": "This email is already being sent, or it is no longer scheduled.",
       "scheduledNotChanged": "This scheduled email could not be changed. Try again.",
-      "scheduledDraftExists": "You already have another draft reply to this message. Send or discard it first."
+      "scheduledDraftExists": "You already have another draft reply to this message. Send or discard it first.",
+      "replyNeedFailed": "This could not be saved. Try again."
     },
     "rules": {
       "title": "Custom filters",
@@ -1473,6 +1476,19 @@
         "snooze": "Snooze",
         "send": "Schedule"
       }
+    },
+    "replyNeed": {
+      "reasons": {
+        "question": "Asks you a question",
+        "request": "Asks you for something",
+        "marked": "You marked it as needing a reply"
+      },
+      "excerpt": "“{text}”",
+      "settle": "No reply needed",
+      "mark": "Mark as needing a reply",
+      "settled": "{count, plural, one {Removed from Needs reply} other {# conversations removed from Needs reply}}",
+      "marked": "Added to Needs reply",
+      "undo": "Undo"
     }
   },
   "notifications": {

@@ -16,7 +16,6 @@ import { cn } from "@/lib/utils"
 
 type NavGroupProps = {
   label: string
-  tag?: string
   action?: React.ReactNode
   className?: string
   children: React.ReactNode
@@ -24,7 +23,6 @@ type NavGroupProps = {
 
 export function NavGroup({
   label,
-  tag,
   action,
   className,
   children,
@@ -45,7 +43,6 @@ export function NavGroup({
             aria-hidden="true"
             className="size-3.5! -rotate-90 transition-transform duration-300 ease-[cubic-bezier(0.34,1.3,0.64,1)] group-data-panel-open/label:rotate-0 motion-reduce:transition-none"
           />
-          {tag && <span className="ml-auto">{tag}</span>}
         </SidebarGroupLabel>
         {action}
         <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden transition-[height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0 motion-reduce:transition-none">

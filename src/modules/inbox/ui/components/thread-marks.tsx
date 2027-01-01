@@ -2,6 +2,7 @@ import {
   AlarmClockCheckIcon,
   AlarmClockIcon,
   PaperclipIcon,
+  ReplyIcon,
   StarIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -15,7 +16,8 @@ type ThreadMarksProps = {
 
 export function ThreadMarks({ thread }: ThreadMarksProps) {
   const t = useTranslations("inbox")
-  const { hasAttachments, isStarred, categories, snooze } = thread
+  const { hasAttachments, isStarred, categories, snooze, reply } = thread
+  const replyLabel = reply && t(`replyNeed.reasons.${reply.kind}`)
   const SnoozeIcon = snooze?.isWaiting ? AlarmClockIcon : AlarmClockCheckIcon
   const snoozeLabel =
     snooze &&
@@ -25,6 +27,15 @@ export function ThreadMarks({ thread }: ThreadMarksProps) {
 
   return (
     <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground [&_svg]:size-3.5">
+      {replyLabel && (
+        <span
+          title={replyLabel}
+          className="text-secondary dark:text-foreground"
+        >
+          <ReplyIcon aria-hidden="true" />
+          <span className="sr-only">{replyLabel}</span>
+        </span>
+      )}
       {snoozeLabel && (
         <span
           title={snoozeLabel}

@@ -14,6 +14,7 @@ import {
   MANAGE_SECTIONS,
   PRIMARY_SECTIONS,
   RELAY_FEATURES,
+  RELAY_SECTIONS,
   SUPPORT_FEATURES,
 } from "@/modules/shell/constants"
 import { SECTION_ICONS } from "@/modules/shell/constants/section-icons"
@@ -110,11 +111,13 @@ export function ShellNav({
           items={PRIMARY_SECTIONS.map(sectionItem)}
         />
       </NavGroup>
-      <NavGroup label={t("groups.relay")} tag={t("upcoming.soon")}>
+      <NavGroup label={t("groups.relay")}>
         <NavList
           firstOrder={7}
-          hidesSoon
-          items={RELAY_FEATURES.map(featureItem)}
+          items={[
+            ...RELAY_SECTIONS.map(sectionItem),
+            ...RELAY_FEATURES.map(featureItem),
+          ]}
         />
       </NavGroup>
       {mailboxes.length > 0 && (

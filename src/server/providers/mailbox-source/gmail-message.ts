@@ -43,6 +43,10 @@ export type GmailMessage = z.infer<typeof gmailMessageSchema>
 
 const TEXT_BODY_MAX_LENGTH = 500_000
 
+const BULK_HEADERS = ["list-unsubscribe", "list-id", "feedback-id"]
+
+const BULK_PRECEDENCES = ["bulk", "list", "junk"]
+
 const DISCARDED_LABELS = ["SPAM", "TRASH"]
 
 function toStorableText(text: string) {
@@ -74,6 +78,15 @@ function readContacts(value: string): SourceContact[] {
   return addressparser(value, { flatten: true })
     .filter(({ address }) => address)
     .map(({ name, address }) => ({ name, address: address.toLowerCase() }))
+}
+
+function isSentInBulk(payload: GmailPart | undefined) {
+  const automation = readHeader(payload, "auto-submitted").toLowerCase()
+  return (
+    BULK_HEADERS.some((name) => readHeader(payload, name)) ||
+    BULK_PRECEDENCES.includes(readHeader(payload, "precedence").toLowerCase()) ||
+    (automation !== "" && automation !== "no")
+  )
 }
 
 function readText(parts: GmailPart[], mimeType: string) {
@@ -155,6 +168,7 @@ export function readGmailMessage(
     isUnread: labelIds.includes("UNREAD"),
     isStarred: labelIds.includes("STARRED"),
     isDiscarded: DISCARDED_LABELS.some((label) => labelIds.includes(label)),
+    isBulk: hasContent ? isSentInBulk(payload) : null,
     receivedAt: new Date(Number(message.internalDate)),
   }
 }

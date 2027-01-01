@@ -2,6 +2,7 @@ import type { MailProvider } from "@/components/shared/mail-provider-icon"
 import type { MailCategory } from "@/lib/mail-categories"
 import type { FolderIcon } from "@/lib/mail-folders"
 import type { MailCheckOutcome } from "@/modules/accounts/constants"
+import type { ReplyIntent } from "@/modules/email/constants/reply-needs"
 import type { ScheduleStatus } from "@/modules/email/constants/scheduling"
 import type {
   BULK_ACTIONS,
@@ -73,6 +74,11 @@ export type ThreadSnooze = {
   isWaiting: boolean
 }
 
+export type ThreadReply = {
+  kind: ReplyIntent | "marked"
+  excerpt?: string
+}
+
 export type ThreadItem = {
   id: string
   mailboxId: string
@@ -89,6 +95,7 @@ export type ThreadItem = {
   hasAttachments: boolean
   isInInbox: boolean
   snooze?: ThreadSnooze
+  reply?: ThreadReply
   problem?: string
   categories: MailCategory[]
   bundled: BundledMail[]

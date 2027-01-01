@@ -7,6 +7,10 @@ export const SECTION_ICONS: Record<MailSection, NavIcon> = {
     icon: MAIL_SECTION_ICONS.inbox,
     motion: "group-hover/menu-button:translate-y-0.5",
   },
+  "needs-reply": {
+    icon: MAIL_SECTION_ICONS["needs-reply"],
+    motion: "group-hover/menu-button:-translate-x-0.5",
+  },
   starred: {
     icon: MAIL_SECTION_ICONS.starred,
     motion: "group-hover/menu-button:rotate-72",

@@ -31,6 +31,7 @@ import {
   type ThreadView,
 } from "@/modules/inbox/validators/thread-view"
 import { ActiveFilters } from "./active-filters"
+import { AnsweredPostmark } from "./answered-postmark"
 import { CategoryTabs } from "./category-tabs"
 import { ClockPostmark } from "./clock-postmark"
 import { DraftList } from "./draft-list"
@@ -213,7 +214,9 @@ export function MailDesk({
                 }
                 hasMailbox={mailboxes.length > 0}
                 art={
-                  section === "snoozed" && !isFiltered ? (
+                  isFiltered ? undefined : section === "needs-reply" ? (
+                    <AnsweredPostmark />
+                  ) : section === "snoozed" ? (
                     <ClockPostmark
                       localTime={EMPTY_CLOCK}
                       className="h-20 w-36"

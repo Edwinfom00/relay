@@ -9,9 +9,11 @@ import type { ThreadItem } from "@/modules/inbox/@types"
 import { READING_KEYS } from "@/modules/inbox/constants/reading"
 import { useConversation } from "@/modules/inbox/hooks/use-conversation"
 import { useMarkRead } from "@/modules/inbox/hooks/use-mark-read"
+import { useReplyNeed } from "@/modules/inbox/hooks/use-reply-need"
 import { ConversationActions } from "./conversation-actions"
 import { ConversationHeading } from "./conversation-heading"
 import { MailMessage } from "./mail-message"
+import { ReplyNotice } from "./reply-notice"
 import { ReplyZone } from "./reply-zone"
 import { SnoozeNotice } from "./snooze-notice"
 
@@ -31,6 +33,8 @@ export function ConversationView({
   const t = useTranslations("inbox")
   const state = useConversation(thread)
   const { conversation, mails, hasFailed, retry, newest, activeReplyId } = state
+  const replyNeed = useReplyNeed([thread])
+  const isAnswered = !!newest?.sender.isOwn
   const isBundle = thread.bundled.length > 0
   useMarkRead(mails, isBundle)
   const pinnedId = activeReplyId ?? newest?.id
@@ -58,9 +62,21 @@ export function ConversationView({
           thread={thread}
           state={state}
           onSnoozed={onClose}
+          onReplyNeeded={
+            thread.isInInbox && newest && !isAnswered && !replyNeed.isNeeded
+              ? () => replyNeed.decide(true)
+              : undefined
+          }
         />
       </header>
       <SnoozeNotice thread={thread} onWoken={onClose} />
+      {replyNeed.isNeeded && !isAnswered && (
+        <ReplyNotice
+          reply={thread.reply}
+          isPending={replyNeed.isPending}
+          onSettle={() => replyNeed.decide(false)}
+        />
+      )}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <ConversationHeading
           thread={thread}

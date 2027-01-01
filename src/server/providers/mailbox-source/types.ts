@@ -68,6 +68,7 @@ export type SourceMessage = {
   isUnread: boolean
   isStarred: boolean
   isDiscarded: boolean
+  isBulk: boolean | null
   receivedAt: Date
 }
 

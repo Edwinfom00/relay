@@ -10,6 +10,7 @@ import {
   MailIcon,
   OctagonAlertIcon,
   PinIcon,
+  ReplyIcon,
   ReplyAllIcon,
   StarIcon,
   Trash2Icon,
@@ -34,12 +35,14 @@ type ConversationActionsProps = {
   thread: ThreadItem
   state: ConversationState
   onSnoozed: () => void
+  onReplyNeeded?: () => void
 }
 
 export function ConversationActions({
   thread,
   state,
   onSnoozed,
+  onReplyNeeded,
 }: ConversationActionsProps) {
   const t = useTranslations("inbox")
   const announce = useThreadAction()
@@ -110,6 +113,12 @@ export function ConversationActions({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
+          )}
+          {onReplyNeeded && (
+            <DropdownMenuItem onClick={onReplyNeeded}>
+              <ReplyIcon />
+              {t("replyNeed.mark")}
+            </DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={() => announce("markUnread")}>
             <MailIcon />

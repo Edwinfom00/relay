@@ -83,7 +83,7 @@ export function hasThreadIn(kind: MailFolderKind) {
   )
 }
 
-function isInCategoryFolder(providerFolderIds: string[]) {
+export function isInCategoryFolder(providerFolderIds: string[]) {
   return exists(
     db
       .select({ id: mailFolder.id })

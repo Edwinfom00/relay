@@ -20,13 +20,11 @@ import { NavRow } from "./nav-row"
 type NavListProps = {
   items: NavItem[]
   firstOrder?: number
-  hidesSoon?: boolean
 }
 
 export function NavList({
   items,
   firstOrder = 0,
-  hidesSoon = false,
 }: NavListProps) {
   const t = useTranslations("shell")
   const format = useFormatter()
@@ -80,7 +78,7 @@ export function NavList({
                 ) : undefined
               }
             >
-              {feature && !hidesSoon && (
+              {feature && (
                 <SidebarMenuBadge className="app-meta top-2! right-2 text-muted-foreground">
                   {t("upcoming.soon")}
                 </SidebarMenuBadge>

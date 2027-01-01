@@ -32,6 +32,8 @@ export {
   snoozeThreads,
   wakeThreads,
 } from "./snoozed-threads"
+export { decideReplies } from "./reply-needs"
+export { reviewStoredMail } from "./mail-signals"
 export { getLastListChange } from "./list-changes"
 export { listCustomFolders } from "./folders"
 export {

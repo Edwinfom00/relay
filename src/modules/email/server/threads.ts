@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm"
 import { db } from "@/db"
 import { mailFolder, mailMessage, mailMessageFolder } from "@/db/mail-schema"
+import { mailSignal } from "@/db/mail-signal-schema"
 import { snoozedThread } from "@/db/snoozed-thread-schema"
 import type { MailCategory } from "@/lib/mail-categories"
 import type { MailSection } from "@/lib/mail-sections"
@@ -23,6 +24,7 @@ import {
   SORTED_CATEGORIES,
 } from "@/modules/email/constants/categories"
 import { countMailDrafts } from "./mail-drafts"
+import { countNeededReplies, needsReply } from "./reply-needs"
 import { hasReplyDraft } from "./reply-drafts"
 import type { RelayFolder } from "./relay-folders"
 import { countScheduledMails } from "./scheduled-mails"
@@ -67,6 +69,7 @@ const SECTION_FILTERS: Record<
 > = {
   inbox: (userId, folders) =>
     and(isInFolder(["inbox"]), staysInInbox(folders), not(isSnoozed(userId))),
+  "needs-reply": needsReply,
   snoozed: (userId) => and(isInFolder(["inbox"]), isSnoozed(userId)),
   scheduled: null,
   starred: () => eq(mailMessage.isStarred, true),
@@ -118,10 +121,12 @@ function toCategories(folderIds: string[], isImportant: boolean) {
   return isImportant ? ["important" as const, ...sorted] : sorted
 }
 
+const UNJOINED_SECTIONS: ThreadSection[] = ["sent", "drafts", "needs-reply"]
+
 function isJoined(scope: ThreadScope) {
   return !(
     "section" in scope &&
-    (scope.section === "sent" || scope.section === "drafts")
+    UNJOINED_SECTIONS.includes(scope.section)
   )
 }
 
@@ -252,6 +257,25 @@ export async function listThreads(
     )
     .as("summary")
 
+  const asking = db
+    .select({
+      id: sql<string>`${mailMessage.id}`.as("asking_id"),
+      intent: mailSignal.intent,
+      excerpt: mailSignal.excerpt,
+    })
+    .from(mailMessage)
+    .leftJoin(mailSignal, eq(mailSignal.messageId, mailMessage.id))
+    .where(
+      and(
+        eq(mailMessage.mailboxId, bundles.mailboxId),
+        sql`${mailMessage.providerThreadId} = any(${bundles.threadIds})`,
+        needsReply(scope.userId)
+      )
+    )
+    .orderBy(desc(mailMessage.receivedAt))
+    .limit(1)
+    .as("asking")
+
   const rows = await db
     .select({
       position: bundles.position,
@@ -263,6 +287,9 @@ export async function listThreads(
       wakesAt: summary.wakesAt,
       isImportant: summary.isImportant,
       categoryFolderIds: summary.categoryFolderIds,
+      askingId: asking.id,
+      intent: asking.intent,
+      excerpt: asking.excerpt,
       mail: {
         id: mailMessage.id,
         mailboxId: mailMessage.mailboxId,
@@ -279,6 +306,7 @@ export async function listThreads(
     })
     .from(bundles)
     .innerJoinLateral(summary, sql`true`)
+    .leftJoinLateral(asking, sql`true`)
     .innerJoin(mailMessage, sql`${mailMessage.id} = any(${bundles.ids})`)
     .orderBy(
       bundles.position,
@@ -302,6 +330,9 @@ export async function listThreads(
       hasAttachments: joined.hasAttachments,
       isInInbox: joined.isInInbox,
       wakesAt: joined.wakesAt,
+      reply: joined.askingId
+        ? { intent: joined.intent, excerpt: joined.excerpt }
+        : undefined,
       categories: toCategories(categoryFolderIds, isImportant),
       bundled: bundled.length > 1 ? bundled.map((row) => row.mail) : [],
     }
@@ -316,7 +347,14 @@ export async function countThreads(
   const counts = new Map(
     mailboxIds.map((id) => [
       id,
-      { inbox: 0, drafts: 0, snoozed: 0, scheduled: 0, unsent: 0 },
+      {
+        inbox: 0,
+        "needs-reply": 0,
+        drafts: 0,
+        snoozed: 0,
+        scheduled: 0,
+        unsent: 0,
+      },
     ])
   )
   if (mailboxIds.length === 0) return counts
@@ -354,17 +392,21 @@ export async function countThreads(
       )
     )
     .groupBy(mailMessage.mailboxId)
-  const [counted, mailDrafts, snoozed, scheduled] = await Promise.all([
+  const [counted, mailDrafts, snoozed, scheduled, needed] = await Promise.all([
     countedThreads,
     countMailDrafts(userId, mailboxIds),
     countSnoozedThreads(userId, mailboxIds),
     countScheduledMails(userId, mailboxIds),
+    countNeededReplies(userId, mailboxIds),
   ])
   for (const { mailboxId, inbox, drafts } of counted) {
     Object.assign(counts.get(mailboxId) ?? {}, { inbox, drafts })
   }
   for (const { mailboxId, total } of snoozed) {
     Object.assign(counts.get(mailboxId) ?? {}, { snoozed: total })
+  }
+  for (const { mailboxId, total } of needed) {
+    Object.assign(counts.get(mailboxId) ?? {}, { "needs-reply": total })
   }
   for (const { mailboxId, total, failed } of scheduled) {
     Object.assign(counts.get(mailboxId) ?? {}, {

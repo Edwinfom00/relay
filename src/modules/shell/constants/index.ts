@@ -57,8 +57,11 @@ export const MANAGE_SECTIONS = [
   "bin",
 ] as const satisfies readonly MailSection[]
 
+export const RELAY_SECTIONS = [
+  "needs-reply",
+] as const satisfies readonly MailSection[]
+
 export const RELAY_FEATURES = [
-  "needsReply",
   "assistant",
   "approvals",
   "automations",

@@ -5,6 +5,7 @@ import {
   FileTextIcon,
   InboxIcon,
   OctagonAlertIcon,
+  ReplyIcon,
   SendIcon,
   StarIcon,
   Trash2Icon,
@@ -14,6 +15,7 @@ import type { MailSection } from "@/lib/mail-sections"
 
 export const MAIL_SECTION_ICONS: Record<MailSection, LucideIcon> = {
   inbox: InboxIcon,
+  "needs-reply": ReplyIcon,
   starred: StarIcon,
   drafts: FileTextIcon,
   sent: SendIcon,

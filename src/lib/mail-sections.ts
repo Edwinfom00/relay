@@ -1,5 +1,6 @@
 export const MAIL_SECTIONS = [
   "inbox",
+  "needs-reply",
   "starred",
   "drafts",
   "sent",
@@ -14,6 +15,7 @@ export type MailSection = (typeof MAIL_SECTIONS)[number]
 
 export const MAIL_SECTION_ROUTES: Record<MailSection, string> = {
   inbox: "/inbox",
+  "needs-reply": "/needs-reply",
   starred: "/starred",
   drafts: "/drafts",
   sent: "/sent",

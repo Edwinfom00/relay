@@ -739,10 +739,6 @@
       "soon": "Bientôt",
       "notReady": "{name} : pas encore prêt",
       "features": {
-        "needsReply": {
-          "label": "À répondre",
-          "description": "Relay vous montrera les e-mails qui attendent votre réponse."
-        },
         "assistant": {
           "label": "Assistant",
           "description": "Vous pourrez poser des questions sur vos e-mails et préparer des brouillons."
@@ -983,6 +979,11 @@
         "emptyTitle": "Rien dans votre boîte",
         "emptyDescription": "Les e-mails copiés par Relay apparaissent ici."
       },
+      "needs-reply": {
+        "title": "À répondre",
+        "emptyTitle": "Vous êtes à jour",
+        "emptyDescription": "Quand quelqu’un vous demande quelque chose et que vous n’avez pas encore répondu, l’e-mail apparaît ici."
+      },
       "starred": {
         "title": "Favoris",
         "emptyTitle": "Aucun favori",
@@ -1182,7 +1183,8 @@
         "react": "Réagir",
         "toggleAll": "Tout ouvrir ou fermer",
         "close": "Fermer",
-        "snooze": "Mettre en pause"
+        "snooze": "Mettre en pause",
+        "settle": "Pas de réponse"
       }
     },
     "errors": {
@@ -1227,7 +1229,8 @@
       "scheduledTooMany": "Vous avez 100 e-mails programmés, le maximum. Envoyez-en ou supprimez-en un d’abord.",
       "scheduledMissing": "Cet e-mail est déjà en cours d’envoi, ou n’est plus programmé.",
       "scheduledNotChanged": "Cet e-mail programmé n’a pas pu être modifié. Réessayez.",
-      "scheduledDraftExists": "Vous avez déjà un autre brouillon de réponse à ce message. Envoyez-le ou supprimez-le d’abord."
+      "scheduledDraftExists": "Vous avez déjà un autre brouillon de réponse à ce message. Envoyez-le ou supprimez-le d’abord.",
+      "replyNeedFailed": "L’enregistrement a échoué. Réessayez."
     },
     "rules": {
       "title": "Filtres personnalisés",
@@ -1473,6 +1476,19 @@
         "snooze": "Mettre en pause",
         "send": "Programmer"
       }
+    },
+    "replyNeed": {
+      "reasons": {
+        "question": "Vous pose une question",
+        "request": "Vous demande quelque chose",
+        "marked": "Vous l’avez marqué comme à répondre"
+      },
+      "excerpt": "« {text} »",
+      "settle": "Pas de réponse à donner",
+      "mark": "Marquer comme à répondre",
+      "settled": "{count, plural, one {Retiré de la liste À répondre} other {# conversations retirées de la liste À répondre}}",
+      "marked": "Ajouté à la liste À répondre",
+      "undo": "Annuler"
     }
   },
   "notifications": {

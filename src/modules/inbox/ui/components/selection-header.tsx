@@ -8,6 +8,7 @@ import { BULK_ACTIONS } from "@/modules/inbox/constants"
 import { BULK_ACTION_ICONS } from "@/modules/inbox/constants/icons"
 import type { ThreadSelection } from "@/modules/inbox/hooks/use-thread-selection"
 import { PanelButton } from "./panel-button"
+import { SettleButton } from "./settle-button"
 import { SnoozeMenu } from "./snooze-menu"
 
 type SelectionHeaderProps = {
@@ -16,8 +17,10 @@ type SelectionHeaderProps = {
 
 export function SelectionHeader({ selection }: SelectionHeaderProps) {
   const t = useTranslations("inbox.selection")
-  const { selectedIds, selectedThreads, hasAll, toggleAll, stopSelecting } = selection
+  const { selectedIds, selectedThreads, hasAll, toggleAll, stopSelecting } =
+    selection
   const count = selectedIds.length
+  const needed = selectedThreads.filter(({ reply }) => reply)
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-1 border-b pr-3 pl-4 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in">
@@ -33,6 +36,9 @@ export function SelectionHeader({ selection }: SelectionHeaderProps) {
           {t("count", { count })}
         </span>
       </label>
+      {needed.length > 0 && (
+        <SettleButton threads={needed} onDone={stopSelecting} />
+      )}
       <SnoozeMenu
         threads={selectedThreads.filter(({ isInInbox }) => isInInbox)}
         onDone={stopSelecting}

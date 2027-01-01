@@ -24,7 +24,7 @@ import { notifyWokenMail } from "@/modules/notifications/server"
 import { bundleKey } from "./thread-bundles"
 import { isInFolder } from "./thread-filters"
 
-type SnoozeOwner = {
+export type ThreadOwner = {
   userId: string
   mailboxIds: string[]
 }
@@ -69,8 +69,8 @@ function waitingUntil(userId: string, message: ThreadOfMessage) {
     )
 }
 
-async function findInboxThreads(
-  { userId, mailboxIds }: SnoozeOwner,
+export async function findInboxThreads(
+  { userId, mailboxIds }: ThreadOwner,
   mails: SnoozedMail[]
 ) {
   if (mailboxIds.length === 0 || mails.length === 0) return []
@@ -115,7 +115,7 @@ async function findInboxThreads(
 }
 
 export async function snoozeThreads(
-  owner: SnoozeOwner,
+  owner: ThreadOwner,
   mails: SnoozedMail[],
   wakesAt: Date
 ) {
@@ -138,7 +138,7 @@ export async function snoozeThreads(
   return threads.length
 }
 
-export async function wakeThreads(owner: SnoozeOwner, mails: SnoozedMail[]) {
+export async function wakeThreads(owner: ThreadOwner, mails: SnoozedMail[]) {
   const threads = await findInboxThreads(owner, mails)
   if (threads.length === 0) return
 
@@ -211,7 +211,7 @@ export async function countSnoozedThreads(
 }
 
 export async function isMailSnoozed(
-  { userId, mailboxIds }: SnoozeOwner,
+  { userId, mailboxIds }: ThreadOwner,
   messageId: string
 ) {
   if (mailboxIds.length === 0) return false

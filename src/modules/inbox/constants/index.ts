@@ -122,6 +122,7 @@ export const INBOX_ERROR_MESSAGES = {
   snoozeFailed: "errors.snoozeFailed",
   snoozeOutsideInbox: "errors.snoozeOutsideInbox",
   wakeFailed: "errors.wakeFailed",
+  replyNeedFailed: "errors.replyNeedFailed",
   scheduleFailed: "errors.scheduleFailed",
   scheduleUncertain: "errors.scheduleUncertain",
   scheduledTooMany: "errors.scheduledTooMany",

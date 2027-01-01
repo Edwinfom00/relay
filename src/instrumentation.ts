@@ -5,7 +5,9 @@ export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { scheduleMailChecks } = await import("@/server/timers/mail-checks")
     const { scheduleDueMail } = await import("@/server/timers/due-mail")
+    const { scheduleMailSignals } = await import("@/server/timers/mail-signals")
     scheduleMailChecks()
     scheduleDueMail()
+    scheduleMailSignals()
   }
 }

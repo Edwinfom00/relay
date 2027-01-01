@@ -59,6 +59,7 @@ export const READING_KEYS = {
   forward: "f",
   react: "e",
   snooze: "s",
+  settle: "d",
   toggleAll: "o",
   close: "escape",
 } as const
@@ -71,6 +72,7 @@ export const SHORTCUT_NAMES = [
   "forward",
   "react",
   "snooze",
+  "settle",
   "toggleAll",
   "close",
 ] as const

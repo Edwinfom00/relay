@@ -12,6 +12,7 @@ import type {
   SourceFolder,
   SourceMessage,
 } from "@/server/providers/mailbox-source"
+import { saveSignals } from "./mail-signals"
 
 export type MailOwner = {
   mailboxId: string
@@ -141,12 +142,12 @@ export async function storeMessages(
       stored.map(({ id }) => id)
     )
   )
-  const messageIds = new Map(
+  const storedIds = new Map(
     stored.map(({ id, providerMessageId }) => [providerMessageId, id])
   )
   const memberships = messages.flatMap((message) =>
     message.folderIds.flatMap((providerFolderId) => {
-      const messageId = messageIds.get(message.id)
+      const messageId = storedIds.get(message.id)
       const folderId = folderIds.get(providerFolderId)
       return messageId && folderId ? [{ messageId, folderId }] : []
     })
@@ -154,6 +155,17 @@ export async function storeMessages(
   if (memberships.length > 0) {
     await tx.insert(mailMessageFolder).values(memberships)
   }
+  await saveSignals(
+    tx,
+    messages.flatMap(
+      ({ id: providerId, sender, textBody, receivedAt, isBulk }) => {
+        const id = storedIds.get(providerId)
+        return id
+          ? { id, senderAddress: sender.address, textBody, receivedAt, isBulk }
+          : []
+      }
+    )
+  )
 }
 
 export async function removeMessages(

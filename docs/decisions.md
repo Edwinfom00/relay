@@ -29,6 +29,7 @@ For open items, the recommendation is a proposal. For accepted items, it is the 
 
 | ID | Question | Recommendation | Needed by | Status |
 | --- | --- | --- | --- | --- |
+| D24 | How is a needed reply detected before an AI provider is chosen? | With local rules that find a question or a request, show the sentence and accept corrections. Replace them with a model only if it does better on a labelled set | M2 | Open, built this way since 2027-01-01 |
 | D11 | What are the plans and AI limits? | Measure cost per mailbox in beta, then set limits | M2 | Open |
 | D12 | Which languages are supported? | Choose from the first users' mail. Affects search configuration and AI tests | M1a search, M2 | Open |
 | D13 | Are AI categories written back to the mailbox? | Off by default, opt-in per mailbox | M2 | Open |

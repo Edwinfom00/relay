@@ -1,6 +1,5 @@
 import {
   LifeBuoyIcon,
-  ReplyIcon,
   SettingsIcon,
   ShieldCheckIcon,
   SparklesIcon,
@@ -11,10 +10,6 @@ import { RelayMark } from "@/components/shared/relay-mark"
 import type { NavFeature, NavIcon } from "@/modules/shell/@types"
 
 export const UPCOMING_ICONS: Record<NavFeature, NavIcon> = {
-  needsReply: {
-    icon: ReplyIcon,
-    motion: "group-hover/menu-button:-translate-x-0.5",
-  },
   assistant: {
     icon: SparklesIcon,
     motion: "group-hover/menu-button:rotate-12",

@@ -46,11 +46,11 @@ function isInFolderId(folderId: string) {
 }
 
 export type ThreadScope =
-  | { section: MailSection; userId: string }
+  | { section: MailSection | "everywhere"; userId: string }
   | { folderId: string }
 
 const SECTION_FILTERS: Record<
-  MailSection,
+  MailSection | "everywhere",
   ((userId: string) => SQL | undefined) | null
 > = {
   inbox: () => isInFolder(["inbox"]),
@@ -61,6 +61,7 @@ const SECTION_FILTERS: Record<
     and(not(isInFolder(["sent", "drafts"])), not(hasThreadIn("inbox"))),
   spam: null,
   bin: null,
+  everywhere: () => not(isInFolder(["drafts"])),
 }
 
 function toCategories(folderIds: string[], isImportant: boolean) {
@@ -204,6 +205,7 @@ export async function listThreads(
         isUnread: mailMessage.isUnread,
         receivedAt: mailMessage.receivedAt,
         isProviderDraft: sql<boolean>`${isInFolder(["drafts"])}`,
+        isSent: sql<boolean>`${isInFolder(["sent"])}`,
       },
     })
     .from(bundles)

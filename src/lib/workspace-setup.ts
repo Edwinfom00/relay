@@ -15,6 +15,13 @@ export const SETUP_PARAMS = {
   provider: "provider",
 } as const
 
+export function showSetup(setup?: WorkspaceSetup) {
+  const url = new URL(window.location.href)
+  Object.values(SETUP_PARAMS).forEach((name) => url.searchParams.delete(name))
+  if (setup) url.searchParams.set(SETUP_PARAMS.setup, setup)
+  window.history.replaceState(null, "", url)
+}
+
 type SetupState = {
   setup?: WorkspaceSetup
   notice?: SetupNotice

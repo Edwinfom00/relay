@@ -740,10 +740,6 @@
       "soon": "Soon",
       "notReady": "{name}: not ready yet",
       "features": {
-        "search": {
-          "label": "Search",
-          "description": "You will be able to search every mailbox at once."
-        },
         "snoozed": {
           "label": "Snoozed",
           "description": "You will be able to hide mail until the time you choose."
@@ -945,6 +941,9 @@
     },
     "newEmail": {
       "label": "New email"
+    },
+    "search": {
+      "label": "Search"
     }
   },
   "inbox": {
@@ -1297,6 +1296,38 @@
       "addFavorite": "Add to favorites",
       "removeFavorite": "Remove from favorites",
       "addContact": "Add {name}"
+    },
+    "command": {
+      "title": "Search",
+      "description": "Find mail and people, or go anywhere in Relay.",
+      "placeholder": "Search mail, people and commands",
+      "personPlaceholder": "Search mail from {name}",
+      "leavePerson": "Stop searching mail from {name}",
+      "searching": "Searching every mailbox",
+      "emptyTitle": "No mail matches “{query}”",
+      "noMailFrom": "No mail from {name}",
+      "emptyDescription": "Relay searches senders, subjects and the first lines of each message.",
+      "showInInbox": "Show matches in the inbox",
+      "writeTo": "Write to {name}",
+      "newEmail": "New email",
+      "connectMailbox": "Connect a mailbox",
+      "newWorkspace": "New workspace",
+      "darkTheme": "Dark theme",
+      "lightTheme": "Light theme",
+      "groups": {
+        "recent": "Recently opened",
+        "people": "People",
+        "mail": "Mail",
+        "from": "Mail from {name}",
+        "actions": "Actions",
+        "places": "Go to"
+      },
+      "hints": {
+        "move": "Move",
+        "open": "Open",
+        "back": "Back",
+        "close": "Close"
+      }
     }
   },
   "notifications": {

@@ -9,6 +9,7 @@ export const threadViewSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("section"), id: z.enum(MAIL_SECTIONS) }),
   z.object({ kind: z.literal("folder"), id: viewIdSchema }),
   z.object({ kind: z.literal("mailbox"), id: viewIdSchema }),
+  z.object({ kind: z.literal("everywhere"), id: z.literal("all") }),
 ])
 
 export type ThreadView = z.infer<typeof threadViewSchema>

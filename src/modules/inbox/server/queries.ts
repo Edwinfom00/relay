@@ -21,6 +21,7 @@ import {
   INBOX_THREADS_MAX,
   PERIOD_DAYS,
 } from "@/modules/inbox/constants"
+import { FOUND_THREADS_MAX } from "@/modules/inbox/constants/command"
 import {
   readSearch,
   withKnownMailbox,
@@ -108,6 +109,7 @@ function toFilters(
 
 function toScope(view: ThreadView, userId: string): ThreadScope {
   if (view.kind === "folder") return { folderId: view.id }
+  if (view.kind === "everywhere") return { section: "everywhere", userId }
   return { section: view.kind === "section" ? view.id : "inbox", userId }
 }
 
@@ -122,6 +124,8 @@ export async function readThreads(
       : readable
   if (view.kind === "mailbox" && mailboxes.length === 0) return undefined
 
+  const limit =
+    view.kind === "everywhere" ? FOUND_THREADS_MAX : INBOX_THREADS_MAX
   const search = withKnownMailbox(requested, mailboxes)
   const searched = search.mailbox
     ? mailboxes.filter(({ id }) => id === search.mailbox)
@@ -134,14 +138,14 @@ export async function readThreads(
       searched.map(({ address }) => address),
       timeZone ?? DEFAULT_TIME_ZONE
     ),
-    INBOX_THREADS_MAX + 1
+    limit + 1
   )
   return {
     view,
     mailboxes,
     search,
-    threads: threads.slice(0, INBOX_THREADS_MAX),
-    hasMore: threads.length > INBOX_THREADS_MAX,
+    threads: threads.slice(0, limit),
+    hasMore: threads.length > limit,
     timeZone,
   }
 }
@@ -198,6 +202,16 @@ export async function getFolder(
   const folder = folders.find(({ id }) => id === folderId)
   if (!folder) notFound()
   return { ...page, name: folder.name }
+}
+
+export async function getCommandMenu() {
+  const { workspace, mailboxes } = await getReader()
+  if (!workspace) return undefined
+  return {
+    workspace,
+    mailboxes,
+    folders: await listCustomFolders(mailboxes.map(({ id }) => id)),
+  }
 }
 
 export async function getComposer() {

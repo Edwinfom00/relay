@@ -38,6 +38,11 @@ export type InboxMailbox = {
   provider: MailProvider
 }
 
+export type MailFolderLink = {
+  id: string
+  name: string
+}
+
 export type MailCheck = {
   outcome: MailCheckOutcome
   newMessages: number

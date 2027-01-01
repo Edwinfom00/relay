@@ -6,7 +6,11 @@ import { NAV_ENTRANCE_STEP_MS } from "@/modules/shell/constants"
 
 type NavRowProps = Pick<
   React.ComponentProps<typeof SidebarMenuButton>,
-  "render" | "isActive" | "onClick"
+  | "render"
+  | "isActive"
+  | "onClick"
+  | "aria-haspopup"
+  | "aria-keyshortcuts"
 > & {
   icon: React.ReactNode
   iconMotion?: string

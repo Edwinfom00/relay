@@ -1,43 +1,35 @@
-import {
-  ArchiveIcon,
-  FileTextIcon,
-  InboxIcon,
-  OctagonAlertIcon,
-  SendIcon,
-  StarIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { MAIL_SECTION_ICONS } from "@/components/shared/mail-section-icons"
 import type { MailSection } from "@/lib/mail-sections"
 import type { NavIcon } from "@/modules/shell/@types"
 
 export const SECTION_ICONS: Record<MailSection, NavIcon> = {
   inbox: {
-    icon: InboxIcon,
+    icon: MAIL_SECTION_ICONS.inbox,
     motion: "group-hover/menu-button:translate-y-0.5",
   },
   starred: {
-    icon: StarIcon,
+    icon: MAIL_SECTION_ICONS.starred,
     motion: "group-hover/menu-button:rotate-72",
   },
   drafts: {
-    icon: FileTextIcon,
+    icon: MAIL_SECTION_ICONS.drafts,
     motion: "group-hover/menu-button:-rotate-6",
   },
   sent: {
-    icon: SendIcon,
+    icon: MAIL_SECTION_ICONS.sent,
     motion:
       "group-hover/menu-button:translate-x-0.5 group-hover/menu-button:-translate-y-0.5",
   },
   archive: {
-    icon: ArchiveIcon,
+    icon: MAIL_SECTION_ICONS.archive,
     motion: "group-hover/menu-button:translate-y-0.5",
   },
   spam: {
-    icon: OctagonAlertIcon,
+    icon: MAIL_SECTION_ICONS.spam,
     motion: "group-hover/menu-button:rotate-12",
   },
   bin: {
-    icon: Trash2Icon,
+    icon: MAIL_SECTION_ICONS.bin,
     motion: "group-hover/menu-button:-rotate-12",
   },
 }

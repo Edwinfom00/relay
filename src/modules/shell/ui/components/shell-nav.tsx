@@ -21,6 +21,7 @@ import { UPCOMING_ICONS } from "@/modules/shell/constants/upcoming-icons"
 import { FolderGroup } from "./folder-group"
 import { NavGroup } from "./nav-group"
 import { NavList } from "./nav-list"
+import { SearchButton } from "./search-button"
 
 type ShellNavProps = Pick<Shell, "mailboxes" | "folders" | "counts">
 
@@ -59,7 +60,7 @@ export function ShellNav({ mailboxes, folders, counts }: ShellNavProps) {
   return (
     <nav aria-label={t("label")} className="flex flex-col gap-2 pb-2">
       <SidebarGroup className="px-3 py-0">
-        <NavList items={[featureItem("search")]} />
+        <SearchButton />
       </SidebarGroup>
       <NavGroup label={t("groups.mail")}>
         <NavList

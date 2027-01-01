@@ -51,7 +51,7 @@ const APPROVAL_ERRORS: SendError[] = [
 const EMPTY_MARKUP = /<(?!img)[^>]*>/g
 
 export function useComposeMail({
-  mail: { id, draft },
+  mail: { id, to, draft },
   mailboxes,
   onSent,
 }: UseComposeMailOptions) {
@@ -77,7 +77,7 @@ export function useComposeMail({
           ?.id ??
         mailboxes[0]?.id ??
         "",
-      to: draft?.to ?? [],
+      to: draft?.to ?? to ?? [],
       cc: draft?.cc ?? [],
       bcc: draft?.bcc ?? [],
       subject: draft?.subject ?? "",

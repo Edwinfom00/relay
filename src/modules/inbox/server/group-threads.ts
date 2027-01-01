@@ -32,7 +32,7 @@ export async function groupThreads({
   threads,
   timeZone,
 }: Pick<ThreadPage, "view" | "threads" | "timeZone">): Promise<ThreadGroup[]> {
-  const isOutgoing = isOutgoingView(view)
+  const listsOutgoing = isOutgoingView(view)
   const pinsStarred = isInboxView(view)
   const [format, t] = await Promise.all([
     getFormatter(),
@@ -58,6 +58,8 @@ export async function groupThreads({
 
   const sorted = threads.map((thread) => {
     const { receivedAt, recipients, senderName, senderAddress } = thread
+    const isOutgoing =
+      listsOutgoing || (view.kind === "everywhere" && thread.isSent)
     const sender = senderName || senderAddress || t("unknownSender")
     const isReplyDraft =
       view.kind === "section" &&

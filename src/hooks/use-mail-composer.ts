@@ -13,6 +13,7 @@ export type OpenedDraft = {
 
 export type OpenedMail = {
   id: string
+  to?: string[]
   draft?: OpenedDraft
 }
 
@@ -39,9 +40,9 @@ function subscribe(listener: () => void) {
   }
 }
 
-export function writeMail() {
+export function writeMail(to?: string[]) {
   const id = crypto.randomUUID()
-  change({ mails: [...composer.mails, { id }], activeId: id })
+  change({ mails: [...composer.mails, { id, to }], activeId: id })
 }
 
 export function resumeMail(id: string) {

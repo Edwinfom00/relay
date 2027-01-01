@@ -4,7 +4,7 @@ import { Building2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { ComposerDialog } from "@/components/shared/composer-dialog"
 import { useCreateWorkspace } from "@/modules/shell/hooks/use-create-workspace"
-import { showSetup } from "@/modules/shell/hooks/use-workspace-setup"
+import { showSetup } from "@/lib/workspace-setup"
 import { CreateWorkspaceForm, WORKSPACE_NAME_ID } from "./create-workspace-form"
 
 type CreateWorkspaceDialogProps = {

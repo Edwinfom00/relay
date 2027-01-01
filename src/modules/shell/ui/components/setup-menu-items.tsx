@@ -3,9 +3,12 @@
 import { useTranslations } from "next-intl"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { useSidebar } from "@/components/ui/sidebar"
-import { WORKSPACE_SETUPS, type WorkspaceSetup } from "@/lib/workspace-setup"
+import {
+  showSetup,
+  WORKSPACE_SETUPS,
+  type WorkspaceSetup,
+} from "@/lib/workspace-setup"
 import { SETUP_ICONS } from "@/modules/shell/constants/setup-icons"
-import { showSetup } from "@/modules/shell/hooks/use-workspace-setup"
 
 export function SetupMenuItems() {
   const t = useTranslations("shell.setup")

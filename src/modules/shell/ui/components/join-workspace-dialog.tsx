@@ -4,7 +4,7 @@ import { TicketIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { ComposerDialog } from "@/components/shared/composer-dialog"
 import { useJoinWorkspace } from "@/modules/shell/hooks/use-join-workspace"
-import { showSetup } from "@/modules/shell/hooks/use-workspace-setup"
+import { showSetup } from "@/lib/workspace-setup"
 import { INVITATION_CODE_ID, JoinWorkspaceForm } from "./join-workspace-form"
 
 type JoinWorkspaceDialogProps = {

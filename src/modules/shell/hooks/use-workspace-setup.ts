@@ -10,7 +10,6 @@ import {
   SETUP_NOTICES,
   SETUP_PARAMS,
   WORKSPACE_SETUPS,
-  type WorkspaceSetup,
 } from "@/lib/workspace-setup"
 
 function findOption<TOption extends string>(
@@ -18,13 +17,6 @@ function findOption<TOption extends string>(
   value: string | null
 ) {
   return options.find((option) => option === value)
-}
-
-export function showSetup(setup?: WorkspaceSetup) {
-  const url = new URL(window.location.href)
-  Object.values(SETUP_PARAMS).forEach((name) => url.searchParams.delete(name))
-  if (setup) url.searchParams.set(SETUP_PARAMS.setup, setup)
-  window.history.replaceState(null, "", url)
 }
 
 export function useWorkspaceSetup() {

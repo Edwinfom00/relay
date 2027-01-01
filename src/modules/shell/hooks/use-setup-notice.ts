@@ -3,8 +3,11 @@
 import { useEffect } from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import type { SetupNotice, WorkspaceSetup } from "@/lib/workspace-setup"
-import { showSetup } from "./use-workspace-setup"
+import {
+  showSetup,
+  type SetupNotice,
+  type WorkspaceSetup,
+} from "@/lib/workspace-setup"
 
 const NOTICE_ID = "workspace-setup"
 

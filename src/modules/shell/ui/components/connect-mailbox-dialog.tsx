@@ -7,7 +7,7 @@ import { WorkspaceAvatar } from "@/components/shared/workspace-avatar"
 import type { AccessIssue } from "@/lib/mail-access"
 import type { ShellWorkspace } from "@/modules/shell/@types"
 import { useConnectMailbox } from "@/modules/shell/hooks/use-connect-mailbox"
-import { showSetup } from "@/modules/shell/hooks/use-workspace-setup"
+import { showSetup } from "@/lib/workspace-setup"
 import { ConnectMailboxForm, MAILBOX_ADDRESS_ID } from "./connect-mailbox-form"
 
 type ConnectMailboxDialogProps = {

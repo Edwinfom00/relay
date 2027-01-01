@@ -13,7 +13,7 @@ import { Kbd } from "@/components/ui/kbd"
 import { writeMail } from "@/hooks/use-mail-composer"
 import { useShortcuts } from "@/hooks/use-shortcuts"
 import { NEW_MAIL_KEY } from "@/modules/shell/constants"
-import { showSetup } from "@/modules/shell/hooks/use-workspace-setup"
+import { showSetup } from "@/lib/workspace-setup"
 
 type NewEmailButtonProps = {
   hasMailbox: boolean

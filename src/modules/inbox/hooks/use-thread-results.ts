@@ -45,7 +45,11 @@ async function fetchThreads(
   return response.json()
 }
 
-function threadsQuery(
+export function readerKeyOf(locale: string, mailboxes: InboxMailbox[]) {
+  return [locale, ...mailboxes.map(({ id }) => id)].join()
+}
+
+export function threadsQuery(
   view: ThreadView,
   readerKey: string,
   searchString: string
@@ -101,7 +105,7 @@ export function useThreadResults({
   const router = useRouter()
   const queryClient = useQueryClient()
   const locale = useLocale()
-  const readerKey = [locale, ...mailboxes.map(({ id }) => id)].join()
+  const readerKey = readerKeyOf(locale, mailboxes)
   const { kind, id } = view
   const pageString = toSearchString(pageSearch)
   const searchString = toSearchString(search)

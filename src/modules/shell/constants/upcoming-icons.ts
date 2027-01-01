@@ -3,7 +3,6 @@ import {
   CalendarClockIcon,
   LifeBuoyIcon,
   ReplyIcon,
-  SearchIcon,
   SettingsIcon,
   ShieldCheckIcon,
   SparklesIcon,
@@ -14,7 +13,6 @@ import { RelayMark } from "@/components/shared/relay-mark"
 import type { NavFeature, NavIcon } from "@/modules/shell/@types"
 
 export const UPCOMING_ICONS: Record<NavFeature, NavIcon> = {
-  search: { icon: SearchIcon, motion: "group-hover/menu-button:-rotate-12" },
   snoozed: { icon: AlarmClockIcon, motion: "group-hover/menu-button:rotate-12" },
   scheduled: {
     icon: CalendarClockIcon,

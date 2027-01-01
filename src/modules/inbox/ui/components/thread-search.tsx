@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef } from "react"
 import { SearchIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import {
@@ -8,10 +9,11 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import { Kbd } from "@/components/ui/kbd"
 import { Spinner } from "@/components/ui/spinner"
+import { useShortcuts } from "@/hooks/use-shortcuts"
 import { SEARCH_MAX_LENGTH } from "@/modules/inbox/constants"
-import { useSearchShortcut } from "@/modules/inbox/hooks/use-search-shortcut"
+import { LIST_SEARCH_KEY } from "@/modules/inbox/constants/command"
 
 type ThreadSearchProps = {
   value: string
@@ -27,7 +29,8 @@ export function ThreadSearch({
   onSubmit,
 }: ThreadSearchProps) {
   const t = useTranslations("inbox.search")
-  const inputRef = useSearchShortcut()
+  const inputRef = useRef<HTMLInputElement>(null)
+  useShortcuts({ [LIST_SEARCH_KEY]: () => inputRef.current?.select() })
 
   return (
     <InputGroup role="search" className="h-10 rounded-md">
@@ -40,7 +43,7 @@ export function ThreadSearch({
         maxLength={SEARCH_MAX_LENGTH}
         placeholder={t("placeholder")}
         aria-label={t("label")}
-        aria-keyshortcuts="Control+K Meta+K"
+        aria-keyshortcuts={LIST_SEARCH_KEY}
         autoComplete="off"
         spellCheck={false}
         className="app-body"
@@ -65,10 +68,7 @@ export function ThreadSearch({
             <XIcon />
           </InputGroupButton>
         ) : (
-          <KbdGroup className="max-md:hidden">
-            <Kbd>Ctrl</Kbd>
-            <Kbd>K</Kbd>
-          </KbdGroup>
+          <Kbd className="max-md:hidden">{LIST_SEARCH_KEY}</Kbd>
         )}
       </InputGroupAddon>
     </InputGroup>

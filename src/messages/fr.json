@@ -740,10 +740,6 @@
       "soon": "Bientôt",
       "notReady": "{name} : pas encore prêt",
       "features": {
-        "search": {
-          "label": "Recherche",
-          "description": "Vous pourrez chercher dans toutes vos boîtes à la fois."
-        },
         "snoozed": {
           "label": "En pause",
           "description": "Vous pourrez masquer un e-mail jusqu’au moment de votre choix."
@@ -945,6 +941,9 @@
     },
     "newEmail": {
       "label": "Nouvel e-mail"
+    },
+    "search": {
+      "label": "Recherche"
     }
   },
   "inbox": {
@@ -1297,6 +1296,38 @@
       "addFavorite": "Ajouter aux favoris",
       "removeFavorite": "Retirer des favoris",
       "addContact": "Ajouter {name}"
+    },
+    "command": {
+      "title": "Recherche",
+      "description": "Trouvez un e-mail ou une personne, ou allez où vous voulez dans Relay.",
+      "placeholder": "Rechercher un e-mail, une personne ou une commande",
+      "personPlaceholder": "Rechercher dans les e-mails de {name}",
+      "leavePerson": "Ne plus chercher dans les e-mails de {name}",
+      "searching": "Recherche dans toutes vos boîtes",
+      "emptyTitle": "Aucun e-mail ne correspond à « {query} »",
+      "noMailFrom": "Aucun e-mail de {name}",
+      "emptyDescription": "Relay cherche dans les expéditeurs, les objets et les premières lignes de chaque message.",
+      "showInInbox": "Afficher les résultats dans la boîte de réception",
+      "writeTo": "Écrire à {name}",
+      "newEmail": "Nouvel e-mail",
+      "connectMailbox": "Connecter une boîte",
+      "newWorkspace": "Nouvel espace",
+      "darkTheme": "Thème sombre",
+      "lightTheme": "Thème clair",
+      "groups": {
+        "recent": "Ouverts récemment",
+        "people": "Personnes",
+        "mail": "E-mails",
+        "from": "E-mails de {name}",
+        "actions": "Actions",
+        "places": "Aller à"
+      },
+      "hints": {
+        "move": "Parcourir",
+        "open": "Ouvrir",
+        "back": "Retour",
+        "close": "Fermer"
+      }
     }
   },
   "notifications": {

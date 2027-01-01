@@ -1,5 +1,6 @@
 "use server"
 
+import { getLocale } from "next-intl/server"
 import { refresh } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
@@ -13,6 +14,10 @@ import type { ImportState } from "@/lib/sorting-line"
 import { isWorkspaceAddress } from "@/lib/workspace-address"
 import { setupUrl } from "@/lib/workspace-setup"
 import { getLastMailChange } from "@/modules/accounts/server"
+import {
+  removePushSubscription,
+  savePushSubscription,
+} from "@/modules/notifications/server"
 import {
   completeOnboarding,
   getImportState,
@@ -32,6 +37,7 @@ import {
 } from "@/modules/shell/validators/connect-mailbox"
 import { createWorkspaceSchema } from "@/modules/shell/validators/create-workspace"
 import { joinWorkspaceSchema } from "@/modules/shell/validators/join-workspace"
+import { saveNotificationsSchema } from "@/modules/shell/validators/save-notifications"
 import { switchWorkspaceSchema } from "@/modules/shell/validators/switch-workspace"
 import {
   activateWorkspace,
@@ -39,6 +45,7 @@ import {
   createOrganization,
   getActiveWorkspace,
 } from "@/modules/workspaces/server"
+import { isPushEndpoint } from "@/server/providers/web-push"
 import { connectPasswordMailbox, requestMailboxAccess } from "./connect-mailbox"
 import { joinWithCode } from "./join-workspace"
 
@@ -65,6 +72,44 @@ export async function readLastMailChangeAction(): Promise<number> {
   )
   if (!workspace) return 0
   return getLastMailChange({ userId: user.id, workspaceId: workspace.id })
+}
+
+export async function saveNotificationsAction(
+  input: unknown
+): Promise<ShellActionResult> {
+  const { user, session } = await requireVerifiedSession()
+  const parsed = saveNotificationsSchema.safeParse(input)
+  if (!parsed.success) {
+    return validationFailure(
+      parsed.error,
+      SHELL_ERROR_MESSAGES.notificationsFailed
+    )
+  }
+  if (!isPushEndpoint(parsed.data.endpoint)) {
+    return { ok: false, message: SHELL_ERROR_MESSAGES.notificationsFailed }
+  }
+
+  try {
+    await savePushSubscription(
+      { sessionId: session.id, userId: user.id, locale: await getLocale() },
+      parsed.data
+    )
+  } catch (error) {
+    console.error("[shell] Notifications were not saved", errorCode(error))
+    return { ok: false, message: SHELL_ERROR_MESSAGES.notificationsFailed }
+  }
+  return { ok: true, data: undefined }
+}
+
+export async function removeNotificationsAction(): Promise<ShellActionResult> {
+  const { session } = await requireVerifiedSession()
+  try {
+    await removePushSubscription(session.id)
+  } catch (error) {
+    console.error("[shell] Notifications were not removed", errorCode(error))
+    return { ok: false, message: SHELL_ERROR_MESSAGES.notificationsFailed }
+  }
+  return { ok: true, data: undefined }
 }
 
 export async function switchWorkspaceAction(

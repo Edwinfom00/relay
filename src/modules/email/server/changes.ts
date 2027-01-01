@@ -27,7 +27,7 @@ type MailChanges = {
   folders: SourceFolder[]
   messages: SourceMessage[]
   removedIds: string[]
-  newMessages: number
+  arrivedIds: string[]
 }
 
 export async function readChanges({
@@ -48,7 +48,7 @@ export async function readChanges({
       folders: [],
       messages: [],
       removedIds: [],
-      newMessages: 0,
+      arrivedIds: [],
     }
   }
 
@@ -70,10 +70,13 @@ export async function readChanges({
     folders,
     messages,
     removedIds: changedIds.filter((id) => !keptIds.has(id)),
-    newMessages: messages.filter(
-      ({ id, folderIds }) =>
-        !known.has(id) && folderIds.some((folder) => inboxIds.includes(folder))
-    ).length,
+    arrivedIds: messages
+      .filter(
+        ({ id, folderIds }) =>
+          !known.has(id) &&
+          folderIds.some((folder) => inboxIds.includes(folder))
+      )
+      .map(({ id }) => id),
   }
 }
 

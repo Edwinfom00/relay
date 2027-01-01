@@ -9,8 +9,10 @@ import {
   getSidebarDefaultOpen,
 } from "@/modules/shell/server/queries"
 import { AppSidebar } from "@/modules/shell/ui/components/app-sidebar"
+import { MailArrivals } from "@/modules/shell/ui/components/mail-arrivals"
 import { MobileBar } from "@/modules/shell/ui/components/mobile-bar"
 import { NewMailListener } from "@/modules/shell/ui/components/new-mail-listener"
+import { NotificationPrompt } from "@/modules/shell/ui/components/notification-prompt"
 import { WorkspaceSetup } from "@/modules/shell/ui/components/workspace-setup"
 
 type ShellLayoutViewProps = {
@@ -39,6 +41,10 @@ export async function ShellLayoutView({ children }: ShellLayoutViewProps) {
         workspaceId={shell.activeWorkspaceId}
         initialChange={shell.lastMailChange}
       />
+      <MailArrivals
+        workspaces={shell.workspaces}
+        activeWorkspaceId={shell.activeWorkspaceId}
+      />
       <AppSidebar shell={shell} signOutAction={signOutAction} />
       <SidebarInset className="min-w-0">
         <MobileBar />
@@ -50,6 +56,9 @@ export async function ShellLayoutView({ children }: ShellLayoutViewProps) {
         copiedProviders={shell.copiedProviders}
         email={shell.user.email}
       />
+      {shell.notificationAccess && (
+        <NotificationPrompt access={shell.notificationAccess} />
+      )}
     </SidebarProvider>
   )
 }

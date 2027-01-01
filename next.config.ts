@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
         source: "/sender-logos/:file",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
       },
+      {
+        source: "/notifications-worker.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'" },
+        ],
+      },
     ]
   },
   serverExternalPackages: ["imapflow"],

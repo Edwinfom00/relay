@@ -10,6 +10,14 @@ export const SYNC_POLL_MS = 5_000
 
 export const MAIL_POLL_MS = 5_000
 
+export const ARRIVAL_CARD_MS = 8_000
+
+export const NOTIFICATION_RENEWAL_MS = 60 * 60_000
+
+export const NOTIFICATION_CHOICE_KEY = "relay-notifications"
+
+export const NOTIFICATION_TOAST_ID = "notifications"
+
 export const SYNC_FAREWELL_MS = 6_000
 
 export const SIDEBAR_COOKIE = "sidebar_state"
@@ -74,6 +82,7 @@ export const SHELL_ERROR_MESSAGES = {
   mailProviderNotReady: "errors.mailProviderNotReady",
   mailServerUnreachable: "errors.mailServerUnreachable",
   tooManyAttempts: "errors.tooManyAttempts",
+  notificationsFailed: "errors.notificationsFailed",
 } as const
 
 export const SHELL_VALIDATION_MESSAGES = {

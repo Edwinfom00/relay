@@ -798,7 +798,8 @@
       "connectFailed": "La boîte n’a pas été connectée. Réessayez.",
       "mailProviderNotReady": "Relay ne peut pas ouvrir ce type de boîte pour le moment. Réessayez plus tard.",
       "mailServerUnreachable": "Le serveur de messagerie ne répond pas. Réessayez dans quelques minutes.",
-      "tooManyAttempts": "Trop de tentatives. Attendez 15 minutes, puis réessayez."
+      "tooManyAttempts": "Trop de tentatives. Attendez 15 minutes, puis réessayez.",
+      "notificationsFailed": "Les notifications n’ont pas été modifiées. Réessayez."
     },
     "allFolders": "Afficher les {count} dossiers",
     "fewerFolders": "Afficher moins de dossiers",
@@ -913,6 +914,37 @@
           "title": "Boîte connectée",
           "description": "Relay copiera ses e-mails dès que ce fournisseur sera pris en charge."
         }
+      }
+    },
+    "notifications": {
+      "label": "Notifications",
+      "prompt": {
+        "title": "Ne manquez aucun e-mail",
+        "description": "Relay peut vous annoncer les nouveaux e-mails sur cet appareil, même quand cette page est fermée. Vous pouvez changer ce choix dans le menu du compte.",
+        "turnOn": "Activer les notifications",
+        "pending": "Activation",
+        "decline": "Plus tard"
+      },
+      "turnedOn": {
+        "title": "Notifications activées",
+        "description": "Les nouveaux e-mails sont annoncés sur cet appareil."
+      },
+      "turnedOff": "Notifications désactivées sur cet appareil",
+      "failed": {
+        "title": "Les notifications n’ont pas été activées",
+        "description": "Votre navigateur ne les a pas acceptées. Réessayez dans un instant."
+      },
+      "blocked": {
+        "title": "Votre navigateur bloque les notifications",
+        "description": "Autorisez-les pour Relay dans les réglages du site, près de la barre d’adresse."
+      },
+      "unsupported": {
+        "title": "Notifications indisponibles ici",
+        "description": "Sur iPhone et iPad, ajoutez Relay à l’écran d’accueil et ouvrez-le depuis là."
+      },
+      "arrival": {
+        "now": "à l’instant",
+        "close": "Fermer"
       }
     }
   },
@@ -1224,6 +1256,12 @@
       "dockShortcut": "Alt {key}",
       "failed": "La réponse n’a pas pu être ouverte. Actualisez la page et réessayez."
     }
+  },
+  "notifications": {
+    "newMail": "{count, plural, one {# nouvel e-mail} other {# nouveaux e-mails}}",
+    "unknownSender": "Expéditeur inconnu",
+    "noSubject": "(sans objet)",
+    "others": "{count, plural, one {# autre} other {# autres}}"
   },
   "emails": {
     "shared": {

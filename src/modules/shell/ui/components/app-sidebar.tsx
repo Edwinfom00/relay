@@ -46,7 +46,11 @@ export function AppSidebar({ shell, signOutAction }: AppSidebarProps) {
             />
           )}
           <SupportNav />
-          <UserButton user={shell.user} signOutAction={signOutAction} />
+          <UserButton
+            user={shell.user}
+            notificationAccess={shell.notificationAccess}
+            signOutAction={signOutAction}
+          />
         </SidebarFooter>
       </div>
     </Sidebar>

@@ -25,21 +25,27 @@ import { Spinner } from "@/components/ui/spinner"
 import { useChangeLocale } from "@/hooks/use-change-locale"
 import { useThemeReveal } from "@/hooks/use-theme-reveal"
 import { LOCALES } from "@/lib/i18n/config"
-import type { ShellUser } from "@/modules/shell/@types"
+import type { NotificationAccess, ShellUser } from "@/modules/shell/@types"
 import {
   useSignOut,
   type SignOutAction,
 } from "@/modules/shell/hooks/use-sign-out"
+import { NotificationItem } from "./notification-item"
 import { UserAvatar } from "./user-avatar"
 
 type UserButtonProps = {
   user: ShellUser
+  notificationAccess?: NotificationAccess
   signOutAction: SignOutAction
 }
 
 const ITEM_CLASS_NAME = "app-item gap-2.5 px-2 py-2"
 
-export function UserButton({ user, signOutAction }: UserButtonProps) {
+export function UserButton({
+  user,
+  notificationAccess,
+  signOutAction,
+}: UserButtonProps) {
   const t = useTranslations("shell.user")
   const tLocale = useTranslations("common.locale")
   const { toggleTheme } = useThemeReveal()
@@ -91,6 +97,12 @@ export function UserButton({ user, signOutAction }: UserButtonProps) {
           <span className="dark:hidden">{t("darkTheme")}</span>
           <span className="hidden dark:inline">{t("lightTheme")}</span>
         </DropdownMenuItem>
+        {notificationAccess && (
+          <NotificationItem
+            access={notificationAccess}
+            className={ITEM_CLASS_NAME}
+          />
+        )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className={ITEM_CLASS_NAME}>
             <LanguagesIcon aria-hidden="true" />

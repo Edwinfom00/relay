@@ -16,6 +16,7 @@ import { SETUP_ROUTE, SIDEBAR_COOKIE } from "@/modules/shell/constants"
 import { PERSONAL_WORKSPACE_TYPE } from "@/modules/workspaces/constants"
 import { listJoinedWorkspaces } from "@/modules/workspaces/server"
 import { SYNCED_PROVIDERS } from "@/server/providers/mailbox-source"
+import { getPushPublicKey } from "@/server/providers/web-push"
 
 export async function getSidebarDefaultOpen() {
   const cookieStore = await cookies()
@@ -44,6 +45,7 @@ export async function getShell(): Promise<Shell> {
     getImportState(),
   ])
 
+  const publicKey = getPushPublicKey()
   return {
     user: {
       id: user.id,
@@ -62,5 +64,6 @@ export async function getShell(): Promise<Shell> {
     sync: sync ?? null,
     lastMailChange,
     copiedProviders: SYNCED_PROVIDERS,
+    notificationAccess: publicKey ? { userId: user.id, publicKey } : undefined,
   }
 }

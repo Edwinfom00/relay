@@ -16,6 +16,7 @@ import {
   saveMailCheck,
   type DueMailbox,
 } from "@/modules/accounts/server"
+import { notifyNewMail } from "@/modules/notifications/server"
 import { ClientRefusal } from "@/server/providers/mailbox-oauth"
 import {
   getMailboxSource,
@@ -43,15 +44,18 @@ async function copyNewMail(due: DueMailbox, mustRenew: boolean) {
   const hasChanged =
     changes.messages.length > 0 || changes.removedIds.length > 0
 
-  return db.transaction(async (tx) => {
+  const isStored = await db.transaction(async (tx) => {
     const isSaved = await saveMailCheck(tx, due, {
       cursor: changes.cursor,
       hasChanged,
     })
-    if (!isSaved) return 0
-    if (hasChanged) await storeChanges(tx, due, changes)
-    return changes.newMessages
+    if (isSaved && hasChanged) await storeChanges(tx, due, changes)
+    return isSaved
   })
+  if (!isStored) return 0
+
+  void notifyNewMail(due.mailboxId, changes.arrivedIds)
+  return changes.arrivedIds.length
 }
 
 async function checkMailbox(due: DueMailbox) {

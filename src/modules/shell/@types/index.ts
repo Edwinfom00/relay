@@ -36,6 +36,18 @@ export type ShellFolder = {
   name: string
 }
 
+export type NotificationAccess = {
+  userId: string
+  publicKey: string
+}
+
+export type NotificationStatus =
+  | "unsupported"
+  | "blocked"
+  | "undecided"
+  | "off"
+  | "on"
+
 export type Shell = {
   user: ShellUser
   workspaces: ShellWorkspace[]
@@ -46,6 +58,7 @@ export type Shell = {
   sync: ImportState | null
   lastMailChange: number
   copiedProviders: MailProvider[]
+  notificationAccess?: NotificationAccess
 }
 
 export type NavFeature = (typeof NAV_FEATURES)[number]

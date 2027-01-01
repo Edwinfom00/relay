@@ -798,7 +798,8 @@
       "connectFailed": "The mailbox was not connected. Try again.",
       "mailProviderNotReady": "Relay cannot open this kind of mailbox at the moment. Try again later.",
       "mailServerUnreachable": "The mail server does not answer. Try again in a few minutes.",
-      "tooManyAttempts": "Too many attempts. Wait 15 minutes, then try again."
+      "tooManyAttempts": "Too many attempts. Wait 15 minutes, then try again.",
+      "notificationsFailed": "Notifications were not changed. Try again."
     },
     "allFolders": "Show all {count} folders",
     "fewerFolders": "Show fewer folders",
@@ -913,6 +914,37 @@
           "title": "Mailbox connected",
           "description": "Relay copies its mail as soon as this provider is supported."
         }
+      }
+    },
+    "notifications": {
+      "label": "Notifications",
+      "prompt": {
+        "title": "Know when mail arrives",
+        "description": "Relay can tell you about new mail on this device, even when this page is closed. You can change this in your account menu.",
+        "turnOn": "Turn on notifications",
+        "pending": "Turning on",
+        "decline": "Not now"
+      },
+      "turnedOn": {
+        "title": "Notifications are on",
+        "description": "New mail is announced on this device."
+      },
+      "turnedOff": "Notifications are off on this device",
+      "failed": {
+        "title": "Notifications were not turned on",
+        "description": "Your browser did not accept them. Try again in a moment."
+      },
+      "blocked": {
+        "title": "Your browser blocks notifications",
+        "description": "Allow them for Relay in the site settings, next to the address bar."
+      },
+      "unsupported": {
+        "title": "Notifications are not available here",
+        "description": "On iPhone and iPad, add Relay to your home screen and open it from there."
+      },
+      "arrival": {
+        "now": "now",
+        "close": "Close"
       }
     }
   },
@@ -1224,6 +1256,12 @@
       "dockShortcut": "Alt {key}",
       "failed": "The reply could not be opened. Refresh the page and try again."
     }
+  },
+  "notifications": {
+    "newMail": "{count, plural, one {# new email} other {# new emails}}",
+    "unknownSender": "Unknown sender",
+    "noSubject": "(no subject)",
+    "others": "{count, plural, one {# other} other {# others}}"
   },
   "emails": {
     "shared": {

@@ -50,6 +50,18 @@ New mail does not use Trigger.dev. The app server checks each synchronized mailb
 
 The `system-check` task confirms that tasks can reach the database and the mailbox encryption key. Run it from the Test page of the dashboard.
 
+### Notifications
+
+Relay announces new mail through Web Push, which needs one pair of keys and no account:
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+Write them to `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Every server that shares a database must use the same pair, because any of them can be the one that finds the new mail. Changing the pair is safe: each browser subscribes again the next time Relay is opened there. Without the keys, notifications are hidden.
+
+Browsers allow notifications on `localhost` and on HTTPS addresses. On iPhone and iPad, Relay must first be added to the home screen.
+
 Before pushing:
 
 ```bash

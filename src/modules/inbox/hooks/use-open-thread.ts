@@ -1,11 +1,31 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { useSearchParams } from "next/navigation"
+import { OPENED_MAIL_PARAM } from "@/lib/mail-arrival"
 import type { ThreadItem } from "@/modules/inbox/@types"
 
 export function useOpenThread(threads: ThreadItem[]) {
-  const [openId, setOpenId] = useState<string | null>(null)
-  const position = threads.findIndex(({ id }) => id === openId)
+  const requestedId = useSearchParams().get(OPENED_MAIL_PARAM)
+  const [openId, setOpenId] = useState(requestedId)
+  const [seenRequest, setSeenRequest] = useState(requestedId)
+
+  if (seenRequest !== requestedId) {
+    setSeenRequest(requestedId)
+    if (requestedId) setOpenId(requestedId)
+  }
+
+  useEffect(() => {
+    if (!requestedId) return
+    const url = new URL(window.location.href)
+    url.searchParams.delete(OPENED_MAIL_PARAM)
+    window.history.replaceState(null, "", url)
+  }, [requestedId])
+
+  const position = threads.findIndex(
+    ({ id, bundled }) =>
+      id === openId || bundled.some((mail) => mail.id === openId)
+  )
   const previous = threads[position - 1]
   const next = threads[position + 1]
 

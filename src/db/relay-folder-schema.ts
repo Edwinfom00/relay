@@ -34,6 +34,7 @@ export const relayFolder = pgTable(
     icon: text("icon").$type<FolderIcon>().notNull(),
     rules: jsonb("rules").$type<MailRule[]>().notNull(),
     matchesAnyRule: boolean("matches_any_rule").notNull(),
+    skipsInbox: boolean("skips_inbox").default(false).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

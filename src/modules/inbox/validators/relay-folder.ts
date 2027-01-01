@@ -6,7 +6,8 @@ import { filterFields } from "./filter-threads"
 import { viewIdSchema } from "./thread-view"
 
 export const relayFolderSchema = insertRelayFolderSchema
-  .pick({ icon: true, matchesAnyRule: true })
+  .pick({ icon: true, matchesAnyRule: true, skipsInbox: true })
+  .required()
   .extend({
     name: z
       .string()

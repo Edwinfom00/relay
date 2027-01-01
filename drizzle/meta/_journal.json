@@ -99,6 +99,13 @@
       "when": 1798798210554,
       "tag": "0013_relay_folders",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798799420306,
+      "tag": "0014_folder_skips_inbox",
+      "breakpoints": true
     }
   ]
 }

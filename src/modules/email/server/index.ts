@@ -35,6 +35,7 @@ export { type ThreadFilters } from "./thread-filters"
 export {
   countFolderThreads,
   countThreads,
+  findFolderOutsideInbox,
   listThreads,
   type ThreadScope,
 } from "./threads"

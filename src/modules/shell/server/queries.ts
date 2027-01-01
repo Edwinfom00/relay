@@ -47,7 +47,7 @@ export async function getShell(): Promise<Shell> {
   const mailboxIds = mailboxes.map(({ id }) => id)
   const [providerFolders, counts, folderCounts, sync] = await Promise.all([
     listCustomFolders(mailboxIds),
-    countThreads(mailboxIds, user.id),
+    countThreads(mailboxIds, user.id, relayFolders),
     countFolderThreads(mailboxIds, relayFolders),
     getImportState(),
   ])

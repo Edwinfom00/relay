@@ -1378,7 +1378,6 @@
       },
       "rulesLabel": "Rassembler les e-mails quand",
       "mailboxLabel": "Reçus dans",
-      "keepsInbox": "Les e-mails restent aussi dans la boîte de réception.",
       "preview": {
         "idle": "Ajoutez une condition pour voir les e-mails concernés.",
         "searching": "Recherche dans vos e-mails",
@@ -1390,7 +1389,8 @@
       "delete": "Supprimer le dossier",
       "deleting": "Suppression",
       "deleteTitle": "Supprimer « {name} » ?",
-      "deleteDescription": "Aucun e-mail n’est supprimé. Les conversations restent dans vos boîtes."
+      "deleteDescription": "Aucun e-mail n’est supprimé. Les conversations restent dans vos boîtes.",
+      "skipsInbox": "Retirer ces e-mails de la boîte de réception"
     },
     "inMailbox": "Reçu dans {mailbox}"
   },

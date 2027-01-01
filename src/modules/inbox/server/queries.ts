@@ -1,15 +1,17 @@
 import "server-only"
 import { cache } from "react"
 import { subDays } from "date-fns"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import type { Session } from "@/lib/auth"
-import type { MailSection } from "@/lib/mail-sections"
+import { OPENED_MAIL_PARAM, openedMailUrl } from "@/lib/mail-arrival"
+import { folderRoute, type MailSection } from "@/lib/mail-sections"
 import { requireVerifiedSession } from "@/lib/session"
 import {
   listReadableMailboxes,
   listSendableMailboxes,
 } from "@/modules/accounts/server"
 import {
+  findFolderOutsideInbox,
   listCustomFolders,
   listMailDrafts,
   listRelayFolders,
@@ -116,12 +118,19 @@ function toFilters(
 function toScope(
   view: ThreadView,
   userId: string,
+  folders: RelayFolder[],
   folder?: RelayFolder
 ): ThreadScope {
   if (folder) return { folder }
   if (view.kind === "folder") return { folderId: view.id }
-  if (view.kind === "mailbox") return { section: view.section, userId }
-  return { section: view.kind === "section" ? view.id : view.kind, userId }
+  if (view.kind === "mailbox") {
+    return { section: view.section, userId, folders }
+  }
+  return {
+    section: view.kind === "section" ? view.id : view.kind,
+    userId,
+    folders,
+  }
 }
 
 export async function readThreads(
@@ -149,7 +158,7 @@ export async function readThreads(
     : mailboxes
   const threads = await listThreads(
     searched.map(({ id }) => id),
-    toScope(view, userId, folder),
+    toScope(view, userId, folders, folder),
     toFilters(
       search,
       searched.map(({ address }) => address),
@@ -178,11 +187,26 @@ async function getPage(
   return page
 }
 
+async function openInFolder(
+  { mailboxes, folders }: Reader,
+  searchParams: InboxSearchParams
+) {
+  const messageId = (await searchParams)[OPENED_MAIL_PARAM]
+  if (typeof messageId !== "string") return
+  const folder = await findFolderOutsideInbox(
+    mailboxes.map(({ id }) => id),
+    folders,
+    messageId
+  )
+  if (folder) redirect(openedMailUrl(messageId, folderRoute(folder.id)))
+}
+
 export async function getInbox(
   section: MailSection,
   searchParams: InboxSearchParams
 ) {
   const reader = await getReader()
+  if (section === "inbox") await openInFolder(reader, searchParams)
   const [page, drafts] = await Promise.all([
     getPage(reader, { kind: "section", id: section }, searchParams),
     section === "drafts"

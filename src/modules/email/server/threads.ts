@@ -52,15 +52,16 @@ type ThreadSection = MailSection | "everywhere" | "received"
 type FolderRules = Pick<RelayFolder, "rules" | "matchesAnyRule">
 
 export type ThreadScope =
-  | { section: ThreadSection; userId: string }
+  | { section: ThreadSection; userId: string; folders: RelayFolder[] }
   | { folderId: string }
   | { folder: FolderRules }
 
 const SECTION_FILTERS: Record<
   ThreadSection,
-  ((userId: string) => SQL | undefined) | null
+  ((userId: string, folders: RelayFolder[]) => SQL | undefined) | null
 > = {
-  inbox: () => isInFolder(["inbox"]),
+  inbox: (_userId, folders) =>
+    and(isInFolder(["inbox"]), staysInInbox(folders)),
   starred: () => eq(mailMessage.isStarred, true),
   drafts: (userId) => or(isInFolder(["drafts"]), hasReplyDraft(userId)),
   sent: () => isInFolder(["sent"]),
@@ -79,6 +80,20 @@ function isReceived() {
   )
 }
 
+function isTakenBy({ mailboxId, rules, matchesAnyRule }: RelayFolder) {
+  return and(
+    mailboxId ? eq(mailMessage.mailboxId, mailboxId) : undefined,
+    matchesRules(rules, matchesAnyRule)
+  )
+}
+
+function staysInInbox(folders: RelayFolder[]) {
+  const isTaken = or(
+    ...folders.filter(({ skipsInbox }) => skipsInbox).map(isTakenBy)
+  )
+  return isTaken && not(isTaken)
+}
+
 function belongsTo({ rules, matchesAnyRule }: FolderRules) {
   return and(isReceived(), matchesRules(rules, matchesAnyRule))
 }
@@ -86,7 +101,7 @@ function belongsTo({ rules, matchesAnyRule }: FolderRules) {
 function toScopeFilter(scope: ThreadScope) {
   if ("folder" in scope) return belongsTo(scope.folder)
   if ("folderId" in scope) return isInFolderId(scope.folderId)
-  return SECTION_FILTERS[scope.section]?.(scope.userId)
+  return SECTION_FILTERS[scope.section]?.(scope.userId, scope.folders)
 }
 
 function toCategories(folderIds: string[], isImportant: boolean) {
@@ -260,7 +275,11 @@ export async function listThreads(
   })
 }
 
-export async function countThreads(mailboxIds: string[], userId: string) {
+export async function countThreads(
+  mailboxIds: string[],
+  userId: string,
+  folders: RelayFolder[]
+) {
   const counts = new Map(
     mailboxIds.map((id) => [id, { inbox: 0, drafts: 0 }])
   )
@@ -268,7 +287,8 @@ export async function countThreads(mailboxIds: string[], userId: string) {
 
   const isUnreadInInbox = and(
     eq(mailFolder.kind, "inbox"),
-    eq(mailMessage.isUnread, true)
+    eq(mailMessage.isUnread, true),
+    staysInInbox(folders)
   )
   const isDrafted = or(eq(mailFolder.kind, "drafts"), hasReplyDraft(userId))
 
@@ -315,7 +335,9 @@ export async function countFolderThreads(
   mailboxIds: string[],
   folders: RelayFolder[]
 ) {
-  if (mailboxIds.length === 0 || folders.length === 0) return new Map<string, number>()
+  if (mailboxIds.length === 0 || folders.length === 0) {
+    return new Map<string, number>()
+  }
 
   const thread = sql`(${mailMessage.mailboxId}, ${mailMessage.providerThreadId})`
   const [counted] = await db
@@ -345,4 +367,28 @@ export async function countFolderThreads(
       )
     )
   return new Map<string, number>(Object.entries(counted))
+}
+
+export async function findFolderOutsideInbox(
+  mailboxIds: string[],
+  folders: RelayFolder[],
+  messageId: string
+) {
+  const skipping = folders.filter(({ skipsInbox }) => skipsInbox)
+  if (mailboxIds.length === 0 || skipping.length === 0) return undefined
+
+  const [taken] = await db
+    .select(
+      Object.fromEntries(
+        skipping.map((folder) => [folder.id, sql<boolean>`${isTakenBy(folder)}`])
+      )
+    )
+    .from(mailMessage)
+    .where(
+      and(
+        eq(mailMessage.id, messageId),
+        inArray(mailMessage.mailboxId, mailboxIds)
+      )
+    )
+  return taken && skipping.find(({ id }) => taken[id])
 }

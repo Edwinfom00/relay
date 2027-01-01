@@ -38,14 +38,22 @@ function startingValues({
   sender,
 }: Pick<UseSaveFolderOptions, "folder" | "sender">): RelayFolderValues {
   if (folder) {
-    const { name, icon, mailboxId, matchesAnyRule, rules } = folder
-    return { name, icon, mailboxId: mailboxId ?? "", matchesAnyRule, rules }
+    const { name, icon, mailboxId, matchesAnyRule, skipsInbox, rules } = folder
+    return {
+      name,
+      icon,
+      mailboxId: mailboxId ?? "",
+      matchesAnyRule,
+      skipsInbox,
+      rules,
+    }
   }
   return {
     name: sender?.name.slice(0, FOLDER_NAME_MAX_LENGTH) ?? "",
     icon: DEFAULT_FOLDER_ICON,
     mailboxId: "",
     matchesAnyRule: true,
+    skipsInbox: false,
     rules: [
       sender
         ? {
@@ -89,6 +97,10 @@ export function useSaveFolder({
     form.setValue("matchesAnyRule", matchesAnyRule, { shouldDirty: true })
   }
 
+  function setSkipsInbox(skipsInbox: boolean) {
+    form.setValue("skipsInbox", skipsInbox, { shouldDirty: true })
+  }
+
   const onSubmit = form.handleSubmit((submitted) => {
     setFormError(null)
     startTransition(async () => {
@@ -110,6 +122,7 @@ export function useSaveFolder({
     selectIcon,
     selectMailbox,
     setMatchesAnyRule,
+    setSkipsInbox,
     onSubmit,
     isPending,
     formError,

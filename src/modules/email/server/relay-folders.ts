@@ -8,7 +8,7 @@ import { RELAY_FOLDERS_MAX } from "@/modules/email/constants"
 
 type FolderContent = Pick<
   typeof relayFolder.$inferInsert,
-  "name" | "icon" | "mailboxId" | "rules" | "matchesAnyRule"
+  "name" | "icon" | "mailboxId" | "rules" | "matchesAnyRule" | "skipsInbox"
 >
 
 function isFolderOf({ userId, workspaceId }: MailboxActor) {
@@ -27,6 +27,7 @@ export async function listRelayFolders(actor: MailboxActor) {
       mailboxId: relayFolder.mailboxId,
       rules: relayFolder.rules,
       matchesAnyRule: relayFolder.matchesAnyRule,
+      skipsInbox: relayFolder.skipsInbox,
     })
     .from(relayFolder)
     .where(isFolderOf(actor))

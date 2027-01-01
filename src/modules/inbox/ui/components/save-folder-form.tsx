@@ -8,6 +8,8 @@ import { ComposerPicker } from "@/components/shared/composer-picker"
 import { FormMessage } from "@/components/shared/form-message"
 import { MailProviderIcon } from "@/components/shared/mail-provider-icon"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import type { InboxMailbox } from "@/modules/inbox/@types"
 import { useFolderPreview } from "@/modules/inbox/hooks/use-folder-preview"
 import { useInboxMessage } from "@/modules/inbox/hooks/use-inbox-message"
@@ -24,6 +26,8 @@ type SaveFolderFormProps = SaveFolderControls & {
 
 export const FOLDER_NAME_ID = "relay-folder-name"
 
+const SKIPS_INBOX_ID = "relay-folder-skips-inbox"
+
 const EVERY_MAILBOX = "every"
 
 export function SaveFolderForm({
@@ -35,6 +39,7 @@ export function SaveFolderForm({
   selectIcon,
   selectMailbox,
   setMatchesAnyRule,
+  setSkipsInbox,
   onSubmit,
   isPending,
   formError,
@@ -55,7 +60,21 @@ export function SaveFolderForm({
       pendingLabel={isNew ? t("folderForm.creating") : t("folderForm.saving")}
       details={<FolderPreview preview={preview} />}
       footnote={
-        <span className="max-sm:hidden">{t("folderForm.keepsInbox")}</span>
+        <>
+          <Switch
+            id={SKIPS_INBOX_ID}
+            size="sm"
+            checked={values.skipsInbox}
+            disabled={isPending}
+            onCheckedChange={setSkipsInbox}
+          />
+          <Label
+            htmlFor={SKIPS_INBOX_ID}
+            className="app-meta text-muted-foreground"
+          >
+            {t("folderForm.skipsInbox")}
+          </Label>
+        </>
       }
     >
       <FormMessage message={translate(formError)} />

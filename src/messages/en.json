@@ -1378,7 +1378,6 @@
       },
       "rulesLabel": "Collect mail when",
       "mailboxLabel": "Received in",
-      "keepsInbox": "Mail also stays in your inbox.",
       "preview": {
         "idle": "Add a condition to see which mail it collects.",
         "searching": "Looking through your mail",
@@ -1390,7 +1389,8 @@
       "delete": "Delete folder",
       "deleting": "Deleting",
       "deleteTitle": "Delete “{name}”?",
-      "deleteDescription": "No mail is deleted. Its conversations stay in your mailboxes."
+      "deleteDescription": "No mail is deleted. Its conversations stay in your mailboxes.",
+      "skipsInbox": "Keep this mail out of the inbox"
     },
     "inMailbox": "Received in {mailbox}"
   },

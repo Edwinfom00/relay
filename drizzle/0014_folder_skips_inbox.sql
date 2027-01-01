@@ -1,0 +1,1 @@
+ALTER TABLE "relay_folder" ADD COLUMN "skips_inbox" boolean DEFAULT false NOT NULL;

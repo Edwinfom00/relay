@@ -22,7 +22,10 @@ export function arrivalUrl(messageId: string) {
   return `${ARRIVALS_API_ROUTE}/${encodeURIComponent(messageId)}`
 }
 
-export function openedMailUrl(messageId: string) {
+export function openedMailUrl(
+  messageId: string,
+  route: string = MAIL_SECTION_ROUTES.inbox
+) {
   const params = new URLSearchParams({ [OPENED_MAIL_PARAM]: messageId })
-  return `${MAIL_SECTION_ROUTES.inbox}?${params}`
+  return `${route}?${params}`
 }

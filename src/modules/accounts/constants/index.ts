@@ -44,7 +44,9 @@ export const MAIL_CHECK_OUTCOMES = [
 
 export type MailCheckOutcome = (typeof MAIL_CHECK_OUTCOMES)[number]
 
-export const MAIL_CHECK_INTERVAL_MS = 30_000
+export const MAIL_CHECK_INTERVAL_MS = 10_000
+
+export const MAIL_CHECK_RETRY_MS = 30_000
 
 export const MANUAL_CHECK_GAP_MS = 5_000
 

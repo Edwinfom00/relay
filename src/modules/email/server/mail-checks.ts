@@ -12,6 +12,7 @@ import {
   markAccessLost,
   openMailAccess,
   requestResync,
+  retryMailCheckSoon,
   saveMailCheck,
   type DueMailbox,
 } from "@/modules/accounts/server"
@@ -62,6 +63,7 @@ async function checkMailbox(due: DueMailbox) {
       return 0
     }
     if (error.reason === "unauthorized") return copyNewMail(due, true)
+    if (error.reason === "unavailable") await retryMailCheckSoon(due)
     throw error
   }
 }

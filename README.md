@@ -46,7 +46,7 @@ Trigger.dev runs the background tasks in `src/server/jobs`, configured in `trigg
 npm run trigger:dev
 ```
 
-New mail does not use Trigger.dev. The app server checks each synchronized mailbox about every 30 seconds while it is running, including under `npm run dev`, against the database in `DATABASE_URL`.
+New mail does not use Trigger.dev. The app server checks each synchronized mailbox about every 10 seconds while it is running, including under `npm run dev`, against the database in `DATABASE_URL`.
 
 The `system-check` task confirms that tasks can reach the database and the mailbox encryption key. Run it from the Test page of the dashboard.
 

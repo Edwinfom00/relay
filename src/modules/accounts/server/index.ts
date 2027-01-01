@@ -21,6 +21,7 @@ export {
   getLastMailChange,
   getMailCheckOutcome,
   requestResync,
+  retryMailCheckSoon,
   saveMailCheck,
   type DueMailbox,
 } from "./mail-checks"

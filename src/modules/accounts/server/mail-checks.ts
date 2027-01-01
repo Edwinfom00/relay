@@ -17,6 +17,7 @@ import {
   MAIL_CHECK_BATCH_SIZE,
   MAIL_CHECK_INTERVAL_MS,
   MAIL_CHECK_LEASE_MS,
+  MAIL_CHECK_RETRY_MS,
   type MailCheckOutcome,
 } from "@/modules/accounts/constants"
 import { SYNCED_PROVIDERS } from "@/server/providers/mailbox-source"
@@ -97,6 +98,13 @@ export async function saveMailCheck(
     .where(isClaimed(due))
     .returning({ id: mailbox.id })
   return saved.length > 0
+}
+
+export async function retryMailCheckSoon(due: DueMailbox) {
+  await db
+    .update(mailbox)
+    .set({ nextCheckAt: new Date(Date.now() + MAIL_CHECK_RETRY_MS) })
+    .where(isClaimed(due))
 }
 
 export async function requestResync(due: DueMailbox) {

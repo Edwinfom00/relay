@@ -939,7 +939,7 @@
         "accessLost": "Access lost, reconnect this mailbox"
       },
       "looking": "Looking for new messages",
-      "doneHint": "Relay also checks on its own about every 30 seconds."
+      "doneHint": "Relay also checks on its own about every 10 seconds."
     },
     "noMailboxTitle": "No mailbox in this workspace",
     "noMailboxDescription": "Connect a mailbox to read its mail here.",

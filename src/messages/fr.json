@@ -939,7 +939,7 @@
         "accessLost": "Accès perdu, reconnectez cette boîte"
       },
       "looking": "Recherche en cours",
-      "doneHint": "Relay vérifie aussi tout seul toutes les 30 secondes environ."
+      "doneHint": "Relay vérifie aussi tout seul toutes les 10 secondes environ."
     },
     "noMailboxTitle": "Aucune boîte dans cet espace",
     "noMailboxDescription": "Connectez une boîte pour lire ses e-mails ici.",

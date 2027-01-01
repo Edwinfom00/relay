@@ -16,6 +16,7 @@ import {
   saveMailCheck,
   type DueMailbox,
 } from "@/modules/accounts/server"
+import { ClientRefusal } from "@/server/providers/mailbox-oauth"
 import {
   getMailboxSource,
   SourceRefusal,
@@ -57,6 +58,7 @@ async function checkMailbox(due: DueMailbox) {
   try {
     return await copyNewMail(due, false)
   } catch (error) {
+    if (error instanceof ClientRefusal) await retryMailCheckSoon(due)
     if (!(error instanceof SourceRefusal)) throw error
     if (error.reason === "cursor-expired") {
       await requestResync(due)

@@ -60,6 +60,15 @@ const renewalSchema = tokenSchema
 
 const REVOKED_GRANT = "invalid_grant"
 
+const REFUSED_CLIENTS = ["unauthorized_client", "invalid_client"]
+
+export class ClientRefusal extends CodedError {
+  constructor(code: string) {
+    super(code)
+    this.name = "ClientRefusal"
+  }
+}
+
 const refusalSchema = z.object({ error: z.string() })
 
 const TOKEN_BYTES = 32
@@ -168,7 +177,9 @@ export async function renewAccess(
   if (!response.ok) {
     const reason = await readRefusal(response)
     if (reason === REVOKED_GRANT) return { status: "revoked" }
-    throw new CodedError(`${provider}_renewal_${reason}`)
+    const code = `${provider}_renewal_${reason}`
+    if (REFUSED_CLIENTS.includes(reason)) throw new ClientRefusal(code)
+    throw new CodedError(code)
   }
 
   const token = renewalSchema.parse(await response.json())

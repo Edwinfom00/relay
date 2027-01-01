@@ -17,7 +17,7 @@ export type AccountLookup =
 export type OAuthAdapter = {
   tokenUrl: string
   revokeUrl?: string
-  readScope: string
+  requiredScopes: string[]
   readClient: () => OAuthClient | undefined
   authorizationUrl: (clientId: string, request: AuthorizationRequest) => URL
   lookUpAccount: (accessToken: string) => Promise<AccountLookup>

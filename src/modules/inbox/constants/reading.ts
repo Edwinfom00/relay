@@ -39,6 +39,14 @@ export const REPLY_SUBJECT_MAX_LENGTH = 250
 
 export const REPLY_BODY_MAX_LENGTH = 100_000
 
+export const REPLY_SIZE_MAX_BYTES = 20 * 1_000_000
+
+export const QUOTE_INTRO_MAX_LENGTH = 1_000
+
+export const FORWARDED_FILES_MAX = 100
+
+export const READ_MAILS_MAX = 100
+
 export const DRAFT_SAVE_DELAY_MS = 800
 
 export const REACTIONS = ["👍", "❤️", "🎉", "😂", "😮", "🙏"] as const

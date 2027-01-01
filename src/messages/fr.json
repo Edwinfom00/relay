@@ -560,7 +560,7 @@
       "issues": {
         "cancelled": "Vous avez fermé la demande avant de l’approuver. Rien n’a été partagé. Réessayez quand vous voulez.",
         "adminApproval": "Votre organisation doit d’abord approuver Relay. Demandez à votre administrateur {provider} de l’autoriser, puis réessayez.",
-        "missingScope": "La case qui permet à Relay de lire vos e-mails n’a pas été cochée. Réessayez en la cochant, car Relay ne peut rien afficher sans elle.",
+        "missingScope": "Relay n’a pas reçu toutes les autorisations nécessaires pour afficher, marquer et envoyer vos e-mails. Réessayez en les approuvant toutes.",
         "noMailbox": "Ce compte n’a pas de boîte chez {provider}. Réessayez avec un autre compte.",
         "alreadyConnected": "Quelqu’un a déjà connecté cette boîte dans cet espace. Utilisez une autre adresse.",
         "failed": "La demande à {provider} n’a pas abouti. Rien n’a été enregistré. Réessayez.",
@@ -583,12 +583,12 @@
       "staying": {
         "originals": "L’original de chaque message",
         "password": "Votre mot de passe, que Relay ne voit jamais",
-        "changes": "L’envoi, le déplacement et la suppression"
+        "changes": "Le déplacement et la suppression"
       },
       "comes": "Arrive dans Relay",
       "coming": {
         "messages": "Messages, dossiers et pièces jointes, à lire",
-        "readOnly": "Une clé en lecture seule, que vous pouvez reprendre",
+        "access": "Une clé pour lire, marquer et envoyer, que vous pouvez reprendre",
         "sealed": "Votre mot de passe, chiffré et jamais réaffiché",
         "copy": "Une copie supprimée dès que vous déconnectez"
       },
@@ -892,7 +892,7 @@
         },
         "serverPlaceholder": "imap.{domain}",
         "serverHint": "Laissez vide et Relay le cherche.",
-        "readOnly": "Relay peut seulement lire cette boîte.",
+        "access": "Relay lit cette boîte, marque comme lus les e-mails ouverts et envoie ce que vous écrivez.",
         "sealed": "Votre mot de passe est conservé chiffré.",
         "submit": "Connecter la boîte",
         "pending": "Connexion"
@@ -1095,6 +1095,9 @@
     },
     "reading": {
       "label": "Conversation",
+      "approvalTitle": "Les e-mails ouverts restent non lus dans votre messagerie",
+      "approvalDescription": "Approuvez à nouveau cette boîte pour que Relay marque vos e-mails comme lus et envoie vos réponses.",
+      "approve": "Approuver à nouveau",
       "close": "Fermer la conversation",
       "previous": "Conversation précédente",
       "next": "Conversation suivante",
@@ -1175,7 +1178,19 @@
       "replyTooLong": "Ce message est trop long.",
       "subjectTooLong": "Utilisez 250 caractères maximum pour l’objet.",
       "draftNotSaved": "Votre brouillon n’a pas pu être enregistré.",
-      "draftNotDiscarded": "Votre brouillon n’a pas pu être supprimé. Réessayez."
+      "draftNotDiscarded": "Votre brouillon n’a pas pu être supprimé. Réessayez.",
+      "sendFailed": "Votre message n’a pas été envoyé. Réessayez.",
+      "sendNotAllowed": "Vous ne pouvez pas envoyer depuis cette boîte.",
+      "sendUnapproved": "Relay a de nouveau besoin de votre approbation pour envoyer depuis cette boîte. Votre texte est conservé, pas les fichiers joints.",
+      "sendAccessLost": "Relay n’a plus accès à cette boîte. Approuvez-la à nouveau pour envoyer. Votre texte est conservé, pas les fichiers joints.",
+      "sendThrottled": "Votre messagerie limite les demandes. Patientez quelques minutes, puis réessayez.",
+      "sendRejected": "Votre messagerie a refusé ce message. Vérifiez les destinataires et les fichiers.",
+      "sendTooLarge": "Ce message est trop volumineux. Retirez des fichiers ou des images.",
+      "sendUnavailable": "Votre messagerie est injoignable. Rien n’a été envoyé. Réessayez.",
+      "sendUncertain": "Relay n’a pas pu confirmer que tout le monde a reçu ce message. Vérifiez vos e-mails envoyés avant de le renvoyer.",
+      "originalMissing": "Le message d’origine ou l’un de ses fichiers n’a pas pu être lu. Rien n’a été envoyé.",
+      "markReadFailed": "Cet e-mail n’a pas pu être marqué comme lu.",
+      "reconnectFailed": "L’approbation de cette boîte n’a pas pu être ouverte. La personne qui l’a connectée doit le faire."
     },
     "rules": {
       "title": "Filtres personnalisés",
@@ -1229,6 +1244,8 @@
       "body": "Votre message",
       "placeholder": "Écrivez votre message",
       "send": "Envoyer",
+      "sending": "Envoi",
+      "sent": "Message envoyé",
       "attach": "Joindre des fichiers",
       "preview": "Aperçu",
       "edit": "Modifier",
@@ -1239,8 +1256,6 @@
       "removeRecipient": "Retirer {address}",
       "removeFile": "Retirer {name}",
       "imageRefused": "Utilisez une image PNG, JPEG, GIF ou WebP de moins de 5 Mo.",
-      "notReady": "L’envoi n’est pas encore disponible",
-      "notReadyDescription": "Rien n’a été envoyé. Votre texte est conservé dans les brouillons.",
       "draft": {
         "saving": "Enregistrement…",
         "saved": "Brouillon enregistré",

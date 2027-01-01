@@ -6,7 +6,12 @@ import {
   readGmailContent,
   readGmailMessage,
 } from "./gmail-message"
-import { hasFailed, requestGmail, unexpectedStatus } from "./gmail-request"
+import {
+  commandGmail,
+  hasFailed,
+  requestGmail,
+  unexpectedStatus,
+} from "./gmail-request"
 import {
   SourceRefusal,
   type MailboxSource,
@@ -227,6 +232,11 @@ export const gmail: MailboxSource = {
       data: new Uint8Array(Buffer.from(data, "base64url")),
     }
   },
+  markRead: (accessToken, messageIds) =>
+    commandGmail(accessToken, "messages/batchModify", {
+      ids: messageIds,
+      removeLabelIds: ["UNREAD"],
+    }),
   webUrl: (address, threadId) => {
     const url = new URL(WEB_URL)
     url.searchParams.set("authuser", address)

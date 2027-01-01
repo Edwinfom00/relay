@@ -101,6 +101,7 @@ export type MailboxSource = {
     messageId: string,
     partId: string
   ) => Promise<SourceFile | undefined>
+  markRead: (accessToken: string, messageIds: string[]) => Promise<void>
   webUrl: (address: string, threadId: string) => string
   listChanges: (
     accessToken: string,

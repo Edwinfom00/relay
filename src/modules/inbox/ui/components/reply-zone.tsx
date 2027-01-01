@@ -48,6 +48,7 @@ export function ReplyZone({ state, conversation }: ReplyZoneProps) {
                 onFold={foldReply}
                 onResume={resumeReply}
                 onDiscard={() => discardReply(entry.mail.id)}
+                onSent={() => discardReply(entry.mail.id)}
               />
             </div>
           )

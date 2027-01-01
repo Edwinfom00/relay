@@ -1,21 +1,186 @@
 "use server"
 
 import { refresh } from "next/cache"
+import { after } from "next/server"
 import { errorCode } from "@/lib/error-code"
 import { requireVerifiedSession } from "@/lib/session"
+import { getMailbox } from "@/modules/accounts/server"
 import {
   checkMailboxNow,
   discardReplyDraft,
+  findMailboxOfMail,
+  markMailRead,
   saveReplyDraft,
+  sendMailboxMail,
+  type ReadMarking,
+  type SendRefusalReason,
 } from "@/modules/email/server"
 import type { InboxActionResult, MailCheck } from "@/modules/inbox/@types"
 import { INBOX_ERROR_MESSAGES } from "@/modules/inbox/constants"
+import { markReadSchema } from "@/modules/inbox/validators/mark-read"
+import { readMailSchema } from "@/modules/inbox/validators/read-mail"
 import {
   discardReplyDraftSchema,
   saveReplyDraftSchema,
 } from "@/modules/inbox/validators/reply-draft"
+import {
+  replyFilesSchema,
+  sendReplySchema,
+} from "@/modules/inbox/validators/send-reply"
 import { syncMailboxSchema } from "@/modules/inbox/validators/sync-mailbox"
+import { prepareAuthorization } from "@/modules/onboarding/server"
+import { prepareReply } from "./outgoing-reply"
 import { getReader } from "./queries"
+
+const SEND_REFUSALS = {
+  notAllowed: INBOX_ERROR_MESSAGES.sendNotAllowed,
+  unapproved: INBOX_ERROR_MESSAGES.sendUnapproved,
+  accessLost: INBOX_ERROR_MESSAGES.sendAccessLost,
+  throttled: INBOX_ERROR_MESSAGES.sendThrottled,
+  rejected: INBOX_ERROR_MESSAGES.sendRejected,
+  tooLarge: INBOX_ERROR_MESSAGES.sendTooLarge,
+  unavailable: INBOX_ERROR_MESSAGES.sendUnavailable,
+  uncertain: INBOX_ERROR_MESSAGES.sendUncertain,
+} as const satisfies Record<SendRefusalReason, string>
+
+function readReply(input: unknown) {
+  if (!(input instanceof FormData)) return undefined
+  const reply = input.get("reply")
+  const files = replyFilesSchema.safeParse(input.getAll("files"))
+  if (typeof reply !== "string" || !files.success) return undefined
+  try {
+    const parsed = sendReplySchema.safeParse(JSON.parse(reply))
+    return parsed.data && { reply: parsed.data, files: files.data }
+  } catch {
+    return undefined
+  }
+}
+
+async function discardSentDraft(userId: string, messageId: string) {
+  try {
+    await discardReplyDraft(userId, messageId)
+  } catch (error) {
+    console.error("[inbox] Sent draft was not removed", errorCode(error))
+  }
+}
+
+async function copySentMail(mailboxId: string) {
+  try {
+    await checkMailboxNow(mailboxId)
+  } catch (error) {
+    console.warn("[inbox] Sent mail was not copied yet", errorCode(error))
+  }
+}
+
+export async function sendReplyAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  const { user } = await requireVerifiedSession()
+  const parsed = readReply(input)
+  if (!parsed) return { ok: false, message: INBOX_ERROR_MESSAGES.sendFailed }
+
+  const { reply, files } = parsed
+  try {
+    const { mailboxes } = await getReader()
+    const mailboxIds = mailboxes.map(({ id }) => id)
+    const mailboxId = await findMailboxOfMail(mailboxIds, reply.messageId)
+    if (!mailboxId) {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.sendNotAllowed }
+    }
+
+    const prepared = await prepareReply(mailboxIds, reply, files)
+    if (prepared.status === "original-missing") {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.originalMissing }
+    }
+    if (prepared.status === "too-large") {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.sendTooLarge }
+    }
+
+    const { to, cc, bcc, subject } = reply.values
+    const result = await sendMailboxMail(
+      { userId: user.id, name: user.name },
+      {
+        mailboxId,
+        answeredId: reply.mode === "forward" ? undefined : reply.messageId,
+        to,
+        cc,
+        bcc,
+        subject,
+        html: prepared.html,
+        attachments: prepared.attachments,
+      }
+    )
+    if (result.status === "refused") {
+      return { ok: false, message: SEND_REFUSALS[result.reason] }
+    }
+
+    await discardSentDraft(user.id, reply.messageId)
+    after(() => copySentMail(mailboxId))
+    refresh()
+    return { ok: true, data: undefined }
+  } catch (error) {
+    console.error("[inbox] Reply was not sent", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.sendFailed }
+  }
+}
+
+export async function markMailReadAction(
+  input: unknown
+): Promise<InboxActionResult<ReadMarking>> {
+  await requireVerifiedSession()
+  const parsed = markReadSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.markReadFailed }
+  }
+
+  try {
+    const { userId, mailboxes } = await getReader()
+    const marking = await markMailRead(
+      { userId, mailboxIds: mailboxes.map(({ id }) => id) },
+      parsed.data.messageIds
+    )
+    if (marking === "marked") refresh()
+    return { ok: true, data: marking }
+  } catch (error) {
+    console.warn("[inbox] Mail was not marked as read", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.markReadFailed }
+  }
+}
+
+export async function reconnectMailboxAction(
+  input: unknown
+): Promise<InboxActionResult<string>> {
+  const { user, session } = await requireVerifiedSession()
+  const parsed = readMailSchema.safeParse(input)
+  const workspaceId = session.activeOrganizationId
+  const refusal = {
+    ok: false,
+    message: INBOX_ERROR_MESSAGES.reconnectFailed,
+  } as const
+  if (!parsed.success || !workspaceId) return refusal
+
+  try {
+    const { mailboxes } = await getReader()
+    const mailboxId = await findMailboxOfMail(
+      mailboxes.map(({ id }) => id),
+      parsed.data.messageId
+    )
+    const mailbox =
+      mailboxId &&
+      (await getMailbox({ userId: user.id, workspaceId }, mailboxId))
+    if (!mailbox) return refusal
+
+    const { address, provider, name, importsOlderMail } = mailbox
+    const url = await prepareAuthorization(
+      { address, provider },
+      { workspaceId, name, importsOlderMail }
+    )
+    return url ? { ok: true, data: url } : refusal
+  } catch (error) {
+    console.error("[inbox] Mailbox was not reconnected", errorCode(error))
+    return refusal
+  }
+}
 
 export async function syncMailboxAction(
   input: unknown

@@ -69,6 +69,11 @@ const OPTIONS: IOptions = {
   parseStyleAttributes: false,
 }
 
+const SENDABLE_OPTIONS: IOptions = {
+  ...OPTIONS,
+  allowedSchemesByTag: { img: ["http", "https", "data", "cid"] },
+}
+
 function readContentId(source: string) {
   const id = source.slice("cid:".length)
   try {
@@ -76,6 +81,22 @@ function readContentId(source: string) {
   } catch {
     return id.toLowerCase()
   }
+}
+
+export function toSendableHtml(html: string) {
+  const contentIds = new Set<string>()
+
+  function collectImage(tagName: string, attribs: Attributes) {
+    const source = attribs.src?.trim() ?? ""
+    if (/^cid:/i.test(source)) contentIds.add(readContentId(source))
+    return { tagName, attribs }
+  }
+
+  const sendable = sanitizeHtml(html, {
+    ...SENDABLE_OPTIONS,
+    transformTags: { body: "div", img: collectImage },
+  })
+  return { html: sendable, contentIds }
 }
 
 export function toSafeHtml(

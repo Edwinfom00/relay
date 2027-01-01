@@ -2,7 +2,9 @@
 
 import { EditorContent } from "@tiptap/react"
 import { useTranslations } from "next-intl"
+import { FormMessage } from "@/components/shared/form-message"
 import { RichTextToolbar } from "@/components/shared/rich-text-toolbar"
+import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
 import { Switch } from "@/components/ui/switch"
 import type {
@@ -40,6 +42,10 @@ export function ComposeReplyForm({
   onModeChange,
   onFold,
   onDiscard,
+  isPending,
+  formError,
+  reconnect,
+  isReconnecting,
   form,
   values,
   editor,
@@ -83,6 +89,8 @@ export function ComposeReplyForm({
     <form
       noValidate
       aria-label={t(`reply.modes.${mode}`)}
+      aria-busy={isPending}
+      inert={isPending}
       onSubmit={onSubmit}
       onKeyDown={(event) => {
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -184,7 +192,24 @@ export function ComposeReplyForm({
           />
         </ReplyStrip>
       )}
+      {formError && (
+        <ReplyStrip className="flex flex-col items-start gap-2">
+          <FormMessage message={t(formError)} />
+          {reconnect && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isReconnecting}
+              className="rounded-md"
+              onClick={reconnect}
+            >
+              {t("reading.approve")}
+            </Button>
+          )}
+        </ReplyStrip>
+      )}
       <ReplyDock
+        isPending={isPending}
         editor={editor}
         insertText={insertText}
         isReady={isReady}

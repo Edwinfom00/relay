@@ -8,7 +8,7 @@ const AUTHORIZATION_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 
 const PROFILE_URL = "https://gmail.googleapis.com/gmail/v1/users/me/profile"
 
-const READ_SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
+const MODIFY_SCOPE = "https://www.googleapis.com/auth/gmail.modify"
 
 const NO_MAILBOX_REASON = "failedPrecondition"
 
@@ -23,7 +23,7 @@ const profileErrorSchema = z.object({
 export const google: OAuthAdapter = {
   tokenUrl: "https://oauth2.googleapis.com/token",
   revokeUrl: "https://oauth2.googleapis.com/revoke",
-  readScope: READ_SCOPE,
+  requiredScopes: [MODIFY_SCOPE],
   readClient: () => {
     const clientId = process.env.GOOGLE_CLIENT_ID
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET
@@ -35,7 +35,7 @@ export const google: OAuthAdapter = {
       client_id: clientId,
       redirect_uri: request.redirectUri,
       response_type: "code",
-      scope: READ_SCOPE,
+      scope: MODIFY_SCOPE,
       state: request.state,
       code_challenge: request.codeChallenge,
       code_challenge_method: "S256",

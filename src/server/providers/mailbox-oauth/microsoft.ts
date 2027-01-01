@@ -8,7 +8,7 @@ const AUTHORITY = "https://login.microsoftonline.com/common/oauth2/v2.0"
 
 const GRAPH_URL = "https://graph.microsoft.com/v1.0"
 
-const READ_SCOPE = "Mail.Read"
+const REQUIRED_SCOPES = ["Mail.ReadWrite", "Mail.Send"]
 
 const accountSchema = z.object({
   mail: z.string().nullish(),
@@ -17,7 +17,7 @@ const accountSchema = z.object({
 
 export const microsoft: OAuthAdapter = {
   tokenUrl: `${AUTHORITY}/token`,
-  readScope: READ_SCOPE,
+  requiredScopes: REQUIRED_SCOPES,
   readClient: () => {
     const clientId = process.env.MICROSOFT_CLIENT_ID
     const clientSecret = process.env.MICROSOFT_CLIENT_SECRET
@@ -30,7 +30,7 @@ export const microsoft: OAuthAdapter = {
       redirect_uri: request.redirectUri,
       response_type: "code",
       response_mode: "query",
-      scope: `offline_access User.Read ${READ_SCOPE}`,
+      scope: ["offline_access", "User.Read", ...REQUIRED_SCOPES].join(" "),
       state: request.state,
       code_challenge: request.codeChallenge,
       code_challenge_method: "S256",

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useTransition } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
 import { useForm, useWatch } from "react-hook-form"
@@ -10,19 +10,36 @@ import {
   type RichTextValue,
 } from "@/hooks/use-rich-text-editor"
 import { quoteMail, replyRecipients, replySubject } from "@/lib/mail-reply"
-import type { MailFile, ReplyMode } from "@/modules/inbox/@types"
+import type {
+  InboxActionResult,
+  MailFile,
+  ReplyMode,
+} from "@/modules/inbox/@types"
+import { INBOX_ERROR_MESSAGES } from "@/modules/inbox/constants"
+import { REPLY_SIZE_MAX_BYTES } from "@/modules/inbox/constants/reading"
 import type { ConversationEntry } from "@/modules/inbox/hooks/use-conversation"
+import { useReconnectMailbox } from "@/modules/inbox/hooks/use-reconnect-mailbox"
 import { useReplyDraft } from "@/modules/inbox/hooks/use-reply-draft"
+import { sendReplyAction } from "@/modules/inbox/server/actions"
 import {
   composeReplySchema,
   writtenReplySchema,
   type ComposeReplyValues,
 } from "@/modules/inbox/validators/compose-reply"
+import type { SendReplyValues } from "@/modules/inbox/validators/send-reply"
 
 type UseComposeReplyOptions = {
   entry: ConversationEntry
   mode: ReplyMode
+  onSent: () => void
 }
+
+type SendError = Extract<InboxActionResult, { ok: false }>["message"]
+
+const APPROVAL_ERRORS: SendError[] = [
+  INBOX_ERROR_MESSAGES.sendUnapproved,
+  INBOX_ERROR_MESSAGES.sendAccessLost,
+]
 
 const EMPTY_MARKUP = /<(?!img)[^>]*>/g
 
@@ -31,11 +48,17 @@ type RecipientField = "to" | "cc" | "bcc"
 export function useComposeReply({
   entry: { mail, content, files: originalFiles },
   mode,
+  onSent,
 }: UseComposeReplyOptions) {
   const t = useTranslations("inbox")
   const isForward = mode === "forward"
   const schema = isForward ? composeReplySchema : writtenReplySchema
   const appliedModeRef = useRef(mode)
+  const isSendingRef = useRef(false)
+  const isMountedRef = useRef(false)
+  const [isPending, startTransition] = useTransition()
+  const [formError, setFormError] = useState<SendError | null>(null)
+  const { reconnect, isReconnecting } = useReconnectMailbox()
   const [addressedMode, setAddressedMode] = useState(mode)
   const [files, setFiles] = useState<File[]>([])
   const [forwardedFiles, setForwardedFiles] = useState<MailFile[]>(
@@ -69,6 +92,13 @@ export function useComposeReply({
     setForwardedFiles(isForward ? originalFiles : [])
   }
 
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
+
   const { setValue } = form
   useEffect(() => {
     if (appliedModeRef.current === mode) return
@@ -94,7 +124,13 @@ export function useComposeReply({
     onImageRefused: () => toast.error(t("reply.imageRefused")),
   })
 
-  const { status: draftStatus, discard } = useReplyDraft({
+  const {
+    status: draftStatus,
+    discard,
+    hold,
+    release,
+    forget,
+  } = useReplyDraft({
     messageId: mail.id,
     draft: {
       mode,
@@ -109,19 +145,68 @@ export function useComposeReply({
     isSaved: !!mail.draft,
   })
 
+  const quoteIntro = t(isForward ? "reply.forwardIntro" : "reply.quoteIntro", {
+    date: mail.receivedLabel,
+    name: mail.sender.name,
+  })
   const quote =
     content && (values.quotesOriginal || isForward)
       ? quoteMail({
-          intro: t(isForward ? "reply.forwardIntro" : "reply.quoteIntro", {
-            date: mail.receivedLabel,
-            name: mail.sender.name,
-          }),
+          intro: quoteIntro,
           html: content.html,
           text: content.text,
         })
       : ""
 
+  function send(written: ComposeReplyValues) {
+    const size = [...files, ...forwardedFiles].reduce(
+      (total, file) => total + file.size,
+      written.html.length
+    )
+    if (size > REPLY_SIZE_MAX_BYTES) {
+      setFormError(INBOX_ERROR_MESSAGES.sendTooLarge)
+      return
+    }
+    if (isSendingRef.current) return
+    isSendingRef.current = true
+    hold()
+    setFormError(null)
+
+    const reply: SendReplyValues = {
+      messageId: mail.id,
+      mode,
+      quoteIntro,
+      forwardedPartIds: forwardedFiles.map(({ partId }) => partId),
+      values: written,
+    }
+    const body = new FormData()
+    body.set("reply", JSON.stringify(reply))
+    files.forEach((file) => body.append("files", file))
+
+    startTransition(async () => {
+      const result = await sendReplyAction(body).catch(() => undefined)
+      isSendingRef.current = false
+      if (!result?.ok) {
+        const message = result?.message ?? INBOX_ERROR_MESSAGES.sendUncertain
+        release()
+        setFormError(message)
+        if (!isMountedRef.current) toast.error(t(message))
+        return
+      }
+      forget()
+      toast.success(t("reply.sent"))
+      onSent()
+    })
+  }
+
   return {
+    isPending,
+    formError,
+    reconnect:
+      formError && APPROVAL_ERRORS.includes(formError)
+        ? () => reconnect(mail.id)
+        : undefined,
+    isReconnecting,
     form,
     values,
     editor,
@@ -155,12 +240,8 @@ export function useComposeReply({
       setFiles(files.filter((file) => file !== removed)),
     removeForwardedFile: (removed: MailFile) =>
       setForwardedFiles(forwardedFiles.filter((file) => file !== removed)),
-    onSubmit: form.handleSubmit(() =>
-      toast.info(t("reply.notReady"), {
-        id: "reply",
-        description: t("reply.notReadyDescription"),
-      })
-    ),
+    onSubmit: (event?: React.BaseSyntheticEvent) =>
+      form.handleSubmit(send)(event),
   }
 }
 

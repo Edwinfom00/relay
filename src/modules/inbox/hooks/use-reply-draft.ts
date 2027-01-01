@@ -31,6 +31,7 @@ export function useReplyDraft({
   const savedRef = useRef(serialized)
   const pendingRef = useRef<string>(undefined)
   const isStoredRef = useRef(isSaved)
+  const isHeldRef = useRef(false)
 
   const remember = useCallback(
     (kept: ReplyDraft | null) => {
@@ -52,7 +53,7 @@ export function useReplyDraft({
 
   const save = useCallback(async () => {
     const pending = pendingRef.current
-    if (pending === undefined) return
+    if (pending === undefined || isHeldRef.current) return
     pendingRef.current = undefined
 
     const kept: ReplyDraft = JSON.parse(pending)
@@ -99,15 +100,31 @@ export function useReplyDraft({
     }
   }, [save])
 
-  async function discard() {
+  function hold() {
+    isHeldRef.current = true
+  }
+
+  function release() {
+    isHeldRef.current = false
+    void save()
+  }
+
+  function forget() {
+    hold()
     pendingRef.current = undefined
+    isStoredRef.current = false
     remember(null)
-    if (!isStoredRef.current) return true
+  }
+
+  async function discard() {
+    const isStored = isStoredRef.current
+    forget()
+    if (!isStored) return true
     const result = await discardReplyDraftAction({ messageId }).catch(
       () => undefined
     )
     return !!result?.ok
   }
 
-  return { status, discard }
+  return { status, discard, hold, release, forget }
 }

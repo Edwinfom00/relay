@@ -16,6 +16,6 @@ export const STAYING_ITEMS = {
 } as const satisfies Record<AccessMethod, readonly string[]>
 
 export const COMING_ITEMS = {
-  oauth: ["messages", "readOnly", "copy"],
+  oauth: ["messages", "access", "copy"],
   password: ["messages", "sealed", "copy"],
 } as const satisfies Record<AccessMethod, readonly string[]>

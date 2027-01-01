@@ -9,7 +9,7 @@ import {
   mailboxPermission,
 } from "@/db/mailbox-schema"
 import { errorCode } from "@/lib/error-code"
-import { MAILBOX_ACTIONS } from "@/modules/accounts/constants"
+import { MAILBOX_ACTIONS, type MailboxAction } from "@/modules/accounts/constants"
 import { revokeAccess } from "@/server/providers/mailbox-oauth"
 import { openSecret, sealSecret, type MailboxSecret } from "./credential-cipher"
 
@@ -122,6 +122,25 @@ export async function listReadableMailboxes({
       )
     )
     .orderBy(mailbox.createdAt)
+}
+
+export async function findPermittedMailbox(
+  userId: string,
+  mailboxId: string,
+  action: MailboxAction
+) {
+  const [permitted] = await db
+    .select({ address: mailbox.address, provider: mailbox.provider })
+    .from(mailbox)
+    .innerJoin(mailboxPermission, eq(mailboxPermission.mailboxId, mailbox.id))
+    .where(
+      and(
+        eq(mailbox.id, mailboxId),
+        eq(mailboxPermission.userId, userId),
+        eq(mailboxPermission.action, action)
+      )
+    )
+  return permitted
 }
 
 async function revokeMailboxAccess(mailboxId: string, provider: MailProvider) {

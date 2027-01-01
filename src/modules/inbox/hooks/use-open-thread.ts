@@ -8,6 +8,7 @@ import type { ThreadItem } from "@/modules/inbox/@types"
 export function useOpenThread(threads: ThreadItem[]) {
   const requestedId = useSearchParams().get(OPENED_MAIL_PARAM)
   const [openId, setOpenId] = useState(requestedId)
+  const [keptThread, setKeptThread] = useState<ThreadItem>()
   const [seenRequest, setSeenRequest] = useState(requestedId)
 
   if (seenRequest !== requestedId) {
@@ -26,11 +27,18 @@ export function useOpenThread(threads: ThreadItem[]) {
     ({ id, bundled }) =>
       id === openId || bundled.some((mail) => mail.id === openId)
   )
+  const listed = threads[position]
+  if (listed && listed !== keptThread) setKeptThread(listed)
+  const isKept =
+    !!openId &&
+    !!keptThread &&
+    (keptThread.id === openId ||
+      keptThread.bundled.some((mail) => mail.id === openId))
   const previous = threads[position - 1]
   const next = threads[position + 1]
 
   return {
-    thread: threads[position],
+    thread: listed ?? (isKept ? keptThread : undefined),
     openThread: setOpenId,
     closeThread: () => setOpenId(null),
     openPrevious: previous && (() => setOpenId(previous.id)),

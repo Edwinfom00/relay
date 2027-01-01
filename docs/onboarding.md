@@ -77,7 +77,7 @@ Before asking for access, the screen says in plain words:
 
 Access works in two ways:
 
-- **Gmail and Outlook** use OAuth with read-only permissions. The account that was approved is the one connected, even if it differs from the address written in step 3, and the screen says so.
+- **Gmail and Outlook** use OAuth with permission to read, change and send mail. The account that was approved is the one connected, even if it differs from the address written in step 3, and the screen says so.
 - **Yahoo and other servers** use a password, ideally an app password. Relay signs in over IMAP to check it, then stores it encrypted. The server name is prefilled from the domain's DNS records. Only ports 993 and 143 with encryption are accepted, private networks are blocked, and each user gets 10 tries per 15 minutes.
 
 Changing the address, provider or workspace afterwards disconnects the mailbox and returns to this step.
@@ -203,7 +203,7 @@ Stages 1 and 2 can start now. Step 6 needs a basic inbox to open.
 
 Accepted on 2026-12-31 and recorded in [decisions.md](decisions.md):
 
-- **D19:** Gmail starts with read-only access. Users approve the broader permission when M1b ships.
+- **D19:** Gmail started with read-only access. Relay now asks for `gmail.modify`, and mailboxes connected earlier must be approved again before they can send or mark mail as read.
 - **D20:** Connecting a mailbox cannot be skipped. Progress is saved, so users can leave and return.
 - **D22:** Joining a team needs the 8-digit code from the invitation email.
 - **D21:** Organization workspaces can be created from the first version. Invitations come later in settings.

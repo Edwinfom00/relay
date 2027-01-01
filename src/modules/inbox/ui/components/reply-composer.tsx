@@ -23,6 +23,7 @@ type ReplyComposerProps = {
   onFold: () => void
   onResume: () => void
   onDiscard: () => void
+  onSent: () => void
 }
 
 export function ReplyComposer({
@@ -37,8 +38,9 @@ export function ReplyComposer({
   onFold,
   onResume,
   onDiscard,
+  onSent,
 }: ReplyComposerProps) {
-  const { discard, ...reply } = useComposeReply({ entry, mode })
+  const { discard, ...reply } = useComposeReply({ entry, mode, onSent })
   const { editor } = reply
 
   useEffect(() => {

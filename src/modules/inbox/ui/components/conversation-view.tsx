@@ -8,6 +8,7 @@ import { useShortcuts } from "@/hooks/use-shortcuts"
 import type { ThreadItem } from "@/modules/inbox/@types"
 import { READING_KEYS } from "@/modules/inbox/constants/reading"
 import { useConversation } from "@/modules/inbox/hooks/use-conversation"
+import { useMarkRead } from "@/modules/inbox/hooks/use-mark-read"
 import { ConversationActions } from "./conversation-actions"
 import { ConversationHeading } from "./conversation-heading"
 import { MailMessage } from "./mail-message"
@@ -27,6 +28,8 @@ export function ConversationView({
   const t = useTranslations("inbox")
   const state = useConversation(thread)
   const { conversation, mails, hasFailed, retry, newest, activeReplyId } = state
+  const isBundle = thread.bundled.length > 0
+  useMarkRead(mails, isBundle)
   const pinnedId = activeReplyId ?? newest?.id
   const canStart = !!newest && !activeReplyId
   useShortcuts({
@@ -43,7 +46,6 @@ export function ConversationView({
       state.setEveryOpen(!mails.every((entry) => entry.isOpen)),
   })
   const files = mails.flatMap((entry) => entry.files)
-  const isBundle = thread.bundled.length > 0
 
   return (
     <>

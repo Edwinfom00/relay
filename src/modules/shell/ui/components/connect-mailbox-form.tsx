@@ -94,7 +94,7 @@ export function ConnectMailboxForm({
       footnote={
         <>
           <LockKeyholeIcon aria-hidden="true" className="size-3.5 shrink-0" />
-          {needsPassword ? t("connect.sealed") : t("connect.readOnly")}
+          {needsPassword ? t("connect.sealed") : t("connect.access")}
         </>
       }
     >

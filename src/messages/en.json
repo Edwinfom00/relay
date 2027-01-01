@@ -560,7 +560,7 @@
       "issues": {
         "cancelled": "You closed the request before approving it. Nothing was shared. Try again when you are ready.",
         "adminApproval": "Your organization must approve Relay first. Ask your {provider} administrator to allow it, then try again.",
-        "missingScope": "The box that lets Relay read your mail was not ticked. Try again and tick it, since Relay cannot show mail without it.",
+        "missingScope": "Relay did not get every permission it needs to show, mark and send your mail. Try again and approve all of them.",
         "noMailbox": "This account has no mailbox at {provider}. Try again with another account.",
         "alreadyConnected": "Someone in this workspace already connected this mailbox. Use another address.",
         "failed": "The request to {provider} did not finish. Nothing was saved. Try again.",
@@ -583,12 +583,12 @@
       "staying": {
         "originals": "The original of every message",
         "password": "Your password, which Relay never sees",
-        "changes": "Sending, moving and deleting"
+        "changes": "Moving and deleting mail"
       },
       "comes": "Comes to Relay",
       "coming": {
         "messages": "Messages, folders and attachments, to read",
-        "readOnly": "A read-only key that you can take back",
+        "access": "A key to read, mark and send, which you can take back",
         "sealed": "Your password, encrypted and never shown again",
         "copy": "A copy that is deleted when you disconnect"
       },
@@ -892,7 +892,7 @@
         },
         "serverPlaceholder": "imap.{domain}",
         "serverHint": "Leave it empty and Relay looks for it.",
-        "readOnly": "Relay can only read this mailbox.",
+        "access": "Relay reads this mailbox, marks mail you open as read, and sends what you write.",
         "sealed": "Your password is stored encrypted.",
         "submit": "Connect mailbox",
         "pending": "Connecting"
@@ -1095,6 +1095,9 @@
     },
     "reading": {
       "label": "Conversation",
+      "approvalTitle": "Mail you open stays unread at your provider",
+      "approvalDescription": "Approve this mailbox again so Relay can mark mail as read and send your replies.",
+      "approve": "Approve again",
       "close": "Close conversation",
       "previous": "Previous conversation",
       "next": "Next conversation",
@@ -1175,7 +1178,19 @@
       "replyTooLong": "This message is too long.",
       "subjectTooLong": "Use 250 characters or fewer for the subject.",
       "draftNotSaved": "Your draft could not be saved.",
-      "draftNotDiscarded": "Your draft could not be discarded. Try again."
+      "draftNotDiscarded": "Your draft could not be discarded. Try again.",
+      "sendFailed": "Your message was not sent. Try again.",
+      "sendNotAllowed": "You cannot send from this mailbox.",
+      "sendUnapproved": "Relay needs your approval again to send from this mailbox. Your text is kept, attached files are not.",
+      "sendAccessLost": "Relay lost access to this mailbox. Approve it again to send. Your text is kept, attached files are not.",
+      "sendThrottled": "Your mail provider is limiting requests. Wait a few minutes, then try again.",
+      "sendRejected": "Your mail provider refused this message. Check the recipients and the files.",
+      "sendTooLarge": "This message is too large. Remove some files or images.",
+      "sendUnavailable": "Your mail provider could not be reached. Nothing was sent. Try again.",
+      "sendUncertain": "Relay could not confirm that everyone received this message. Check your sent mail before sending it again.",
+      "originalMissing": "The original message or one of its files could not be read. Nothing was sent.",
+      "markReadFailed": "This mail could not be marked as read.",
+      "reconnectFailed": "This mailbox could not be opened for approval. The person who connected it must do this."
     },
     "rules": {
       "title": "Custom filters",
@@ -1229,6 +1244,8 @@
       "body": "Your message",
       "placeholder": "Write your message",
       "send": "Send",
+      "sending": "Sending",
+      "sent": "Message sent",
       "attach": "Attach files",
       "preview": "Preview",
       "edit": "Edit",
@@ -1239,8 +1256,6 @@
       "removeRecipient": "Remove {address}",
       "removeFile": "Remove {name}",
       "imageRefused": "Use a PNG, JPEG, GIF or WebP image under 5 MB.",
-      "notReady": "Sending is not ready yet",
-      "notReadyDescription": "Nothing was sent. Your text is kept in Drafts.",
       "draft": {
         "saving": "Saving draft…",
         "saved": "Draft saved",

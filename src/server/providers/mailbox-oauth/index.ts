@@ -60,12 +60,17 @@ const renewalSchema = tokenSchema
 
 const REVOKED_GRANT = "invalid_grant"
 
-const REFUSED_CLIENTS = ["unauthorized_client", "invalid_client"]
+const REPLACED_CLIENT = "unauthorized_client"
+
+const REFUSED_CLIENTS = [REPLACED_CLIENT, "invalid_client"]
 
 export class ClientRefusal extends CodedError {
-  constructor(code: string) {
+  readonly needsApproval: boolean
+
+  constructor(code: string, needsApproval: boolean) {
     super(code)
     this.name = "ClientRefusal"
+    this.needsApproval = needsApproval
   }
 }
 
@@ -109,6 +114,14 @@ function includesScope(scopes: string[], required: string) {
   })
 }
 
+export function hasRequiredScopes(
+  provider: OAuthMailProvider,
+  scopes: string[]
+) {
+  const { requiredScopes }: OAuthAdapter = ADAPTERS[provider]
+  return requiredScopes.every((scope) => includesScope(scopes, scope))
+}
+
 async function readRefusal(response: Response) {
   const refusal = refusalSchema.safeParse(
     await response.json().catch(() => undefined)
@@ -139,7 +152,7 @@ export async function exchangeCode(
   const payload: unknown = await response.json()
   const granted = z.object({ scope: z.string() }).parse(payload)
   const scopes = granted.scope.split(" ").filter(Boolean)
-  if (!includesScope(scopes, adapter.readScope)) {
+  if (!hasRequiredScopes(provider, scopes)) {
     return { status: "missing-scope" }
   }
 
@@ -178,7 +191,9 @@ export async function renewAccess(
     const reason = await readRefusal(response)
     if (reason === REVOKED_GRANT) return { status: "revoked" }
     const code = `${provider}_renewal_${reason}`
-    if (REFUSED_CLIENTS.includes(reason)) throw new ClientRefusal(code)
+    if (REFUSED_CLIENTS.includes(reason)) {
+      throw new ClientRefusal(code, reason === REPLACED_CLIENT)
+    }
     throw new CodedError(code)
   }
 

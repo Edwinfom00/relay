@@ -13,6 +13,7 @@ import {
 import { useTranslations } from "next-intl"
 import { EmojiPicker } from "@/components/shared/emoji-picker"
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import { Kbd } from "@/components/ui/kbd"
 import {
   Popover,
@@ -28,6 +29,7 @@ type ReplyDockProps = Pick<
   ComposeReplyControls,
   | "editor"
   | "insertText"
+  | "isPending"
   | "isReady"
   | "isPreviewing"
   | "isFormatting"
@@ -45,6 +47,7 @@ const TOGGLE_CLASS_NAME =
 export function ReplyDock({
   editor,
   insertText,
+  isPending,
   isReady,
   isPreviewing,
   isFormatting,
@@ -176,9 +179,11 @@ export function ReplyDock({
           type="submit"
           size="lg"
           variant={isReady ? "secondary" : "default"}
+          disabled={isPending}
           className="ml-1 gap-2 rounded-md px-3.5"
         >
-          {t("send")}
+          {isPending && <Spinner data-icon="inline-start" />}
+          {isPending ? t("sending") : t("send")}
           <Kbd className="bg-transparent px-0 text-current opacity-70 @max-md:hidden">
             {t("shortcut")}
           </Kbd>

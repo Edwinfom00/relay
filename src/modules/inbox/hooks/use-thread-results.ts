@@ -123,6 +123,7 @@ export function useThreadResults({
       queryKey: ["inbox", "threads"],
       predicate: (cached) => cached.queryKey.at(-1) !== pageString,
     })
+    void queryClient.invalidateQueries({ queryKey: ["inbox", "conversation"] })
   }, [queryClient, kind, id, readerKey, pageString, pageResults])
 
   const isPending =

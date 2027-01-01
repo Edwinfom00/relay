@@ -1,10 +1,11 @@
 import "server-only"
 export { takeConnectionAttempt } from "./connection-attempts"
 export { canSealSecrets } from "./credential-cipher"
-export { openMailAccess } from "./mail-access"
+export { openMailAccess, openMailActions } from "./mail-access"
 export {
   connectMailbox,
   disconnectMailbox,
+  findPermittedMailbox,
   getMailbox,
   listReadableMailboxes,
   type MailboxActor,

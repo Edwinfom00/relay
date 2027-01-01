@@ -18,6 +18,8 @@ export const NOTIFICATION_CHOICE_KEY = "relay-notifications"
 
 export const NOTIFICATION_TOAST_ID = "notifications"
 
+export const NEW_MAIL_KEY = "c"
+
 export const SYNC_FAREWELL_MS = 6_000
 
 export const SIDEBAR_COOKIE = "sidebar_state"

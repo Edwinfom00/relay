@@ -1,9 +1,9 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import type { Conversation, ReplyDraft } from "@/modules/inbox/@types"
-import { DRAFT_SAVE_DELAY_MS } from "@/modules/inbox/constants/reading"
+import { useSavedDraft } from "@/modules/inbox/hooks/use-saved-draft"
 import {
   discardReplyDraftAction,
   saveReplyDraftAction,
@@ -17,8 +17,6 @@ type UseReplyDraftOptions = {
   isSaved: boolean
 }
 
-type DraftStatus = "idle" | "saving" | "saved" | "failed" | "tooLarge"
-
 export function useReplyDraft({
   messageId,
   draft,
@@ -26,12 +24,6 @@ export function useReplyDraft({
   isSaved,
 }: UseReplyDraftOptions) {
   const queryClient = useQueryClient()
-  const [status, setStatus] = useState<DraftStatus>(isSaved ? "saved" : "idle")
-  const serialized = JSON.stringify(draft)
-  const savedRef = useRef(serialized)
-  const pendingRef = useRef<string>(undefined)
-  const isStoredRef = useRef(isSaved)
-  const isHeldRef = useRef(false)
 
   const remember = useCallback(
     (kept: ReplyDraft | null) => {
@@ -51,80 +43,27 @@ export function useReplyDraft({
     [queryClient, messageId]
   )
 
-  const save = useCallback(async () => {
-    const pending = pendingRef.current
-    if (pending === undefined || isHeldRef.current) return
-    pendingRef.current = undefined
+  const canSave = useCallback(
+    (kept: ReplyDraft) =>
+      saveReplyDraftSchema.safeParse({ ...kept, messageId }).success,
+    [messageId]
+  )
+  const saveDraft = useCallback(
+    (kept: ReplyDraft) => saveReplyDraftAction({ ...kept, messageId }),
+    [messageId]
+  )
+  const discardDraft = useCallback(
+    () => discardReplyDraftAction({ messageId }),
+    [messageId]
+  )
 
-    const kept: ReplyDraft = JSON.parse(pending)
-    const values = { ...kept, messageId }
-    remember(kept)
-    if (!saveReplyDraftSchema.safeParse(values).success) {
-      setStatus("tooLarge")
-      return
-    }
-
-    setStatus("saving")
-    savedRef.current = pending
-    isStoredRef.current = true
-    const result = await saveReplyDraftAction(values).catch(() => undefined)
-    if (!result?.ok && savedRef.current === pending) savedRef.current = ""
-    if (pendingRef.current === undefined) {
-      setStatus(result?.ok ? "saved" : "failed")
-    }
-  }, [messageId, remember])
-
-  useEffect(() => {
-    if (serialized === savedRef.current) {
-      pendingRef.current = undefined
-      return
-    }
-    if (isEmpty && !isStoredRef.current) {
-      pendingRef.current = undefined
-      return
-    }
-    pendingRef.current = serialized
-    const timer = setTimeout(() => void save(), DRAFT_SAVE_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [serialized, isEmpty, save])
-
-  useEffect(() => {
-    function saveWhenHidden() {
-      if (document.visibilityState === "hidden") void save()
-    }
-
-    document.addEventListener("visibilitychange", saveWhenHidden)
-    return () => {
-      document.removeEventListener("visibilitychange", saveWhenHidden)
-      void save()
-    }
-  }, [save])
-
-  function hold() {
-    isHeldRef.current = true
-  }
-
-  function release() {
-    isHeldRef.current = false
-    void save()
-  }
-
-  function forget() {
-    hold()
-    pendingRef.current = undefined
-    isStoredRef.current = false
-    remember(null)
-  }
-
-  async function discard() {
-    const isStored = isStoredRef.current
-    forget()
-    if (!isStored) return true
-    const result = await discardReplyDraftAction({ messageId }).catch(
-      () => undefined
-    )
-    return !!result?.ok
-  }
-
-  return { status, discard, hold, release, forget }
+  return useSavedDraft({
+    draft,
+    isEmpty,
+    isStored: isSaved,
+    canSave,
+    saveDraft,
+    discardDraft,
+    remember,
+  })
 }

@@ -4,9 +4,13 @@ import { notFound } from "next/navigation"
 import type { Session } from "@/lib/auth"
 import type { MailSection } from "@/lib/mail-sections"
 import { requireVerifiedSession } from "@/lib/session"
-import { listReadableMailboxes } from "@/modules/accounts/server"
+import {
+  listReadableMailboxes,
+  listSendableMailboxes,
+} from "@/modules/accounts/server"
 import {
   listCustomFolders,
+  listMailDrafts,
   listThreads,
   type ThreadFilters,
   type ThreadScope,
@@ -35,7 +39,11 @@ export async function loadReader({ user, session }: Session) {
   ])
   return {
     userId: user.id,
-    workspace: workspace && { name: workspace.name, logo: workspace.logo },
+    workspace: workspace && {
+      id: workspace.id,
+      name: workspace.name,
+      logo: workspace.logo,
+    },
     mailboxes: workspace ? mailboxes : [],
     timeZone: preferences?.timeZone,
   }
@@ -152,11 +160,17 @@ export async function getInbox(
   section: MailSection,
   searchParams: InboxSearchParams
 ) {
-  return getPage(
-    await getReader(),
-    { kind: "section", id: section },
-    searchParams
-  )
+  const reader = await getReader()
+  const [page, drafts] = await Promise.all([
+    getPage(reader, { kind: "section", id: section }, searchParams),
+    section === "drafts"
+      ? listMailDrafts(
+          reader.userId,
+          reader.mailboxes.map(({ id }) => id)
+        )
+      : [],
+  ])
+  return { ...page, drafts }
 }
 
 export async function getMailboxInbox(
@@ -186,4 +200,17 @@ export async function getFolder(
   return { ...page, name: folder.name }
 }
 
-export type ThreadPage = Awaited<ReturnType<typeof getInbox>>
+export async function getComposer() {
+  const { user, session } = await requireVerifiedSession()
+  const workspaceId = session.activeOrganizationId
+  const workspace = await getActiveWorkspace(user.id, workspaceId)
+  if (!workspace) return undefined
+  const { id, name, logo } = workspace
+  return {
+    workspace: { id, name, logo },
+    mailboxes: await listSendableMailboxes({ userId: user.id, workspaceId: id }),
+  }
+}
+
+export type ThreadPage = Awaited<ReturnType<typeof getPage>> &
+  Partial<Pick<Awaited<ReturnType<typeof getInbox>>, "drafts">>

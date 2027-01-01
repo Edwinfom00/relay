@@ -2,14 +2,19 @@
 
 import { refresh } from "next/cache"
 import { after } from "next/server"
+import type { z } from "zod"
 import { errorCode } from "@/lib/error-code"
 import { requireVerifiedSession } from "@/lib/session"
-import { getMailbox } from "@/modules/accounts/server"
+import { getMailbox, type MailboxActor } from "@/modules/accounts/server"
 import {
+  addFavoriteContact,
   checkMailboxNow,
+  discardMailDraft,
   discardReplyDraft,
   findMailboxOfMail,
   markMailRead,
+  removeFavoriteContact,
+  saveMailDraft,
   saveReplyDraft,
   sendMailboxMail,
   type ReadMarking,
@@ -17,8 +22,14 @@ import {
 } from "@/modules/email/server"
 import type { InboxActionResult, MailCheck } from "@/modules/inbox/@types"
 import { INBOX_ERROR_MESSAGES } from "@/modules/inbox/constants"
+import { sendMailSchema } from "@/modules/inbox/validators/compose-mail"
+import { favoriteContactSchema } from "@/modules/inbox/validators/favorite-contact"
+import {
+  mailDraftIdSchema,
+  saveMailDraftSchema,
+} from "@/modules/inbox/validators/mail-draft"
 import { markReadSchema } from "@/modules/inbox/validators/mark-read"
-import { readMailSchema } from "@/modules/inbox/validators/read-mail"
+import { reconnectMailboxSchema } from "@/modules/inbox/validators/reconnect-mailbox"
 import {
   discardReplyDraftSchema,
   saveReplyDraftSchema,
@@ -29,7 +40,7 @@ import {
 } from "@/modules/inbox/validators/send-reply"
 import { syncMailboxSchema } from "@/modules/inbox/validators/sync-mailbox"
 import { prepareAuthorization } from "@/modules/onboarding/server"
-import { prepareReply } from "./outgoing-reply"
+import { prepareMail, prepareReply } from "./outgoing-reply"
 import { getReader } from "./queries"
 
 const SEND_REFUSALS = {
@@ -43,22 +54,22 @@ const SEND_REFUSALS = {
   uncertain: INBOX_ERROR_MESSAGES.sendUncertain,
 } as const satisfies Record<SendRefusalReason, string>
 
-function readReply(input: unknown) {
+function readLetter<TLetter>(input: unknown, schema: z.ZodType<TLetter>) {
   if (!(input instanceof FormData)) return undefined
-  const reply = input.get("reply")
+  const letter = input.get("letter")
   const files = replyFilesSchema.safeParse(input.getAll("files"))
-  if (typeof reply !== "string" || !files.success) return undefined
+  if (typeof letter !== "string" || !files.success) return undefined
   try {
-    const parsed = sendReplySchema.safeParse(JSON.parse(reply))
-    return parsed.data && { reply: parsed.data, files: files.data }
+    const parsed = schema.safeParse(JSON.parse(letter))
+    return parsed.data && { letter: parsed.data, files: files.data }
   } catch {
     return undefined
   }
 }
 
-async function discardSentDraft(userId: string, messageId: string) {
+async function discardSentDraft(discard: () => Promise<void>) {
   try {
-    await discardReplyDraft(userId, messageId)
+    await discard()
   } catch (error) {
     console.error("[inbox] Sent draft was not removed", errorCode(error))
   }
@@ -76,10 +87,10 @@ export async function sendReplyAction(
   input: unknown
 ): Promise<InboxActionResult> {
   const { user } = await requireVerifiedSession()
-  const parsed = readReply(input)
+  const parsed = readLetter(input, sendReplySchema)
   if (!parsed) return { ok: false, message: INBOX_ERROR_MESSAGES.sendFailed }
 
-  const { reply, files } = parsed
+  const { letter: reply, files } = parsed
   try {
     const { mailboxes } = await getReader()
     const mailboxIds = mailboxes.map(({ id }) => id)
@@ -114,13 +125,121 @@ export async function sendReplyAction(
       return { ok: false, message: SEND_REFUSALS[result.reason] }
     }
 
-    await discardSentDraft(user.id, reply.messageId)
+    await discardSentDraft(() => discardReplyDraft(user.id, reply.messageId))
     after(() => copySentMail(mailboxId))
     refresh()
     return { ok: true, data: undefined }
   } catch (error) {
     console.error("[inbox] Reply was not sent", errorCode(error))
     return { ok: false, message: INBOX_ERROR_MESSAGES.sendFailed }
+  }
+}
+
+export async function sendMailAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  const { user } = await requireVerifiedSession()
+  const parsed = readLetter(input, sendMailSchema)
+  if (!parsed) return { ok: false, message: INBOX_ERROR_MESSAGES.sendFailed }
+
+  const { letter, files } = parsed
+  const { mailboxId, to, cc, bcc, subject, html } = letter.values
+  try {
+    const prepared = await prepareMail(html, files)
+    if (prepared.status === "too-large") {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.sendTooLarge }
+    }
+
+    const result = await sendMailboxMail(
+      { userId: user.id, name: user.name },
+      {
+        mailboxId,
+        to,
+        cc,
+        bcc,
+        subject,
+        html: prepared.html,
+        attachments: prepared.attachments,
+      }
+    )
+    if (result.status === "refused") {
+      return { ok: false, message: SEND_REFUSALS[result.reason] }
+    }
+
+    await discardSentDraft(() => discardMailDraft(user.id, letter.draftId))
+    after(() => copySentMail(mailboxId))
+    refresh()
+    return { ok: true, data: undefined }
+  } catch (error) {
+    console.error("[inbox] Mail was not sent", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.sendFailed }
+  }
+}
+
+export async function saveMailDraftAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  const { user } = await requireVerifiedSession()
+  const parsed = saveMailDraftSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.draftNotSaved }
+  }
+
+  try {
+    const { id, ...draft } = parsed.data
+    const saved = await saveMailDraft(user.id, id, draft)
+    if (!saved) {
+      return { ok: false, message: INBOX_ERROR_MESSAGES.draftNotSaved }
+    }
+    if (saved.isNew) refresh()
+    return { ok: true, data: undefined }
+  } catch (error) {
+    console.error("[inbox] Mail draft was not saved", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.draftNotSaved }
+  }
+}
+
+export async function discardMailDraftAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  const { user } = await requireVerifiedSession()
+  const parsed = mailDraftIdSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, message: INBOX_ERROR_MESSAGES.draftNotDiscarded }
+  }
+
+  try {
+    await discardMailDraft(user.id, parsed.data.id)
+    refresh()
+    return { ok: true, data: undefined }
+  } catch (error) {
+    console.error("[inbox] Mail draft was not discarded", errorCode(error))
+    return { ok: false, message: INBOX_ERROR_MESSAGES.draftNotDiscarded }
+  }
+}
+
+export async function setFavoriteContactAction(
+  input: unknown
+): Promise<InboxActionResult> {
+  await requireVerifiedSession()
+  const parsed = favoriteContactSchema.safeParse(input)
+  const refusal = {
+    ok: false,
+    message: INBOX_ERROR_MESSAGES.favoriteNotSaved,
+  } as const
+  if (!parsed.success) return refusal
+
+  try {
+    const { userId, workspace } = await getReader()
+    if (!workspace) return refusal
+    const { address, name, isFavorite } = parsed.data
+    const owner: MailboxActor = { userId, workspaceId: workspace.id }
+    if (isFavorite) await addFavoriteContact(owner, { address, name })
+    else await removeFavoriteContact(owner, address)
+    return { ok: true, data: undefined }
+  } catch (error) {
+    console.error("[inbox] Favorite was not saved", errorCode(error))
+    return refusal
   }
 }
 
@@ -151,7 +270,7 @@ export async function reconnectMailboxAction(
   input: unknown
 ): Promise<InboxActionResult<string>> {
   const { user, session } = await requireVerifiedSession()
-  const parsed = readMailSchema.safeParse(input)
+  const parsed = reconnectMailboxSchema.safeParse(input)
   const workspaceId = session.activeOrganizationId
   const refusal = {
     ok: false,
@@ -160,11 +279,13 @@ export async function reconnectMailboxAction(
   if (!parsed.success || !workspaceId) return refusal
 
   try {
-    const { mailboxes } = await getReader()
-    const mailboxId = await findMailboxOfMail(
-      mailboxes.map(({ id }) => id),
-      parsed.data.messageId
-    )
+    const mailboxId =
+      "mailboxId" in parsed.data
+        ? parsed.data.mailboxId
+        : await findMailboxOfMail(
+            (await getReader()).mailboxes.map(({ id }) => id),
+            parsed.data.messageId
+          )
     const mailbox =
       mailboxId &&
       (await getMailbox({ userId: user.id, workspaceId }, mailboxId))

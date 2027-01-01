@@ -63,8 +63,6 @@ export type Shell = {
 
 export type NavFeature = (typeof NAV_FEATURES)[number]
 
-export type UpcomingFeature = NavFeature | "compose"
-
 export type NavIcon = {
   icon: React.ComponentType
   motion: string

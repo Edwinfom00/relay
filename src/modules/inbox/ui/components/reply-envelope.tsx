@@ -114,6 +114,7 @@ export function ReplyEnvelope({
           <RecipientsInput
             id={`${id}-to`}
             label={t("to")}
+            workspaceId={workspace.id}
             addresses={values.to}
             contacts={contacts}
             isInvalid={!!errors.to}
@@ -136,6 +137,7 @@ export function ReplyEnvelope({
                 key={field}
                 id={`${id}-${field}`}
                 label={t(field)}
+                workspaceId={workspace.id}
                 addresses={values[field]}
                 contacts={contacts}
                 isInvalid={!!errors[field]}

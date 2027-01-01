@@ -740,10 +740,6 @@
       "soon": "Soon",
       "notReady": "{name}: not ready yet",
       "features": {
-        "compose": {
-          "label": "New email",
-          "description": "For now, write from your mail provider."
-        },
         "search": {
           "label": "Search",
           "description": "You will be able to search every mailbox at once."
@@ -946,6 +942,9 @@
         "now": "now",
         "close": "Close"
       }
+    },
+    "newEmail": {
+      "label": "New email"
     }
   },
   "inbox": {
@@ -1190,7 +1189,9 @@
       "sendUncertain": "Relay could not confirm that everyone received this message. Check your sent mail before sending it again.",
       "originalMissing": "The original message or one of its files could not be read. Nothing was sent.",
       "markReadFailed": "This mail could not be marked as read.",
-      "reconnectFailed": "This mailbox could not be opened for approval. The person who connected it must do this."
+      "reconnectFailed": "This mailbox could not be opened for approval. The person who connected it must do this.",
+      "draftNotOpened": "This draft could not be opened. Try again.",
+      "favoriteNotSaved": "Your favorites could not be changed. Try again."
     },
     "rules": {
       "title": "Custom filters",
@@ -1270,6 +1271,32 @@
       "resume": "Continue the reply: {subject}",
       "dockShortcut": "Alt {key}",
       "failed": "The reply could not be opened. Refresh the page and try again."
+    },
+    "compose": {
+      "title": "New email",
+      "description": "Write and send an email from one of your mailboxes.",
+      "noMailbox": "No mailbox",
+      "fold": "Fold this email",
+      "close": "Close",
+      "keep": "Close and keep the draft",
+      "kept": "Email kept in your drafts",
+      "resume": "Continue this email: {subject}",
+      "tray": "Emails you are writing",
+      "drafts": "New emails",
+      "subjectMissing": "This email has no subject.",
+      "sendAnyway": "Send without a subject",
+      "dropFiles": "Drop your files to attach them",
+      "from": "From"
+    },
+    "contacts": {
+      "favorites": "Favorites",
+      "recent": "Frequent contacts",
+      "quick": "Suggested people",
+      "add": "Add",
+      "favorite": "Favorite",
+      "addFavorite": "Add to favorites",
+      "removeFavorite": "Remove from favorites",
+      "addContact": "Add {name}"
     }
   },
   "notifications": {

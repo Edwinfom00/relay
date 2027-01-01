@@ -55,7 +55,7 @@ export function useMarkRead(entries: ConversationEntry[], isBundle: boolean) {
         closeButton: true,
         action: {
           label: t("approve"),
-          onClick: () => reconnect(messageIds[0]),
+          onClick: () => reconnect({ messageId: messageIds[0] }),
         },
       })
     }

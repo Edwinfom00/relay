@@ -1,8 +1,20 @@
 import "server-only"
 export { advanceFirstSync } from "./first-sync"
 export { checkDueMailboxes, checkMailboxNow } from "./mail-checks"
+export {
+  addFavoriteContact,
+  listContacts,
+  listFavoriteContacts,
+  removeFavoriteContact,
+} from "./contacts"
 export { listConversation, type StoredMail } from "./conversations"
 export { discardReplyDraft, saveReplyDraft } from "./reply-drafts"
+export {
+  discardMailDraft,
+  getMailDraft,
+  listMailDrafts,
+  saveMailDraft,
+} from "./mail-drafts"
 export { listCustomFolders } from "./folders"
 export { markMailRead, type ReadMarking } from "./mark-read"
 export {

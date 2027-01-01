@@ -14,6 +14,19 @@ import {
 } from "@/modules/inbox/validators/thread-view"
 import { logoOf } from "./sender-logos"
 
+type Formatter = Awaited<ReturnType<typeof getFormatter>>
+
+export function toReceivedLabel(
+  format: Formatter,
+  receivedAt: Date,
+  timeZone?: string
+) {
+  const day = { dateStyle: "short", timeZone } as const
+  return format.dateTime(receivedAt, day) === format.dateTime(new Date(), day)
+    ? format.dateTime(receivedAt, { timeStyle: "short", timeZone })
+    : format.dateTime(receivedAt, { day: "numeric", month: "short", timeZone })
+}
+
 export async function groupThreads({
   view,
   threads,
@@ -34,12 +47,6 @@ export async function groupThreads({
   const today = dayOf(now)
   const yesterday = dayOf(subDays(now, 1))
   const recentStart = subDays(now, RECENT_DAYS)
-
-  function labelOf(receivedAt: Date) {
-    return dayOf(receivedAt) === today
-      ? format.dateTime(receivedAt, { timeStyle: "short", timeZone })
-      : format.dateTime(receivedAt, { day: "numeric", month: "short", timeZone })
-  }
 
   function groupOf(receivedAt: Date, isStarred: boolean): ThreadGroupId {
     if (pinsStarred && isStarred) return "starred"
@@ -78,7 +85,7 @@ export async function groupThreads({
       snippet: thread.snippet,
       messageCount: thread.messageCount,
       receivedAt: receivedAt.toISOString(),
-      receivedLabel: labelOf(receivedAt),
+      receivedLabel: toReceivedLabel(format, receivedAt, timeZone),
       isUnread: thread.isUnread && !isOutgoing,
       isStarred: thread.isStarred,
       hasAttachments: thread.hasAttachments,
@@ -88,7 +95,7 @@ export async function groupThreads({
         subject: mail.subject || t("noSubject"),
         snippet: mail.snippet,
         receivedAt: mail.receivedAt.toISOString(),
-        receivedLabel: labelOf(mail.receivedAt),
+        receivedLabel: toReceivedLabel(format, mail.receivedAt, timeZone),
         isUnread: mail.isUnread,
       })),
     }

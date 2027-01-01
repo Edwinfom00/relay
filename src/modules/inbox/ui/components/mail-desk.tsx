@@ -7,10 +7,18 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { MAIL_SECTION_ROUTES } from "@/lib/mail-sections"
 import { cn } from "@/lib/utils"
 import { setupUrl } from "@/lib/workspace-setup"
-import type { InboxMailbox, ThreadResults } from "@/modules/inbox/@types"
+import { searchTerms } from "@/lib/search-terms"
+import type {
+  InboxMailbox,
+  ThreadItem,
+  ThreadResults,
+} from "@/modules/inbox/@types"
 import { useInboxSearch } from "@/modules/inbox/hooks/use-inbox-search"
 import { useOpenThread } from "@/modules/inbox/hooks/use-open-thread"
-import { useThreadResults } from "@/modules/inbox/hooks/use-thread-results"
+import {
+  mentionsTerms,
+  useThreadResults,
+} from "@/modules/inbox/hooks/use-thread-results"
 import { useThreadSelection } from "@/modules/inbox/hooks/use-thread-selection"
 import {
   toSearchString,
@@ -19,6 +27,7 @@ import {
 import type { ThreadView } from "@/modules/inbox/validators/thread-view"
 import { ActiveFilters } from "./active-filters"
 import { CategoryTabs } from "./category-tabs"
+import { DraftList } from "./draft-list"
 import { FilterThreadsDialog } from "./filter-threads-dialog"
 import { InboxEmpty } from "./inbox-empty"
 import { InboxFrame } from "./inbox-frame"
@@ -37,6 +46,7 @@ type MailDeskProps = {
   view: ThreadView
   pageSearch: InboxSearch
   pageResults: ThreadResults
+  drafts: ThreadItem[]
   mailboxes: InboxMailbox[]
   hasCategories: boolean
 }
@@ -48,6 +58,7 @@ export function MailDesk({
   view,
   pageSearch,
   pageResults,
+  drafts,
   mailboxes,
   hasCategories,
 }: MailDeskProps) {
@@ -67,6 +78,11 @@ export function MailDesk({
   const threads = groups.flatMap((group) => group.threads)
   const reading = useOpenThread(threads)
   const selection = useThreadSelection(threads)
+  const showsDrafts =
+    !selection.isSelecting && toSearchString({ ...search, query: "" }) === ""
+  const listedDrafts = showsDrafts
+    ? drafts.filter((item) => mentionsTerms(item, searchTerms(draft)))
+    : []
   const isFiltered = toSearchString(search) !== "" || draft.trim() !== ""
 
   return (
@@ -119,10 +135,11 @@ export function MailDesk({
           aria-busy={isPending}
           className={cn(
             "flex min-h-0 flex-1 flex-col overflow-y-auto pt-2 transition-opacity duration-200",
-            threads.length > 0 && "mask-b-from-[calc(100%-2.5rem)]",
+            threads.length + listedDrafts.length > 0 && "mask-b-from-[calc(100%-2.5rem)]",
             isOutdated && "opacity-60"
           )}
         >
+          {listedDrafts.length > 0 && <DraftList drafts={listedDrafts} />}
           {threads.length > 0 ? (
             <ThreadList
               groups={groups}
@@ -131,7 +148,7 @@ export function MailDesk({
               reading={reading}
               selection={selection}
             />
-          ) : hasFailed ? (
+          ) : listedDrafts.length > 0 ? null : hasFailed ? (
             <InboxEmpty
               hasMailbox
               title={t("search.failedTitle")}

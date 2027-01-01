@@ -101,10 +101,10 @@ export async function getMailbox(
   return connected
 }
 
-export async function listReadableMailboxes({
-  userId,
-  workspaceId,
-}: MailboxActor) {
+async function listPermittedMailboxes(
+  { userId, workspaceId }: MailboxActor,
+  action: MailboxAction
+) {
   return db
     .select({
       id: mailbox.id,
@@ -118,10 +118,18 @@ export async function listReadableMailboxes({
       and(
         eq(mailbox.workspaceId, workspaceId),
         eq(mailboxPermission.userId, userId),
-        eq(mailboxPermission.action, "read")
+        eq(mailboxPermission.action, action)
       )
     )
     .orderBy(mailbox.createdAt)
+}
+
+export async function listReadableMailboxes(actor: MailboxActor) {
+  return listPermittedMailboxes(actor, "read")
+}
+
+export async function listSendableMailboxes(actor: MailboxActor) {
+  return listPermittedMailboxes(actor, "send")
 }
 
 export async function findPermittedMailbox(
@@ -130,7 +138,11 @@ export async function findPermittedMailbox(
   action: MailboxAction
 ) {
   const [permitted] = await db
-    .select({ address: mailbox.address, provider: mailbox.provider })
+    .select({
+      workspaceId: mailbox.workspaceId,
+      address: mailbox.address,
+      provider: mailbox.provider,
+    })
     .from(mailbox)
     .innerJoin(mailboxPermission, eq(mailboxPermission.mailboxId, mailbox.id))
     .where(

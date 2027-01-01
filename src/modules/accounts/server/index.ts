@@ -8,6 +8,7 @@ export {
   findPermittedMailbox,
   getMailbox,
   listReadableMailboxes,
+  listSendableMailboxes,
   type MailboxActor,
 } from "./mailboxes"
 export {

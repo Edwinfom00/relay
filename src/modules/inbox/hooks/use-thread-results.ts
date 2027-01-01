@@ -64,7 +64,7 @@ function threadsQuery(
   })
 }
 
-function mentionsTerms(thread: ThreadItem, terms: string[]) {
+export function mentionsTerms(thread: ThreadItem, terms: string[]) {
   const text = [
     thread.title,
     thread.subject,

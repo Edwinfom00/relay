@@ -27,7 +27,7 @@ export function AppSidebar({ shell, signOutAction }: AppSidebarProps) {
             activeWorkspaceId={shell.activeWorkspaceId}
             mailboxes={shell.mailboxes}
           />
-          <NewEmailButton />
+          <NewEmailButton hasMailbox={shell.mailboxes.length > 0} />
         </SidebarHeader>
         <SidebarContent className="group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto">
           <ShellNav

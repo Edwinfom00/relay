@@ -85,6 +85,8 @@ export const INBOX_ERROR_MESSAGES = {
   datesMissing: "errors.datesMissing",
   syncFailed: "errors.syncFailed",
   draftNotSaved: "errors.draftNotSaved",
+  draftNotOpened: "errors.draftNotOpened",
+  favoriteNotSaved: "errors.favoriteNotSaved",
   draftNotDiscarded: "errors.draftNotDiscarded",
   recipientMissing: "errors.recipientMissing",
   recipientInvalid: "errors.recipientInvalid",

@@ -11,10 +11,13 @@ import { toSendableHtml } from "./mail-html"
 
 type Attachment = MailToSend["attachments"][number]
 
-type OutgoingReply =
+type OutgoingMail =
   | { status: "ready"; html: string; attachments: Attachment[] }
-  | { status: "original-missing" }
   | { status: "too-large" }
+
+type OutgoingReply =
+  | OutgoingMail
+  | { status: "original-missing" }
 
 const EMPTY_PARAGRAPH = /<p([^>]*)><\/p>/g
 
@@ -26,15 +29,23 @@ async function readUpload(file: File): Promise<Attachment> {
   }
 }
 
+function toLetterHtml(html: string) {
+  return toSendableHtml(html).html.replace(EMPTY_PARAGRAPH, "<p$1><br></p>")
+}
+
+export async function prepareMail(html: string, files: File[]) {
+  return checkSize(
+    toLetterHtml(html),
+    await Promise.all(files.map(readUpload))
+  )
+}
+
 export async function prepareReply(
   mailboxIds: string[],
   { messageId, mode, quoteIntro, forwardedPartIds, values }: SendReplyValues,
   files: File[]
 ): Promise<OutgoingReply> {
-  const written = toSendableHtml(values.html).html.replace(
-    EMPTY_PARAGRAPH,
-    "<p$1><br></p>"
-  )
+  const written = toLetterHtml(values.html)
   const uploads = await Promise.all(files.map(readUpload))
   const isForward = mode === "forward"
   if (!isForward && !values.quotesOriginal) {
@@ -73,7 +84,7 @@ export async function prepareReply(
   return checkSize(`${written}${quote}`, [...uploads, ...found])
 }
 
-function checkSize(html: string, attachments: Attachment[]): OutgoingReply {
+function checkSize(html: string, attachments: Attachment[]): OutgoingMail {
   const size = attachments.reduce(
     (total, { data }) => total + data.length,
     Buffer.byteLength(html)

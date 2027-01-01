@@ -740,10 +740,6 @@
       "soon": "Bientôt",
       "notReady": "{name} : pas encore prêt",
       "features": {
-        "compose": {
-          "label": "Nouvel e-mail",
-          "description": "Pour l’instant, écrivez depuis votre fournisseur de messagerie."
-        },
         "search": {
           "label": "Recherche",
           "description": "Vous pourrez chercher dans toutes vos boîtes à la fois."
@@ -946,6 +942,9 @@
         "now": "à l’instant",
         "close": "Fermer"
       }
+    },
+    "newEmail": {
+      "label": "Nouvel e-mail"
     }
   },
   "inbox": {
@@ -1190,7 +1189,9 @@
       "sendUncertain": "Relay n’a pas pu confirmer que tout le monde a reçu ce message. Vérifiez vos e-mails envoyés avant de le renvoyer.",
       "originalMissing": "Le message d’origine ou l’un de ses fichiers n’a pas pu être lu. Rien n’a été envoyé.",
       "markReadFailed": "Cet e-mail n’a pas pu être marqué comme lu.",
-      "reconnectFailed": "L’approbation de cette boîte n’a pas pu être ouverte. La personne qui l’a connectée doit le faire."
+      "reconnectFailed": "L’approbation de cette boîte n’a pas pu être ouverte. La personne qui l’a connectée doit le faire.",
+      "draftNotOpened": "Ce brouillon n’a pas pu être ouvert. Réessayez.",
+      "favoriteNotSaved": "Vos favoris n’ont pas pu être modifiés. Réessayez."
     },
     "rules": {
       "title": "Filtres personnalisés",
@@ -1270,6 +1271,32 @@
       "resume": "Reprendre la réponse : {subject}",
       "dockShortcut": "Alt {key}",
       "failed": "La réponse n’a pas pu être ouverte. Actualisez la page et réessayez."
+    },
+    "compose": {
+      "title": "Nouvel e-mail",
+      "description": "Écrivez et envoyez un e-mail depuis l’une de vos boîtes.",
+      "noMailbox": "Aucune boîte",
+      "fold": "Réduire cet e-mail",
+      "close": "Fermer",
+      "keep": "Fermer et garder le brouillon",
+      "kept": "E-mail conservé dans vos brouillons",
+      "resume": "Reprendre cet e-mail : {subject}",
+      "tray": "E-mails en cours de rédaction",
+      "drafts": "Nouveaux e-mails",
+      "subjectMissing": "Cet e-mail n’a pas d’objet.",
+      "sendAnyway": "Envoyer sans objet",
+      "dropFiles": "Déposez vos fichiers pour les joindre",
+      "from": "De"
+    },
+    "contacts": {
+      "favorites": "Favoris",
+      "recent": "Contacts fréquents",
+      "quick": "Personnes suggérées",
+      "add": "Ajouter",
+      "favorite": "Favori",
+      "addFavorite": "Ajouter aux favoris",
+      "removeFavorite": "Retirer des favoris",
+      "addContact": "Ajouter {name}"
     }
   },
   "notifications": {

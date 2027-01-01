@@ -9,12 +9,27 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { useUpcomingAnnouncer } from "@/modules/shell/hooks/use-upcoming-announcer"
+import { Kbd } from "@/components/ui/kbd"
+import { writeMail } from "@/hooks/use-mail-composer"
+import { useShortcuts } from "@/hooks/use-shortcuts"
+import { NEW_MAIL_KEY } from "@/modules/shell/constants"
+import { showSetup } from "@/modules/shell/hooks/use-workspace-setup"
 
-export function NewEmailButton() {
-  const t = useTranslations("shell.upcoming.features.compose")
-  const { state, isMobile } = useSidebar()
-  const announce = useUpcomingAnnouncer()
+type NewEmailButtonProps = {
+  hasMailbox: boolean
+}
+
+export function NewEmailButton({ hasMailbox }: NewEmailButtonProps) {
+  const t = useTranslations("shell.newEmail")
+  const { state, isMobile, setOpenMobile } = useSidebar()
+
+  function startMail() {
+    setOpenMobile(false)
+    if (hasMailbox) writeMail()
+    else showSetup("connect")
+  }
+
+  useShortcuts({ [NEW_MAIL_KEY]: startMail })
 
   return (
     <Tooltip>
@@ -23,7 +38,8 @@ export function NewEmailButton() {
           <Button
             aria-label={t("label")}
             className="app-item h-9 w-full gap-2 overflow-hidden rounded-md group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:p-0"
-            onClick={() => announce("compose")}
+            aria-keyshortcuts={NEW_MAIL_KEY}
+            onClick={startMail}
           />
         }
       >
@@ -31,12 +47,16 @@ export function NewEmailButton() {
         <span className="group-data-[collapsible=icon]:hidden">
           {t("label")}
         </span>
+        <Kbd className="ml-auto bg-transparent text-current uppercase opacity-60 group-data-[collapsible=icon]:hidden max-md:hidden">
+          {NEW_MAIL_KEY}
+        </Kbd>
       </TooltipTrigger>
       <TooltipContent
         side="right"
         hidden={state !== "collapsed" || isMobile}
       >
         {t("label")}
+        <Kbd className="uppercase">{NEW_MAIL_KEY}</Kbd>
       </TooltipContent>
     </Tooltip>
   )

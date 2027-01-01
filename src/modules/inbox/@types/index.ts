@@ -94,6 +94,24 @@ export type MailContact = {
   logo?: SenderLogo
 }
 
+export type KnownContact = Omit<MailContact, "isOwn"> & {
+  isFavorite: boolean
+}
+
+export type ContactResults = {
+  contacts: KnownContact[]
+  hasMore: boolean
+}
+
+export type MailDraft = {
+  mailboxId: string
+  to: string[]
+  cc: string[]
+  bcc: string[]
+  subject: string
+  html: string
+}
+
 export type MailFile = {
   mailId: string
   partId: string
@@ -130,6 +148,7 @@ export type ConversationMail = {
 }
 
 export type WorkspaceStamp = {
+  id: string
   name: string
   logo: string | null
 }

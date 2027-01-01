@@ -46,7 +46,7 @@ export async function ShellLayoutView({ children }: ShellLayoutViewProps) {
         activeWorkspaceId={shell.activeWorkspaceId}
       />
       <AppSidebar shell={shell} signOutAction={signOutAction} />
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="min-w-0 has-data-folded-mail:[--mail-tray:3rem] max-md:has-data-folded-mail:[--mail-tray:3.5rem]">
         <MobileBar />
         {children}
       </SidebarInset>

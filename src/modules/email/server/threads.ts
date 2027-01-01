@@ -20,6 +20,7 @@ import {
   CATEGORY_FOLDERS,
   SORTED_CATEGORIES,
 } from "@/modules/email/constants/categories"
+import { countMailDrafts } from "./mail-drafts"
 import { hasReplyDraft } from "./reply-drafts"
 import { bundleKey } from "./thread-bundles"
 import {
@@ -244,7 +245,7 @@ export async function countThreads(mailboxIds: string[], userId: string) {
   )
   const isDrafted = or(eq(mailFolder.kind, "drafts"), hasReplyDraft(userId))
 
-  const [counts] = await db
+  const countedThreads = db
     .select({
       inbox:
         sql<number>`count(distinct ${thread}) filter (where ${isUnreadInInbox})`.mapWith(
@@ -267,5 +268,9 @@ export async function countThreads(mailboxIds: string[], userId: string) {
         or(isUnreadInInbox, isDrafted)
       )
     )
-  return counts
+  const [[counts], mailDrafts] = await Promise.all([
+    countedThreads,
+    countMailDrafts(userId, mailboxIds),
+  ])
+  return { ...counts, drafts: counts.drafts + mailDrafts }
 }

@@ -180,7 +180,7 @@ export function useComposeReply({
       values: written,
     }
     const body = new FormData()
-    body.set("reply", JSON.stringify(reply))
+    body.set("letter", JSON.stringify(reply))
     files.forEach((file) => body.append("files", file))
 
     startTransition(async () => {
@@ -204,7 +204,7 @@ export function useComposeReply({
     formError,
     reconnect:
       formError && APPROVAL_ERRORS.includes(formError)
-        ? () => reconnect(mail.id)
+        ? () => reconnect({ messageId: mail.id })
         : undefined,
     isReconnecting,
     form,

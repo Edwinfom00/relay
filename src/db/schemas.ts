@@ -1,5 +1,7 @@
 export * from "./auth-schema"
+export * from "./favorite-contact-schema"
 export * from "./invitation-code-schema"
+export * from "./mail-draft-schema"
 export * from "./mail-schema"
 export * from "./mailbox-schema"
 export * from "./onboarding-schema"

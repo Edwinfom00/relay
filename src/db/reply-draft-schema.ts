@@ -55,16 +55,16 @@ export const replyDraft = pgTable(
   ]
 )
 
-const recipientsSchema = z
+export const draftRecipientsSchema = z
   .array(z.string().max(DRAFT_RECIPIENT_MAX_LENGTH))
   .max(DRAFT_RECIPIENTS_MAX)
 
 export const insertReplyDraftSchema = createInsertSchema(replyDraft, {
   messageId: z.string().min(1).max(128),
   mode: z.enum(REPLY_MODES),
-  to: recipientsSchema,
-  cc: recipientsSchema,
-  bcc: recipientsSchema,
+  to: draftRecipientsSchema,
+  cc: draftRecipientsSchema,
+  bcc: draftRecipientsSchema,
   subject: z.string().max(DRAFT_SUBJECT_MAX_LENGTH),
   html: z.string().max(DRAFT_HTML_MAX_LENGTH),
 })

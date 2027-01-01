@@ -23,7 +23,11 @@ export function ReplyZone({ state, conversation }: ReplyZoneProps) {
     discardReply,
   } = state
   const { address, people } = conversation
-  const workspace = conversation.workspace ?? { name: address, logo: null }
+  const workspace = conversation.workspace ?? {
+    id: address,
+    name: address,
+    logo: null,
+  }
 
   return (
     <div className="pointer-events-none sticky bottom-0 z-10 mt-auto shrink-0 p-3 before:absolute before:inset-x-0 before:bottom-0 before:h-6 before:bg-background *:pointer-events-auto *:relative dark:md:before:bg-card">
